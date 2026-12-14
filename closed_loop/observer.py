@@ -12,6 +12,12 @@ OBSERVED_PREDICATES = {
     "item_on", "item_in", "item_inside", "item_open", "item_dirty",
 }
 
+# Receptacle types whose contents are always observed as item_in + item_inside,
+# and surface types whose contents are always item_on (even if openable).
+# Other receptacles follow the ``openable`` rule.
+CONTAINMENT_TYPES = {"GarbageCan"}
+SURFACE_TYPES = {"DiningTable", "LaundryHamper", "Bed"}
+
 
 def _name(names: NameMap, object_id: Optional[str]) -> Optional[str]:
     if not object_id:
@@ -52,7 +58,9 @@ def observe(sim: SimInterface, names: NameMap) -> Set[Atom]:
                 r = objs.get(rid)
                 if rn is None or r is None:
                     continue
-                if r.get("openable"):
+                rtype = r.get("objectType")
+                if rtype in CONTAINMENT_TYPES or (
+                        rtype not in SURFACE_TYPES and r.get("openable")):
                     atoms.add(("item_in", n, rn))
                     atoms.add(("item_inside", n))
                 else:

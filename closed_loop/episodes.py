@@ -1,0 +1,151 @@
+from __future__ import annotations
+
+import json
+import random
+from dataclasses import asdict, dataclass
+from typing import Dict, List, Optional, Set, Tuple
+
+from closed_loop.naming import NameMap
+from closed_loop.pddl_io import Atom, Domain, Problem, parse_goal, render_problem
+from data.example import THOR_CLEAN, THOR_DINING, THOR_LAUNDRY
+from sim.interface import Room, room_of
+
+_GOALS = {"dining": THOR_DINING["goal"], "clean": THOR_CLEAN["goal"],
+          "laundry": THOR_LAUNDRY["goal"]}
+_DINING_TYPES = ["Plate", "Fork", "ButterKnife", "Spoon", "Cup", "Candle"]
+_TRASH_TYPES = ["TissueBox", "Newspaper"]
+_DISH_TYPES = ["Plate", "Bowl", "Mug"]
+_LINEN_TYPES = ["Cloth", "Towel"]
+
+
+@dataclass
+class EpisodeSpec:
+    house_id: str
+    domain: str
+    seed: int
+    setup: List[dict]
+    goal_nl: str
+    gt_goal: List[str]
+
+
+def _of_type(objects: List[dict], types) -> List[dict]:
+    return sorted((o for o in objects if o["objectType"] in types),
+                  key=lambda o: o["objectId"])
+
+
+def _room_point(room: Room, rooms: List[Room]) -> Optional[dict]:
+    """A point that ``room_of`` maps into ``room``: the vertex centroid if it
+    lies inside, else the first grid point (0.5 step) that does."""
+    xs = [p[0] for p in room.polygon]
+    zs = [p[1] for p in room.polygon]
+    cands = [(sum(xs) / len(xs), sum(zs) / len(zs))]
+    x = min(xs) + 0.25
+    while x < max(xs):
+        z = min(zs) + 0.25
+        while z < max(zs):
+            cands.append((x, z))
+            z += 0.5
+        x += 0.5
+    for cx, cz in cands:
+        if room_of(cx, cz, rooms) == room.name:
+            return {"x": cx, "y": 0.9, "z": cz}
+    return None
+
+
+def make_episode(domain: str, house_id: str, objects: List[dict], names: NameMap,
+                 rooms: List[Room], seed: int) -> Optional[EpisodeSpec]:
+    """Deterministic for the same (domain, house_id, objects, seed); uses a
+    local ``random.Random`` and iterates objects in sorted objectId order."""
+    rng = random.Random(seed)
+    setup = []  # type: List[dict]
+    goal = []  # type: List[str]
+    if domain == "dining":
+        tables = _of_type(objects, ["DiningTable"])
+        if not tables:
+            return None
+        table = tables[0]
+        for t in _DINING_TYPES:
+            c = _of_type(objects, [t])
+            if not c:
+                if t == "Candle":
+                    continue
+                return None
+            off = [o for o in c if table["objectId"] not in (o.get("parentReceptacles") or [])]
+            o = rng.choice(off or c)
+            goal.append("(item_on %s %s)" % (names.to_pddl(o["objectId"]),
+                                             names.to_pddl(table["objectId"])))
+    elif domain == "clean":
+        cans = _of_type(objects, ["GarbageCan"])
+        trash = _of_type(objects, _TRASH_TYPES)
+        dishes = _of_type(objects, _DISH_TYPES)
+        if not cans or not trash or not dishes or not rooms:
+            return None
+        can = names.to_pddl(cans[0]["objectId"])
+        for o in rng.sample(trash, rng.randint(1, min(2, len(trash)))):
+            room = rng.choice(rooms)
+            pt = _room_point(room, rooms)
+            if pt is None:
+                return None
+            setup.append({"action": "PlaceObjectAtPoint", "objectId": o["objectId"],
+                          "position": pt})
+            goal.append("(item_in %s %s)" % (names.to_pddl(o["objectId"]), can))
+        for o in rng.sample(dishes, min(2, len(dishes))):
+            setup.append({"action": "DirtyObject", "objectId": o["objectId"]})
+            goal.append("(not (item_dirty %s))" % names.to_pddl(o["objectId"]))
+    elif domain == "laundry":
+        linen = _of_type(objects, _LINEN_TYPES)
+        targets = _of_type(objects, ["LaundryHamper"]) or _of_type(objects, ["Bed"])
+        if not linen or not targets:
+            return None
+        tgt = names.to_pddl(targets[0]["objectId"])
+        for o in rng.sample(linen, rng.randint(1, min(2, len(linen)))):
+            n = names.to_pddl(o["objectId"])
+            setup.append({"action": "DirtyObject", "objectId": o["objectId"]})
+            goal.append("(not (item_dirty %s))" % n)
+            goal.append("(item_on %s %s)" % (n, tgt))
+    else:
+        raise ValueError("unknown domain %r" % domain)
+    return EpisodeSpec(house_id=house_id, domain=domain, seed=seed, setup=setup,
+                       goal_nl=_GOALS[domain], gt_goal=goal)
+
+
+def make_episodes(domain: str,
+                  houses: List[Tuple[str, List[dict], NameMap, List[Room]]],
+                  n_per_house: int, seed: int) -> List[EpisodeSpec]:
+    rng = random.Random(seed)
+    out = []  # type: List[EpisodeSpec]
+    for house_id, objects, names, rooms in houses:
+        for _ in range(n_per_house):
+            spec = make_episode(domain, house_id, objects, names, rooms,
+                                rng.randrange(2 ** 31))
+            if spec is not None:
+                out.append(spec)
+    return out
+
+
+def gt_problem(spec: EpisodeSpec, ref_domain: Domain, init: Set[Atom],
+               objects: Dict[str, str]) -> str:
+    """Render a VAL-ready problem: observed init + the episode's gt_goal.
+
+    ``objects`` maps name -> reference-domain type (agent/room/item); ``robot``
+    is added as agent, and any name used in init/goal but missing is typed item.
+    """
+    objs = dict(objects)
+    objs.setdefault("robot", "agent")
+    goal = parse_goal("(and %s)" % " ".join(spec.gt_goal))
+    for atom in list(init) + [l.atom for l in goal]:
+        for arg in atom[1:]:
+            objs.setdefault(arg, "item")
+    return render_problem(Problem(
+        name="gt_%s_%s_%d" % (spec.domain, spec.house_id, spec.seed),
+        domain=ref_domain.name, objects=objs, init=set(init), goal=goal))
+
+
+def save_episodes(specs: List[EpisodeSpec], path: str) -> None:
+    with open(path, "w") as f:
+        json.dump([asdict(s) for s in specs], f, indent=2)
+
+
+def load_episodes(path: str) -> List[EpisodeSpec]:
+    with open(path) as f:
+        return [EpisodeSpec(**d) for d in json.load(f)]

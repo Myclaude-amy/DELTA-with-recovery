@@ -1,0 +1,111 @@
+from __future__ import annotations
+
+import copy
+import json
+import os
+
+from closed_loop.episodes import (EpisodeSpec, gt_problem, load_episodes,
+                                  make_episode, make_episodes, save_episodes)
+from closed_loop.naming import NameMap
+from closed_loop.observer import OBSERVED_PREDICATES, observe
+from closed_loop.pddl_io import parse_domain, parse_goal
+from sim.fake_sim import FakeSim
+
+FIX = os.path.join(os.path.dirname(__file__), "fixtures")
+DOM = os.path.join(os.path.dirname(__file__), "..", "data", "pddl", "domain")
+
+
+def load():
+    with open(os.path.join(FIX, "mini_house.json")) as f:
+        house = json.load(f)
+    with open(os.path.join(FIX, "mini_metadata.json")) as f:
+        meta = json.load(f)
+    return house, meta
+
+
+def extra(oid, typ, x, z, **kw):
+    o = {"objectId": oid, "objectType": typ,
+         "position": {"x": x, "y": 0.9, "z": z}, "parentReceptacles": [],
+         "receptacleObjectIds": [], "pickupable": True, "receptacle": False,
+         "openable": False, "isOpen": False, "dirtyable": False, "isDirty": False,
+         "toggleable": False, "isToggled": False, "isPickedUp": False}
+    o.update(kw)
+    return o
+
+
+def build(dining_extras=True):
+    house, meta = load()
+    meta = copy.deepcopy(meta)
+    if dining_extras:
+        meta["objects"] += [extra("ButterKnife|1", "ButterKnife", 2.0, 2.0),
+                            extra("Spoon|1", "Spoon", 2.2, 2.0),
+                            extra("Candle|1", "Candle", 2.4, 2.0),
+                            extra("Bowl|1", "Bowl", 2.0, 3.0, dirtyable=True),
+                            extra("Newspaper|1", "Newspaper", 6.0, 3.0),
+                            extra("Towel|1", "Towel", 6.0, 2.0, dirtyable=True)]
+    sim = FakeSim(house, meta)
+    names = NameMap(sim.objects(), [r.name for r in sim.rooms()])
+    return sim, names, meta["objects"]
+
+
+def test_same_seed_same_episode():
+    sim, names, objs = build()
+    for dom in ("dining", "clean", "laundry"):
+        a = make_episode(dom, "h1", objs, names, sim.rooms(), 7)
+        b = make_episode(dom, "h1", objs, names, sim.rooms(), 7)
+        assert a == b and a is not None
+
+
+def test_different_seed_differs():
+    sim, names, objs = build()
+    setups = set()
+    for s in range(12):
+        e = make_episode("clean", "h1", objs, names, sim.rooms(), s)
+        setups.add(json.dumps(e.setup, sort_keys=True))
+    assert len(setups) > 1
+
+
+def test_missing_required_object_returns_none():
+    sim, names, objs = build(dining_extras=False)
+    assert make_episode("dining", "h1", objs, names, sim.rooms(), 0) is None
+    no_garbage = [o for o in objs if o["objectType"] != "GarbageCan"]
+    assert make_episode("clean", "h1", no_garbage, names, sim.rooms(), 0) is None
+
+
+def test_gt_goal_parses_and_unsatisfied_at_start():
+    sim, names, objs = build()
+    house, meta = load()
+    for dom in ("dining", "clean", "laundry"):
+        e = make_episode(dom, "h1", objs, names, sim.rooms(), 3)
+        lits = parse_goal("(and %s)" % " ".join(e.gt_goal))
+        assert lits and all(l.atom[0] in OBSERVED_PREDICATES for l in lits)
+        sim.reset(e.setup)
+        obs = observe(sim, names)
+        assert any((l.atom in obs) != l.positive for l in lits), dom
+    e = make_episode("dining", "h1", objs, names, sim.rooms(), 3)
+    sim.reset(e.setup)
+    obs = observe(sim, names)
+    assert any(l.atom not in obs for l in parse_goal("(and %s)" % " ".join(e.gt_goal)))
+
+
+def test_save_load_roundtrip(tmp_path):
+    sim, names, objs = build()
+    specs = make_episodes("clean", [("h1", objs, names, sim.rooms())], 3, 5)
+    assert len(specs) == 3
+    p = str(tmp_path / "eps.json")
+    save_episodes(specs, p)
+    assert load_episodes(p) == specs
+    assert isinstance(load_episodes(p)[0], EpisodeSpec)
+
+
+def test_gt_problem_renders():
+    sim, names, objs = build()
+    e = make_episode("laundry", "h1", objs, names, sim.rooms(), 1)
+    with open(os.path.join(DOM, "thor_laundry_domain.pddl")) as f:
+        dom = parse_domain(f.read())
+    sim.reset(e.setup)
+    init = observe(sim, names)
+    objects = {n: names.type_of(n) and ("room" if names.type_of(n) == "room" else "item")
+               for n in names.names()}
+    text = gt_problem(e, dom, init, objects)
+    assert "robot - agent" in text and "(:goal" in text

@@ -143,3 +143,15 @@ def test_fake_drop_hand_object():
     o = obj(sim, "Plate|1")
     assert o["isPickedUp"] is False and not o["parentReceptacles"]
     assert o["position"]["x"] == 5.0 and sim.agent()["heldObjectId"] is None
+
+
+def test_place_object_at_point_only_moves_position():
+    sim = make()
+    sim.reset([{"action": "PlaceObjectAtPoint", "objectId": "Plate|1",
+                "position": {"x": 6.0, "y": 0.9, "z": 2.0}}])
+    p = obj(sim, "Plate|1")
+    assert p["position"] == {"x": 6.0, "y": 0.9, "z": 2.0}
+    assert p["parentReceptacles"] == []
+    assert "Plate|1" not in obj(sim, "DiningTable|1")["receptacleObjectIds"]
+    assert not sim.step("PlaceObjectAtPoint", objectId="Nope|9",
+                        position={"x": 1, "y": 0, "z": 1}).success

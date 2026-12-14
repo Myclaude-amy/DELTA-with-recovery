@@ -64,3 +64,29 @@ def test_sync_replaces_only_shared_observed():
     assert rep.replaced == {"agent_at"} and rep.kept == {"item_dirty", "neighbor"}
     assert rep.removed == {("agent_at", "robot", "bedroom_1")}
     assert rep.added == {("agent_at", "robot", "kitchen_1")}
+
+
+def test_garbagecan_put_is_item_in_and_inside():
+    sim, names = make()
+    sim.step("Teleport", position={"x": 0.5, "y": 0.9, "z": 3.5})
+    sim.step("Teleport", position={"x": 5.0, "y": 0.9, "z": 1.0})
+    assert sim.step("PickupObject", objectId="TissueBox|1").success
+    sim.step("Teleport", position={"x": 0.5, "y": 0.9, "z": 3.5})
+    assert sim.step("PutObject", objectId="GarbageCan|1").success
+    obs = observe(sim, names)
+    assert ("item_in", "tissuebox_1", "garbagecan_1") in obs
+    assert ("item_inside", "tissuebox_1") in obs
+    assert ("item_on", "tissuebox_1", "garbagecan_1") not in obs
+
+
+def test_laundryhamper_is_surface_even_if_openable():
+    sim, names = make()
+    sim._objs["LaundryHamper|1"]["openable"] = True
+    sim._objs["LaundryHamper|1"]["isOpen"] = True
+    sim.step("Teleport", position={"x": 3.5, "y": 0.9, "z": 0.5})
+    assert sim.step("PickupObject", objectId="Cloth|1").success
+    sim.step("Teleport", position={"x": 10.0, "y": 0.9, "z": 2.0})
+    assert sim.step("PutObject", objectId="LaundryHamper|1").success
+    obs = observe(sim, names)
+    assert ("item_on", "cloth_1", "laundryhamper_1") in obs
+    assert ("item_in", "cloth_1", "laundryhamper_1") not in obs

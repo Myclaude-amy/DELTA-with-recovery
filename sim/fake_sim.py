@@ -133,6 +133,16 @@ class FakeSim:
             o["position"] = dict(self._agent["position"])
             self._agent["heldObjectId"] = None
             return self._res(action)
+        if action == "PlaceObjectAtPoint":
+            o = self._objs.get(kw.get("objectId"))
+            if o is None:
+                return self._res(action, "object not found")
+            if self._agent["heldObjectId"] == o["objectId"]:
+                self._agent["heldObjectId"] = None
+                o["isPickedUp"] = False
+            self._detach(o)
+            o["position"] = dict(kw["position"])
+            return self._res(action)
         handlers = {
             "PickupObject": self._pickup, "PutObject": self._put,
             "OpenObject": self._open, "CloseObject": self._close,
