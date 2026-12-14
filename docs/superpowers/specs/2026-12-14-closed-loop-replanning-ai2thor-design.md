@@ -77,6 +77,14 @@
 
 PDDL 層維持 DELTA 的房間級抽象（`agent_at`、`item_at`、`neighbor` 等），新增 domain 專屬 predicate（如 `item_in`、`item_dirty`）以對應 AI2-THOR 狀態。
 
+三個 THOR domain 都加入 `open`／`close` 動作與 `item_open` predicate；`item_accessible` 改為**觀測量**（物件不在關閉的容器內即為 accessible），使「物件在關閉容器內」這類自然失敗能被 L2／L3／CAPE 修復，而不只是消耗重試次數。**[設計者決定]**
+
+### 5.1 任務實例與成功判定（episode 產生器）
+- 新增 `closed_loop/episodes.py`：自動、可重現（固定 seed）地為每棟房屋產生 episode，所有方法共用同一批 episode。**[設計者決定]**
+- 每個 episode 包含：房屋 ID、初始狀態設定（例如用 `DirtyObject` 把指定物件弄髒、把垃圾候選物件放到隨機房間）、自然語言總目標、**ground-truth 目標 predicate 集合**（例如哪幾個物件要在哪張 DiningTable 上）。
+- 任務成功 = 觀測狀態滿足 ground-truth 目標 predicate，**不是** LLM 自己寫的 `(:goal)`（LLM 的 goal 寫錯本身就是 C 類錯誤）。
+- 原論文的 PDDLGym + VAL 指標在 ProcTHOR 上改為：以參考 domain + 由 episode 自動生成的 ground-truth problem 做 VAL 驗證；不記錄 `gt_cost`（無人工最優解）。
+
 ## 6. 系統架構
 
 ```
@@ -125,6 +133,8 @@ tests/                            pytest，全部使用 FakeSim
   - `item_dirty i`：`isDirty`。
 - 靜態屬性 predicate（`item_pickable`、`item_is_*`、`neighbor`）從初始 problem 原樣保留，不重算。
 - 對應表以「參考 domain 的 predicate 名稱」為鍵。
+- `item_accessible`、`item_open` 屬觀測量，每次同步都重算。
+- **同步規則**：第一次規劃使用 LLM 生成的 init；一旦發生任何失敗並同步，動態 predicate 一律以觀測值取代（因此 LLM 在 init 中的錯誤也會在同步後被更正，這是預期行為）。**[設計者決定]**
 
 ### 6.4 驗證與失敗分類（verifier.py）
 三種失敗，修正方式不同：
@@ -151,6 +161,7 @@ for 每個子目標 sg（可在執行中被替換）:
 最終驗證：觀測狀態滿足總目標 → 成功
 ```
 - **L3 提示內容**：總目標（自然語言）、目前觀測到的 init、已完成的子目標、失敗的動作／子目標、錯誤原因（依回饋程度）、domain predicate 清單、（few-shot 開啟時）錯誤→修正範例。要求輸出：剩餘子目標，每個以 ``` 包住的 `(:goal ...)`，沿用 `llm_utils.export_subgoal_list` 解析。
+- **L3 可修改的範圍**：剩餘子目標；若錯誤屬 PDDL 解析類（problem 的 `:objects`／`:goal` 有誤），可同時輸出修正後的 `:objects`／`:goal` 區段。`:init` 不交給 LLM 改（由觀測器負責）。**[設計者決定]**
 - **回饋程度**（CAPE）：`success`＝只說失敗；`implicit`＝「我無法對 <物件> 執行 <動作>」；`explicit`＝再加「因為 <原因>」。
 - **各層可單獨開關**：`--tiers 1,2,3`；只開 3 即「一律交 LLM 重拆」消融。
 - 上限超過即該 episode 失敗。預設 R=2、P=2、K=3。**[設計者決定]**
@@ -168,7 +179,8 @@ for 每個子目標 sg（可在執行中被替換）:
 ## 7. 實驗設計
 
 - **方法**：開環 DELTA、CAPE baseline、閉環 DELTA（本方法）。
-- **消融**：層級（{3}、{2,3}、{1,2,3}）× 回饋程度（success／implicit／explicit）× few-shot（開／關）。
+- **消融**：採「一次改一個因子」而非全因子：以完整設定（層級 {1,2,3}、explicit、few-shot 開）為基準，分別改變層級（{3}、{2,3}）、回饋程度（success、implicit）、few-shot（關）。CAPE baseline 用 explicit + few-shot。**[設計者決定]**
+- **快取**：同一 episode 的 Stage 1–4 LLM 輸出存檔，所有方法與消融共用，以節省成本並讓比較只差在執行與回復。**[設計者決定]**
 - **場景**：ProcTHOR-10k 中，含該 domain 所需物件類型的房屋；每個 domain 預設 20 棟、每棟數個 episode（LLM 溫度 0 時以 episode 衡量 LLM 隨機性仍沿用 DELTA 的 `--episode`）。**[設計者決定]**
 - **in-context 範例**：沿用 DELTA 的「範例 domain／場景 ≠ 查詢 domain／場景」機制，範例也必須是 AI2-THOR 版；範例房屋不得出現在測試集。
 - **指標**（輸出 CSV，延續 `delta.py` 的 `log.csv` 風格）：

@@ -281,3 +281,28 @@ CAPE（Corrective Actions from Precondition Errors，Raman 等人，Brown 大學
 I'm writing a script that turns the conversation into markdown and wiring it up as an automatic hook. Testing it now.
 
 Converter works. Now the hook config.
+
+Hook 設定好了。接著把設計文件、對話紀錄腳本和 hook 設定一起 commit。
+
+Design draft committed. Now sending it to a reviewer who'll read it as the person who has to build it.
+
+設計文件草稿已經寫好並 commit 了。現在只剩一個問題要你決定，決定後我就交出完整文件。
+
+**對話紀錄**：之前和之後的對話會在每輪結束時自動寫進 `docs/superpowers/conversation-log.md`。做法是新增一個 Claude Code Stop hook，設定在 `.claude/settings.json`，執行 `scripts/conversation_to_md.py`。只保留你的訊息和我的文字回覆，工具呼叫和中間過程都不收。我手動跑過一次，輸出正確。限制有兩點：
+- `.claude/` 是這次 session 中途才建的，這個 session 可能要重開，或者打開一次 `/hooks`，hook 才會真正生效。
+- hook 只會更新檔案，不會自動 commit。我之後 commit 時會一起帶上。
+
+另外，紀錄裡會出現你最一開始那則不含 Habitat 的訊息和我的第一個回覆，因為 transcript 裡原本就有這一段。
+
+**審查結果**：我請一位審查者以「拿到文件就要開工」的角度讀了設計文件。他提出的問題中，下面四點我自己決定了，已補進文件，都標成「設計者決定」：
+- **任務與成功判定**：新增一個 episode 產生器，自動且可重現地產生初始狀態（例如把物件弄髒、擺放垃圾）和標準答案目標。成功與否用標準答案目標判定，不用 LLM 自己寫的目標。所有方法共用同一批 episode。
+- **開關容器**：三個 domain 都加入 open／close 動作。「物件是否拿得到」改成每次都從模擬器重新讀取。這樣「物件在關著的櫃子裡」這類失敗才修得回來，不會只是把重試次數耗光。
+- **LLM 重拆時能改什麼**：剩下的子目標都能改；遇到 PDDL 格式錯誤時，也能修正 problem 的物件和目標區段。init 不交給 LLM，只由觀測器更新。
+- **實驗規模**：消融實驗一次只改一個因子，不跑全部組合。前四個階段的 LLM 輸出存檔後，所有方法共用，省成本，也讓比較的差異只來自執行與回復。
+
+**要你決定的問題**：閉環實驗用的 PDDL domain，要用手寫的固定版，還是 DELTA 原本由 LLM 生成的？
+
+- **固定 domain（我建議這個）**：執行器和觀測器靠「動作名稱和 predicate 名稱事先已知」才能運作。用固定版可以保證每個 PDDL 動作都翻譯得成 AI2-THOR 動作。代價是 LLM 的錯誤（C 類）只來自剪枝、problem 和子目標拆解，論文的說法會稍微收窄。domain 生成可以另外當成一個獨立實驗回報。
+- **LLM 生成 domain**：最貼近 DELTA 原本的完整流程，C 類錯誤也涵蓋 domain 寫錯。但要多做一層「把 LLM 取的名稱對應到已知名稱」的對齊機制。對不上的動作無法執行，這類 episode 很可能直接失敗，實驗結果會混進很多跟閉環無關的雜訊。
+
+閉環實驗你要用固定的 domain，還是 LLM 生成的 domain？
