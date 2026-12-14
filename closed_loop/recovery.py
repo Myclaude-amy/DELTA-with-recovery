@@ -23,7 +23,7 @@ from __future__ import annotations
 import time
 import traceback
 from dataclasses import dataclass, field
-from typing import Dict, FrozenSet, List, Optional, Set
+from typing import Callable, Dict, FrozenSet, List, Optional, Set
 
 from closed_loop.executor import ActionOutcome, Executor, check_alignment
 from closed_loop.naming import NameMap
@@ -38,7 +38,7 @@ from closed_loop.verifier import FailureType, classify_plan_failure, explicit_ca
 
 # executor errors that L1/L2 cannot fix: the problem/plan names something the
 # simulator does not know (LLM-invented object) -> PDDL error, straight to L3
-_PROBLEM_ERRORS = ("unknown object", "unparseable action")
+PROBLEM_ERRORS = ("unknown object", "unparseable action")
 _UNTRANSLATABLE = "untranslatable action"
 # synthetic exit code logged when the planner itself raised
 _PLANNER_EXCEPTION = -1
@@ -98,19 +98,19 @@ class _Failure:
     outcome: Optional[ActionOutcome] = None
 
 
-class _DomainError(Exception):
+class DomainError(Exception):
     """Plan uses an action the executor cannot translate (no domain repair)."""
 
 
-def _fmt_atom(atom: Atom) -> str:
+def fmt_atom(atom: Atom) -> str:
     return "(" + " ".join(atom) + ")"
 
 
 def _fmt_lit(lit: Literal) -> str:
-    return _fmt_atom(lit.atom) if lit.positive else "(not %s)" % _fmt_atom(lit.atom)
+    return fmt_atom(lit.atom) if lit.positive else "(not %s)" % fmt_atom(lit.atom)
 
 
-def _inc(d: Dict, key, n: int = 1) -> None:
+def inc(d: Dict, key, n: int = 1) -> None:
     d[key] = d.get(key, 0) + n
 
 
@@ -135,7 +135,7 @@ def _predicates_text(domain_text: str, domain: Domain) -> str:
                      for p, n in sorted(domain.predicates.items()))
 
 
-class _Controller:
+class Controller:
     def __init__(self, ctx: EpisodeContext, cfg: RecoveryConfig, llm_domain: Domain):
         self.ctx = ctx
         self.cfg = cfg
@@ -144,6 +144,7 @@ class _Controller:
         self.believed = set(ctx.problem.init)  # type: Set[Atom]
         self.replans = 0      # L2 count, per subgoal
         self.redecomp = 0     # L3 count, per episode
+        self.recovery = True  # baselines set False: failures are logged tier=0
 
     # ------------------------------------------------------------ helpers
     def log(self, event: str, **kw) -> None:
@@ -161,14 +162,16 @@ class _Controller:
         """Count one detected failure; log it with the first tier that will
         handle it (0 = none left, the episode fails)."""
         tier = 0
-        if ftype is FailureType.EXECUTION and allow_l1 and 1 in self.cfg.tiers \
+        if not self.recovery:
+            pass
+        elif ftype is FailureType.EXECUTION and allow_l1 and 1 in self.cfg.tiers \
                 and self.cfg.max_retries > 0:
             tier = 1
         elif ftype is FailureType.EXECUTION and allow_l2 and self.l2_available():
             tier = 2
         elif self.l3_available():
             tier = 3
-        _inc(self.res.failures, ftype.value)
+        inc(self.res.failures, ftype.value)
         self.log("failure", type=ftype.value, tier=tier)
         return tier
 
@@ -185,8 +188,8 @@ class _Controller:
         if observed is None:
             return None
         self.believed, rep = sync_init(self.believed, observed, self.dom, self.ctx.ref_domain)
-        self.log("sync", removed=sorted(_fmt_atom(a) for a in rep.removed),
-                 added=sorted(_fmt_atom(a) for a in rep.added), kept=sorted(rep.kept))
+        self.log("sync", removed=sorted(fmt_atom(a) for a in rep.removed),
+                 added=sorted(fmt_atom(a) for a in rep.added), kept=sorted(rep.kept))
         return observed
 
     def apply_step(self, step: str) -> None:
@@ -235,7 +238,7 @@ class _Controller:
         self.log("action", pddl=step, thor_actions=list(out.thor_actions),
                  success=out.success, error=out.thor_error)
         if not out.success and out.thor_error.startswith(_UNTRANSLATABLE):
-            raise _DomainError(out.thor_error)
+            raise DomainError(out.thor_error)
         return out
 
     def execute(self, plan: List[str]) -> Optional[_Failure]:
@@ -246,17 +249,17 @@ class _Controller:
                 self.apply_step(step)
                 continue
             ftype = FailureType.EXECUTION
-            if out.thor_error.startswith(_PROBLEM_ERRORS):
+            if out.thor_error.startswith(PROBLEM_ERRORS):
                 ftype = FailureType.PDDL_ERROR
             tier = self.record_failure(ftype, allow_l1=True, allow_l2=True)
             if tier == 1:
-                _inc(self.res.tier_triggered, 1)
+                inc(self.res.tier_triggered, 1)
                 for attempt in range(1, self.cfg.max_retries + 1):
                     out = self.run_action(step, attempt)
                     if out.success:
                         break
                 if out.success:
-                    _inc(self.res.tier_succeeded, 1)
+                    inc(self.res.tier_succeeded, 1)
                     self.apply_step(step)
                     continue
             try:
@@ -297,12 +300,12 @@ class _Controller:
                 failure = self.verify(sg)
             if failure is None:
                 if self.replans:
-                    _inc(self.res.tier_succeeded, 2)
+                    inc(self.res.tier_succeeded, 2)
                 return None
             if failure.type is not FailureType.EXECUTION or not self.l2_available():
                 return failure
             self.replans += 1
-            _inc(self.res.tier_triggered, 2)
+            inc(self.res.tier_triggered, 2)
             self.sync()
 
     # ------------------------------------------------------------ L3
@@ -322,7 +325,7 @@ class _Controller:
         predicates = _predicates_text(self.ctx.llm_domain_text, self.dom)
         while self.l3_available():
             self.redecomp += 1
-            _inc(self.res.tier_triggered, 3)
+            inc(self.res.tier_triggered, 3)
             observed = self.sync()
             cause = failure.cause
             if failure.outcome is not None:
@@ -330,7 +333,7 @@ class _Controller:
                 cause = explicit_cause(failure.outcome, self.dom, state)
             text = failure_text(self.cfg.feedback, failure.action_name, failure.objects, cause)
             content, prompt = replan_prompt(
-                self.ctx.goal_nl, [_fmt_atom(a) for a in sorted(self.believed)],
+                self.ctx.goal_nl, [fmt_atom(a) for a in sorted(self.believed)],
                 list(completed), list(remaining), text, predicates, self.cfg.few_shot,
                 allow_problem_fix=failure.type is FailureType.PDDL_ERROR)
             self.log("llm_prompt", content=content, prompt=prompt)
@@ -360,7 +363,7 @@ class _Controller:
                 if failure is None:
                     completed.append(remaining.pop(0))
                     if after_l3:
-                        _inc(self.res.tier_succeeded, 3)
+                        inc(self.res.tier_succeeded, 3)
                         after_l3 = False
                     continue
                 new = self.redecompose(failure, completed, remaining)
@@ -374,21 +377,26 @@ class _Controller:
             self.res.subgoals_total = len(completed) + len(remaining)
 
 
-def _domain_error(ctx: EpisodeContext, res: EpisodeResult, reason: str) -> None:
+def mark_domain_error(ctx: EpisodeContext, res: EpisodeResult, reason: str) -> None:
     res.domain_error = True
     res.success = False
-    _inc(res.failures, FailureType.DOMAIN_MISMATCH.value)
+    inc(res.failures, FailureType.DOMAIN_MISMATCH.value)
     ctx.log.append({"event": "failure", "type": FailureType.DOMAIN_MISMATCH.value,
                     "tier": 0, "error": reason})
 
 
-def run_closed_loop(ctx: EpisodeContext, cfg: RecoveryConfig) -> EpisodeResult:
+def run_episode(ctx: EpisodeContext, cfg: RecoveryConfig,
+                body: Callable[["Controller"], bool]) -> EpisodeResult:
+    """Shared episode shell: domain alignment, ``body(ctl)`` (True = every
+    planned step ran), final observation and scoring, LLM counter deltas.
+    Success = ground-truth goal on a fresh observation (believed state only
+    for unobservable predicates) and ``body`` finished. Never raises."""
     llm = ctx.llm
     calls0 = getattr(llm, "calls", 0)
     tokens0 = getattr(llm, "tokens", 0)
     seconds0 = getattr(llm, "seconds", 0.0)
 
-    ctl = None  # type: Optional[_Controller]
+    ctl = None  # type: Optional[Controller]
     finished = False
     res = EpisodeResult(subgoals_total=len(ctx.subgoals))
     try:
@@ -398,14 +406,14 @@ def run_closed_loop(ctx: EpisodeContext, cfg: RecoveryConfig) -> EpisodeResult:
         llm_domain, problems = None, ["unparseable LLM domain: %s" % e]
 
     if problems or llm_domain is None:
-        _domain_error(ctx, res, "; ".join(problems))
+        mark_domain_error(ctx, res, "; ".join(problems))
     else:
-        ctl = _Controller(ctx, cfg, llm_domain)
+        ctl = Controller(ctx, cfg, llm_domain)
         res = ctl.res
         try:
-            finished = ctl.run()
-        except _DomainError as e:
-            _domain_error(ctx, res, str(e))
+            finished = body(ctl)
+        except DomainError as e:
+            mark_domain_error(ctx, res, str(e))
         except Exception:  # noqa: BLE001  - last line of defence: never raise
             ctx.log.append({"event": "internal_error", "error": traceback.format_exc()})
 
@@ -415,7 +423,7 @@ def run_closed_loop(ctx: EpisodeContext, cfg: RecoveryConfig) -> EpisodeResult:
     except Exception as e:  # noqa: BLE001
         ctx.log.append({"event": "observe_error", "error": str(e)})
     ctx.log.append({"event": "final_observation",
-                    "state": sorted(_fmt_atom(a) for a in (observed or set()))})
+                    "state": sorted(fmt_atom(a) for a in (observed or set()))})
     if finished and observed is not None:
         res.success = not goal_unmet(ctx.gt_goal, observed, ctl.believed)
 
@@ -423,3 +431,7 @@ def run_closed_loop(ctx: EpisodeContext, cfg: RecoveryConfig) -> EpisodeResult:
     res.llm_tokens = getattr(llm, "tokens", 0) - tokens0
     res.llm_seconds = getattr(llm, "seconds", 0.0) - seconds0
     return res
+
+
+def run_closed_loop(ctx: EpisodeContext, cfg: RecoveryConfig) -> EpisodeResult:
+    return run_episode(ctx, cfg, lambda ctl: ctl.run())

@@ -75,3 +75,39 @@ def test_baselines_domain_error():
     res = run_open_loop(ctx)
     assert res.domain_error and not res.success
     assert events(ctx, "final_observation")
+
+
+def test_no_sync_and_planning_failure_tier_zero():
+    for run in (lambda c: run_open_loop(c),
+                lambda c: run_cape(c, RecoveryConfig())):
+        ctx = make_context("thor_dining", subgoals=[HAS_PLATE],
+                           llm_responses=["```\n(drop robot plate_1 kitchen_1)\n```"])
+        hold_plate(ctx)
+        run(ctx)
+        assert not events(ctx, "sync")
+    ctx = make_context("thor_dining", subgoals=["(:goal (and (item_on mug_1 plate_1)))"])
+    res = run_cape(ctx, RecoveryConfig())
+    assert not res.success and res.failures
+    fails = events(ctx, "failure")
+    assert fails and all(e["tier"] == 0 for e in fails)
+    assert not events(ctx, "llm_prompt")
+
+
+def test_believed_is_single_application_of_predicted_state(monkeypatch):
+    from closed_loop import recovery
+    from closed_loop.pddl_io import apply, parse_action_str, parse_domain
+    seen = []
+    real = recovery.goal_unmet
+    monkeypatch.setattr(recovery, "goal_unmet",
+                        lambda g, o, b: seen.append(set(b)) or real(g, o, b))
+    ctx = make_context("thor_dining", subgoals=[OPEN_CAB, MUG_ON_TABLE])
+    dom = parse_domain(ctx.llm_domain_text)
+    init = set(ctx.problem.init)
+    res = run_open_loop(ctx)
+    assert res.success
+    state = init
+    for e in events(ctx, "plan"):
+        for step in e["plan"]:
+            name, args = parse_action_str(step)
+            state = apply(dom.actions[name], args, state)
+    assert seen == [state]

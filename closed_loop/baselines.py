@@ -20,18 +20,14 @@ from __future__ import annotations
 # that, after at least one accepted correction, later executed successfully
 # (once per failed action).
 
-import traceback
 from typing import Dict, List, Optional, Set
 
-from closed_loop.executor import check_alignment
-from closed_loop.observer import observe
-from closed_loop.pddl_io import Domain, parse_action_str, parse_domain
+from closed_loop.pddl_io import Domain, parse_action_str
 from closed_loop.prompts import cape_prompt, failure_text, parse_cape
 from closed_loop.recovery import (
-    EpisodeContext, EpisodeResult, RecoveryConfig, _Controller, _DomainError, _PROBLEM_ERRORS,
-    _domain_error, _fmt_atom, _inc,
+    EpisodeContext, EpisodeResult, RecoveryConfig, Controller, PROBLEM_ERRORS, inc, run_episode,
 )
-from closed_loop.verifier import FailureType, explicit_cause, goal_unmet
+from closed_loop.verifier import FailureType, explicit_cause
 
 
 def _actions_desc(dom: Domain) -> str:
@@ -42,7 +38,7 @@ def _actions_desc(dom: Domain) -> str:
 
 
 class _Baseline:
-    def __init__(self, ctl: _Controller, cape: bool):
+    def __init__(self, ctl: Controller, cape: bool):
         self.ctl = ctl
         self.ctx = ctl.ctx
         self.cfg = ctl.cfg
@@ -58,14 +54,18 @@ class _Baseline:
     def plan_all(self) -> Optional[List]:
         """[(step, subgoal index)] or None when planning any subgoal failed."""
         queue = []
+        initial = set(self.ctl.believed)
         for i, sg in enumerate(self.ctx.subgoals):
             plan, failure = self.ctl.plan(sg)
             if failure is not None:
+                self.ctl.believed = initial
                 return None
             for step in plan:
                 self.ctl.apply_step(step)  # predicted state, no observation
                 queue.append((step, i))
             self.sg_left.append(len(plan))
+        # execution re-applies each successful step: start it from the initial belief
+        self.ctl.believed = initial
         return queue
 
     # ---------------------------------------------------------- CAPE
@@ -82,8 +82,8 @@ class _Baseline:
         """One correction attempt; the corrective actions, or None if unusable."""
         self.attempts[step] = self.attempts.get(step, 0) + 1
         self.total_attempts += 1
-        _inc(self.res.tier_triggered, 3)
-        observed = self.ctl.sync()
+        inc(self.res.tier_triggered, 3)
+        observed = self.ctl.observe()  # observation only feeds the cause text; no sync
         state = observed if observed is not None else self.ctl.believed
         cause = explicit_cause(out, self.ctl.dom, state)
         try:
@@ -121,12 +121,12 @@ class _Baseline:
                     self.sg_left[sg] -= 1
                 if step in self.corrected:
                     self.corrected.discard(step)
-                    _inc(self.res.tier_succeeded, 3)
+                    inc(self.res.tier_succeeded, 3)
                 self.attempts.pop(step, None)
                 continue
-            ftype = FailureType.PDDL_ERROR if out.thor_error.startswith(_PROBLEM_ERRORS) \
+            ftype = FailureType.PDDL_ERROR if out.thor_error.startswith(PROBLEM_ERRORS) \
                 else FailureType.EXECUTION
-            _inc(self.res.failures, ftype.value)
+            inc(self.res.failures, ftype.value)
             can_fix = (self.cape and self.attempts.get(step, 0) < limit
                        and self.total_attempts < cap)
             self.ctl.log("failure", type=ftype.value, tier=3 if can_fix else 0)
@@ -144,53 +144,20 @@ class _Baseline:
 
 
 def _run(ctx: EpisodeContext, cfg: RecoveryConfig, cape: bool) -> EpisodeResult:
-    llm = ctx.llm
-    calls0 = getattr(llm, "calls", 0)
-    tokens0 = getattr(llm, "tokens", 0)
-    seconds0 = getattr(llm, "seconds", 0.0)
+    holder = []  # type: List[_Baseline]
 
-    ctl = None  # type: Optional[_Controller]
-    finished = False
-    res = EpisodeResult(subgoals_total=len(ctx.subgoals))
-    base = None  # type: Optional[_Baseline]
-    try:
-        llm_domain = parse_domain(ctx.llm_domain_text)
-        problems = check_alignment(llm_domain, ctx.ref_domain)
-    except Exception as e:  # noqa: BLE001
-        llm_domain, problems = None, ["unparseable LLM domain: %s" % e]
-
-    if problems or llm_domain is None:
-        _domain_error(ctx, res, "; ".join(problems))
-    else:
-        ctl = _Controller(ctx, cfg, llm_domain)
-        res = ctl.res
-        res.subgoals_total = len(ctx.subgoals)
+    def body(ctl: Controller) -> bool:
+        ctl.recovery = False  # baselines have no recovery tiers: failures log tier=0
+        ctl.res.subgoals_total = len(ctx.subgoals)
         base = _Baseline(ctl, cape)
-        try:
-            queue = base.plan_all()
-            if queue is not None:
-                finished = base.execute(queue)
-        except _DomainError as e:
-            _domain_error(ctx, res, str(e))
-        except Exception:  # noqa: BLE001  - never raise
-            ctx.log.append({"event": "internal_error", "error": traceback.format_exc()})
-        if base.sg_left:
-            res.subgoals_completed = sum(1 for n in base.sg_left if n == 0) \
-                if finished else _prefix_done(base.sg_left)
+        holder.append(base)
+        queue = base.plan_all()
+        return queue is not None and base.execute(queue)
 
-    observed = None  # type: Optional[Set]
-    try:
-        observed = observe(ctx.sim, ctx.names)
-    except Exception as e:  # noqa: BLE001
-        ctx.log.append({"event": "observe_error", "error": str(e)})
-    ctx.log.append({"event": "final_observation",
-                    "state": sorted(_fmt_atom(a) for a in (observed or set()))})
-    if finished and observed is not None:
-        res.success = not goal_unmet(ctx.gt_goal, observed, ctl.believed)
-
-    res.llm_calls = getattr(llm, "calls", 0) - calls0
-    res.llm_tokens = getattr(llm, "tokens", 0) - tokens0
-    res.llm_seconds = getattr(llm, "seconds", 0.0) - seconds0
+    res = run_episode(ctx, cfg, body)
+    if holder and holder[0].sg_left:
+        left = holder[0].sg_left
+        res.subgoals_completed = _prefix_done(left)
     return res
 
 
