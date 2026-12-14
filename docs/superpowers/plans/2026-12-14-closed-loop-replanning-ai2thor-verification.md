@@ -7,9 +7,132 @@
 
 執行地點標示：
 - 〔任一機器〕：容器或你的 GPU 機器都可以，不需要 GPU、LLM 金鑰。
-- 〔GPU〕：你的 GPU 機器（需 AI2-THOR、pddlgym、VAL、LLM 金鑰）。
+- 〔GPU〕：在 GPU 機器的 **Docker 容器內**執行（需 AI2-THOR、pddlgym、VAL、LLM 金鑰）。先完成 §0 建好並進入容器；之後 §A–§E 所有指令都在容器內的 `/workspace`（即 repo 根目錄）下執行。
 
-建議在 GPU 機器上建立與 repo 相同的 Python 3.8 環境（`conda create -n delta python=3.8`），先裝 `requirements.txt` 再裝 `requirements-closed-loop.txt`，以及 README 中的 pddlgym_planners 與 VAL。
+---
+
+## §0 Docker 前置步驟（〔GPU 機器主機端〕，只需做一次）
+
+容器內容：Ubuntu 22.04 + CUDA 12.1 runtime、Python 3.8（Miniconda）、`requirements.txt` + `requirements-closed-loop.txt`、pddlgym_planners（含已編譯的 Fast Downward）、VAL（`Validate`）、AI2-THOR CloudRendering 需要的 Vulkan。設定檔為 `docker/Dockerfile`；repo 根目錄另有 `.dockerignore`，建置時會排除 `result/`、`.env`、`.git/`。
+
+> 此 Dockerfile 在無 GPU、無 Docker daemon 的開發容器中撰寫，**尚未實際建置過**。0-3 或 0-5 失敗時，請把完整錯誤訊息貼回來。
+
+### 0-1 主機需求
+
+```bash
+nvidia-smi
+```
+
+```bash
+docker --version
+```
+
+```bash
+docker run --rm --gpus all nvidia/cuda:12.1.1-base-ubuntu22.04 nvidia-smi
+```
+
+| # | 檢查 | 通過條件 | 類型 |
+|---|---|---|---|
+| 0.1 | NVIDIA 驅動 | `nvidia-smi` 正常，驅動版本 ≥ 525（CUDA 12.1 映像的需求） | 必過 |
+| 0.2 | 容器可用 GPU | 第三個指令在容器內印出與主機相同的 GPU。若報 `could not select device driver`，需先安裝 NVIDIA Container Toolkit 並重啟 docker | 必過 |
+
+### 0-2 取得程式碼與金鑰
+
+```bash
+git clone -b claude/nice-turing-lyrgg7 https://github.com/Myclaude-amy/DELTA-with-recovery.git
+```
+
+```bash
+cd DELTA-with-recovery
+```
+
+在 repo 根目錄建立 `.env`（格式同 README；`.env` 已在 `.gitignore`，也不會被打包進映像，而是透過掛載讀取）：
+
+```
+AZURE_API_KEY = "YOUR_AZURE_API_KEY"
+AZURE_ENDPOINT = "https://YOUR_AZURE_ENDPOINT.openai.azure.com/"
+```
+
+### 0-3 建置映像（在 repo 根目錄）
+
+```bash
+docker build -f docker/Dockerfile -t delta-cl .
+```
+
+| # | 檢查 | 通過條件 | 類型 |
+|---|---|---|---|
+| 0.3 | 建置成功 | 最後出現 `naming to docker.io/library/delta-cl`；過程中 Fast Downward 編譯完成（約 10–20 分鐘） | 必過 |
+
+### 0-4 啟動容器
+
+先建立快取資料夾，讓 AI2-THOR 執行檔（約 1 GB）、ProcTHOR 房屋資料集與 Hugging Face 模型只下載一次：
+
+```bash
+mkdir -p ~/.ai2thor ~/.prior ~/.cache/huggingface
+```
+
+```bash
+docker run -it --name delta-cl --gpus all --shm-size=8g \
+  -v "$PWD":/workspace \
+  -v ~/.ai2thor:/root/.ai2thor \
+  -v ~/.prior:/root/.prior \
+  -v ~/.cache/huggingface:/root/.cache/huggingface \
+  delta-cl bash
+```
+
+- repo 以掛載方式放進容器，所以 `result/`、`tests/fixtures/` 等輸出會直接寫回主機的 repo。
+- 離開容器後要再進去：
+
+```bash
+docker start -ai delta-cl
+```
+
+- §D 要跑很久，建議在主機用 `tmux` 開一個工作階段再執行上面的指令，ssh 中斷也不會停。或者另開一個終端進同一個容器：
+
+```bash
+docker exec -it delta-cl bash
+```
+
+- 若要用 Llama 模型，第一次進容器時執行下面這行；token 會存在掛載的 `~/.cache/huggingface`：
+
+```bash
+huggingface-cli login --token YOUR_HF_TOKEN
+```
+
+### 0-5 容器內環境檢查（以下在容器內執行）
+
+```bash
+python --version
+```
+
+```bash
+which Validate
+```
+
+```bash
+vulkaninfo --summary 2>/dev/null | grep -i deviceName
+```
+
+```bash
+python -c "import ai2thor, prior, pddlgym, pddlgym_planners, torch; from pddlgym_planners.fd import FD; FD(); print('ok', torch.cuda.is_available())"
+```
+
+```bash
+python -c "from ai2thor.controller import Controller; from ai2thor.platform import CloudRendering; c=Controller(scene='FloorPlan1', platform=CloudRendering); print(c.last_event.metadata['lastActionSuccess']); c.stop()"
+```
+
+| # | 檢查 | 通過條件 | 類型 |
+|---|---|---|---|
+| 0.4 | Python 版本 | `Python 3.8.x` | 必過 |
+| 0.5 | VAL | `which Validate` 印出 `/usr/local/bin/Validate` | 必過 |
+| 0.6 | Vulkan 看得到 GPU | `deviceName` 是你的 NVIDIA GPU（不是 `llvmpipe`） | 必過 |
+| 0.7 | 套件與規劃器 | 印出 `ok True` | 必過 |
+| 0.8 | AI2-THOR 可啟動 | 第一次會下載執行檔，之後印出 `True` | 必過 |
+
+**常見問題：**
+- 0.6 只看到 `llvmpipe` 或沒有裝置：確認啟動時有 `--gpus all`，且映像中 `NVIDIA_DRIVER_CAPABILITIES=all`（Dockerfile 已設定）。若主機的 NVIDIA Container Toolkit 版本太舊，沒有掛入 `nvidia_icd.json`，請升級 toolkit。
+- 0.8 卡住或報 `vulkan` 錯誤：與 0.6 同一個原因，先解決 0.6。
+- 0.1 驅動低於 525：把 Dockerfile 第一行換成 `nvidia/cuda:11.8.0-cudnn8-runtime-ubuntu22.04`，再重做 0-3。
 
 ---
 
@@ -135,6 +258,7 @@ bash scripts/run_closed_loop.sh
 
 | 區段 | 必過項目 | 結果 |
 |---|---|---|
+| §0 | 0.1–0.8 | ☐ 通過 ☐ 未通過 |
 | §A | A1–A4 | ☐ 通過 ☐ 未通過（替換規則已套用：＿＿） |
 | §B | B1–B6 | ☐ 通過 ☐ 未通過 |
 | §C | C1–C6 | ☐ 通過 ☐ 未通過 |

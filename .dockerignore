@@ -1,0 +1,7 @@
+result/
+pddlgym_planners/
+VAL/
+.git/
+.env
+__pycache__/
+docs/superpowers/conversation-log.md
