@@ -9,7 +9,7 @@ import json
 import os
 import re
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Callable, Dict, List, Optional
 
 # LLM API errors (not parse errors) are retried this many times, then propagate
@@ -38,6 +38,9 @@ class StageOutputs:
     # "" when every LLM response could be parsed; else "<stage>: <reason>" and the
     # later fields stay empty (cached like any output, so all methods see it)
     error: str = ""
+    # one entry per LLM query: stage, system content, user prompt, raw response,
+    # seconds (all stages share one prompt chain; earlier turns are earlier entries)
+    transcript: List[dict] = field(default_factory=list)
 
 
 def _extract_pddl(response: str) -> str:
@@ -108,6 +111,7 @@ def run_stages(llm, domain_exp_name: str, domain_qry_name: str, sg_exp: dict, sg
     llm.reset()
     seconds = {}  # type: Dict[str, float]
     tokens = 0
+    transcript = []  # type: List[dict]
 
     def query(label, content, prompt, first):
         nonlocal tokens
@@ -125,6 +129,8 @@ def run_stages(llm, domain_exp_name: str, domain_qry_name: str, sg_exp: dict, sg
                     raise
         seconds[label] = time.time() - t0
         tokens += llm.count_tokens(prompt) + llm.count_tokens(response)
+        transcript.append({"stage": label, "system": content, "user": prompt,
+                           "response": response, "seconds": seconds[label]})
         return response
 
     domain_text, item_keep, problem_text, subgoals = "", [], "", []  # type: ignore
@@ -172,10 +178,10 @@ def run_stages(llm, domain_exp_name: str, domain_qry_name: str, sg_exp: dict, sg
         llm.update_prompt_chain_w_response(resp)
     except _ParseFailure as e:
         return StageOutputs(domain_text, list(item_keep), problem_text, list(subgoals), seconds,
-                            tokens, error=str(e))
+                            tokens, error=str(e), transcript=transcript)
 
     return StageOutputs(domain_text, list(item_keep), problem_text, list(subgoals), seconds,
-                        tokens)
+                        tokens, transcript=transcript)
 
 
 def cache_path(cache_dir: str, model: str, domain: str, house_id: str, episode_seed: int) -> str:

@@ -157,3 +157,30 @@ def test_exp_override_replaces_example_entry():
     assert "cloth_1" not in decomp
     assert THOR_LAUNDRY["goal"] == ("Wash the dirty cloths in a sink and put them on the "
                                     "laundry hamper in the bedroom.")  # data/example.py untouched
+
+
+def test_transcript_records_every_prompt_and_raw_response():
+    model = FakeChainModel([DOMAIN, PRUNE, PROBLEM, DECOMP])
+    out = run_stages(model, "thor_laundry", "thor_dining", SG, SG,
+                     domain_text("thor_laundry"), "(define (problem x))", "set the table")
+    assert [t["stage"] for t in out.transcript] == ["domain", "prune", "problem", "decompose"]
+    assert [t["response"] for t in out.transcript] == [DOMAIN, PRUNE, PROBLEM, DECOMP]
+    assert [t["user"] for t in out.transcript] == model.prompts
+    assert all(t["system"] for t in out.transcript)
+
+
+def test_transcript_kept_when_a_response_cannot_be_parsed():
+    model = FakeChainModel([DOMAIN, "no list here"])
+    out = run_stages(model, "thor_laundry", "thor_dining", SG, SG,
+                     domain_text("thor_laundry"), "(define (problem x))", "set the table")
+    assert out.error.startswith("prune")
+    assert [t["response"] for t in out.transcript] == [DOMAIN, "no list here"]
+
+
+def test_transcript_survives_cache_roundtrip(tmp_path):
+    out = StageOutputs("d", ["a"], "p", ["s"], {"domain": 1.0}, 5,
+                       transcript=[{"stage": "domain", "system": "c", "user": "u",
+                                    "response": "r", "seconds": 1.0}])
+    load_or_run(str(tmp_path), "m", "thor_dining", "h", 0, lambda: out)
+    again = load_or_run(str(tmp_path), "m", "thor_dining", "h", 0, lambda: None)
+    assert again.transcript == out.transcript
