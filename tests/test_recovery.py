@@ -165,3 +165,50 @@ def test_sync_drops_atoms_over_undeclared_objects():
     assert "cloth_1" not in ctx.problem.objects
     for ev in events(ctx, "plan"):
         assert ev["exit_code"] == 1, ev
+
+
+class _Crash(Exception):
+    pass
+
+
+def _crash_after(ctx, n):
+    """The simulator's step raises from its ``n``-th call on (a dead backend)."""
+    sim = ctx.sim
+    real = sim.step
+    calls = []
+
+    def step(action, **kw):
+        calls.append(action)
+        if len(calls) >= n:
+            raise _Crash("thor server died")
+        return real(action, **kw)
+
+    sim.step = step
+    return calls
+
+
+def test_simulator_crash_raises_infra_error_after_final_state():
+    import pytest
+    from closed_loop.recovery import InfraError
+    ctx = make_context("thor_dining", subgoals=[OPEN_CAB, MUG_ON_TABLE])
+    calls = _crash_after(ctx, 2)
+    with pytest.raises(InfraError) as ei:
+        run_closed_loop(ctx, RecoveryConfig())
+    assert "thor server died" in str(ei.value)
+    assert len(calls) == 2  # aborted at once: no L1 retries against a dead simulator
+    assert events(ctx, "infra_error") and events(ctx, "final_observation")
+    assert not events(ctx, "llm_prompt")
+
+
+def test_observe_crash_raises_infra_error():
+    import pytest
+    from closed_loop.baselines import run_cape
+    from closed_loop.recovery import InfraError
+    ctx = make_context("thor_dining", subgoals=[HAS_PLATE], fails=[("PickupObject", 5, FAR)])
+
+    def dead():
+        raise _Crash("metadata unavailable")
+
+    ctx.sim.objects = dead
+    with pytest.raises(InfraError):
+        run_cape(ctx, RecoveryConfig())

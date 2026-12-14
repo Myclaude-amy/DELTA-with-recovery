@@ -13,8 +13,11 @@ from __future__ import annotations
 #   list of remaining subgoals (``max_redecomp`` per episode).
 #
 # A disabled or exhausted tier escalates to the next enabled one; when none is
-# left the episode fails. ``run_closed_loop`` never raises: simulator, planner
-# and LLM exceptions are turned into failures of the step that raised them.
+# left the episode fails. Planner and LLM exceptions are turned into failures
+# of the step that raised them. Simulator/executor/observer exceptions are
+# infrastructure failures, not method failures: the episode is aborted at once
+# and ``run_closed_loop`` raises ``InfraError`` after logging the final state
+# (the entry point skips the episode and restarts the simulator).
 #
 # Bound: a subgoal is planned at most ``max_replans + 1`` times, each plan is
 # finite and each step runs at most ``max_retries + 1`` times; the subgoal list
@@ -106,6 +109,10 @@ class DomainError(Exception):
     """Plan uses an action the executor cannot translate (no domain repair)."""
 
 
+class InfraError(Exception):
+    """The simulator, executor or observer raised: the episode cannot be scored."""
+
+
 def fmt_atom(atom: Atom) -> str:
     return "(" + " ".join(atom) + ")"
 
@@ -149,6 +156,7 @@ class Controller:
         self.replans = 0      # L2 count, per subgoal
         self.redecomp = 0     # L3 count, per episode
         self.recovery = True  # baselines set False: failures are logged tier=0
+        self.infra = None  # type: Optional[str]   # set by infra_fail
 
     # ------------------------------------------------------------ helpers
     def log(self, event: str, **kw) -> None:
@@ -179,12 +187,18 @@ class Controller:
         self.log("failure", type=ftype.value, tier=tier)
         return tier
 
-    def observe(self) -> Optional[Set[Atom]]:
+    def infra_fail(self, where: str, e: Exception) -> None:
+        """Record an infrastructure exception and abort the episode."""
+        self.infra = "%s raised %s: %s" % (where, type(e).__name__, e)
+        self.log("infra_error", error=self.infra, traceback=traceback.format_exc())
+        raise InfraError(self.infra) from e
+
+    def observe(self) -> Set[Atom]:
         try:
             return observe(self.ctx.sim, self.ctx.names)
         except Exception as e:  # noqa: BLE001
-            self.log("observe_error", error=str(e))
-            return None
+            self.infra_fail("observer", e)
+            raise  # unreachable: infra_fail raises
 
     def sync(self) -> Optional[Set[Atom]]:
         """Overwrite observed predicates of ``believed``; returns the observation."""
@@ -273,7 +287,7 @@ class Controller:
         try:
             out = self.ctx.executor.run(step, attempt)
         except Exception as e:  # noqa: BLE001
-            out = ActionOutcome(False, "executor raised: %s" % e, [], step)
+            self.infra_fail("executor", e)
         self.res.actions_executed += 1
         if not out.success:
             self.res.all_actions_succeeded = False
@@ -432,7 +446,9 @@ def run_episode(ctx: EpisodeContext, cfg: RecoveryConfig,
     """Shared episode shell: domain alignment, ``body(ctl)`` (True = every
     planned step ran), final observation and scoring, LLM counter deltas.
     Success = ground-truth goal on a fresh observation (believed state only
-    for unobservable predicates) and ``body`` finished. Never raises."""
+    for unobservable predicates) and ``body`` finished. Raises ``InfraError``
+    (after the final observation is logged) when the simulator, executor or
+    observer raised; never raises otherwise."""
     llm = ctx.llm
     calls0 = getattr(llm, "calls", 0)
     tokens0 = getattr(llm, "tokens", 0)
@@ -456,6 +472,8 @@ def run_episode(ctx: EpisodeContext, cfg: RecoveryConfig,
             finished = body(ctl)
         except DomainError as e:
             mark_domain_error(ctx, res, str(e))
+        except InfraError:
+            pass  # recorded in ctl.infra; re-raised once the final state is logged
         except Exception:  # noqa: BLE001  - last line of defence: never raise
             ctx.log.append({"event": "internal_error", "error": traceback.format_exc()})
 
@@ -464,6 +482,8 @@ def run_episode(ctx: EpisodeContext, cfg: RecoveryConfig,
         observed = observe(ctx.sim, ctx.names)
     except Exception as e:  # noqa: BLE001
         ctx.log.append({"event": "observe_error", "error": str(e)})
+        if ctl is not None and ctl.infra is None:
+            ctl.infra = "final observation raised %s: %s" % (type(e).__name__, e)
     ctx.log.append({"event": "final_observation",
                     "state": sorted(fmt_atom(a) for a in (observed or set()))})
     if finished and observed is not None:
@@ -472,6 +492,8 @@ def run_episode(ctx: EpisodeContext, cfg: RecoveryConfig,
     res.llm_calls = getattr(llm, "calls", 0) - calls0
     res.llm_tokens = getattr(llm, "tokens", 0) - tokens0
     res.llm_seconds = getattr(llm, "seconds", 0.0) - seconds0
+    if ctl is not None and ctl.infra is not None:
+        raise InfraError(ctl.infra)
     return res
 
 

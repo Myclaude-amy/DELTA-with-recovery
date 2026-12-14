@@ -195,3 +195,39 @@ def test_no_subgoals_is_pddl_failure(tmp_path):
     _, row = _only_row(tmp_path / "out")
     assert row["Success"] == "False" and row["DomainError"] == "False"
     assert row["FailPDDL"] == "1" and row["SubgoalsTotal"] == "0"
+
+
+def test_simulator_crash_mid_episode_is_skipped(tmp_path, monkeypatch, capsys):
+    import delta_closed_loop as dcl
+
+    restarts = []
+    real_sim = dcl.FakeBackend.sim
+
+    def crashing_sim(self, house):
+        sim = real_sim(self, house)
+
+        def step(action, **kw):
+            raise RuntimeError("Unity process exited")
+
+        sim.step = step
+        return sim
+
+    monkeypatch.setattr(dcl.FakeBackend, "sim", crashing_sim)
+    monkeypatch.setattr(dcl.FakeBackend, "restart", lambda self: restarts.append(1))
+    rc = dcl.main(["--sim", "fake", "--method", "closed", "--domain", "dining",
+                   "--houses", "1", "--fake-llm-responses", FAKE, "--out", str(tmp_path)])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "Skipped: 1" in out and "Traceback" not in out
+    run_dir, header, rows = read_log(tmp_path)
+    assert rows == []
+    with open(os.path.join(run_dir, "skipped.jsonl")) as f:
+        recs = [json.loads(l) for l in f]
+    assert len(recs) == 1 and recs[0]["reason"].startswith("InfraError")
+    assert "Unity process exited" in recs[0]["reason"]
+    assert "Traceback" in recs[0]["traceback"]
+    assert restarts == [1]
+    # the partial event log is kept for diagnosis
+    with open(os.path.join(run_dir, "e_000", "events.jsonl")) as f:
+        evs = [json.loads(l)["event"] for l in f if l.strip()]
+    assert "infra_error" in evs

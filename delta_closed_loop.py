@@ -346,6 +346,12 @@ def write_json(path: str, obj) -> None:
         json.dump(obj, f, indent=2, default=str)
 
 
+def write_events(e_dir: str, log: List[dict]) -> None:
+    with open(os.path.join(e_dir, "events.jsonl"), "w") as f:
+        for ev in log:
+            f.write(json.dumps(ev, default=str) + "\n")
+
+
 def row_for(idx: int, spec: EpisodeSpec, args, res: EpisodeResult, val: str) -> List:
     closed = args.method == "closed"
     llm_name = "fake" if args.sim == "fake" else args.model
@@ -432,16 +438,17 @@ def run_one(idx: int, spec: EpisodeSpec, info: HouseInfo, args, backend, example
                              max_replans=args.max_replans, max_redecomp=args.max_redecomp,
                              feedback=FeedbackLevel(args.feedback),
                              few_shot=not args.no_few_shot, plan_time=args.max_time)
-        if args.method == "closed":
-            res = run_closed_loop(ctx, cfg)
-        elif args.method == "open":
-            res = run_open_loop(ctx)
-        else:
-            res = run_cape(ctx, cfg)
-
-    with open(os.path.join(e_dir, "events.jsonl"), "w") as f:
-        for ev in log:
-            f.write(json.dumps(ev, default=str) + "\n")
+        try:
+            if args.method == "closed":
+                res = run_closed_loop(ctx, cfg)
+            elif args.method == "open":
+                res = run_open_loop(ctx)
+            else:
+                res = run_cape(ctx, cfg)
+        finally:  # InfraError -> the caller skips the episode; keep its events
+            write_events(e_dir, log)
+    else:
+        write_events(e_dir, log)
     write_json(os.path.join(e_dir, "result.json"), asdict(res))
 
     val = ""
@@ -511,6 +518,8 @@ def main(argv=None) -> int:
                     row = run_one(idx, spec, by_id[spec.house_id], args, backend, example,
                                   cache_dir, run_dir, stage_model, recovery_llm)
                 except Exception as e:  # noqa: BLE001  - one episode never aborts the run
+                    # setup failures, InfraError (simulator died mid-episode), ...:
+                    # not a method failure -> skipped, no log.csv row
                     skipped += 1
                     reason = "%s: %s" % (type(e).__name__, e)
                     print("warning: episode %d skipped: %s" % (idx, reason))

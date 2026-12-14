@@ -13,7 +13,7 @@ from __future__ import annotations
 #
 # Success is judged like the main method: the ground-truth goal against a
 # fresh observation (believed state only for unobservable predicates).
-# Neither function raises.
+# Neither function raises, except InfraError when the simulator itself fails.
 #
 # CAPE counters: ``tier_triggered[3]`` counts correction attempts (LLM calls
 # whose result was usable or not); ``tier_succeeded[3]`` counts failed actions
