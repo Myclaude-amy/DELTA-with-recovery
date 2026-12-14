@@ -123,6 +123,16 @@ class FakeSim:
             if held:
                 self._objs[held]["position"] = dict(kw["position"])
             return self._res(action)
+        if action == "DropHandObject":
+            held = self._agent["heldObjectId"]
+            if not held:
+                return self._res(action, "Agent hand is empty")
+            o = self._objs[held]
+            o["isPickedUp"] = False
+            o["parentReceptacles"] = []
+            o["position"] = dict(self._agent["position"])
+            self._agent["heldObjectId"] = None
+            return self._res(action)
         handlers = {
             "PickupObject": self._pickup, "PutObject": self._put,
             "OpenObject": self._open, "CloseObject": self._close,

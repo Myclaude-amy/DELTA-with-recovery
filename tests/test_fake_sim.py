@@ -131,3 +131,15 @@ def test_misc_interface():
     assert obj(sim, "Mug|1")["isDirty"] is False
     assert not sim.step("Bogus").success
     assert sim.step("PickupObject", objectId="Nope|9").error == "object not found"
+
+
+def test_fake_drop_hand_object():
+    sim = make()
+    assert sim.step("DropHandObject").error == "Agent hand is empty"
+    sim.step("PickupObject", objectId="Plate|1")
+    tp(sim, 5.0, 2.0)
+    r = sim.step("DropHandObject")
+    assert r.success
+    o = obj(sim, "Plate|1")
+    assert o["isPickedUp"] is False and not o["parentReceptacles"]
+    assert o["position"]["x"] == 5.0 and sim.agent()["heldObjectId"] is None
