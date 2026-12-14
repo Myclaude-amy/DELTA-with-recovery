@@ -46,12 +46,27 @@ git clone -b claude/nice-turing-lyrgg7 https://github.com/Myclaude-amy/DELTA-wit
 cd DELTA-with-recovery
 ```
 
-在 repo 根目錄建立 `.env`（格式同 README；`.env` 已在 `.gitignore`，也不會被打包進映像，而是透過掛載讀取）：
+在 repo 根目錄建立 `.env`。`.env` 已列在 `.gitignore`，也不會被打包進映像，容器是透過掛載讀取它。
+
+**使用 OpenRouter（本文件預設）：**
 
 ```
-AZURE_API_KEY = "YOUR_AZURE_API_KEY"
-AZURE_ENDPOINT = "https://YOUR_AZURE_ENDPOINT.openai.azure.com/"
+OPENROUTER_API_KEY = "YOUR_OPENROUTER_KEY"
 ```
+
+接著在主機上設定模型 ID（到 OpenRouter 模型頁面複製完整 ID，例如 `z-ai/...`；免費版通常以 `:free` 結尾）。之後所有指令都用 `-m "$MODEL"`：
+
+```bash
+echo 'MODEL=openrouter:<OpenRouter 上的模型 ID>' >> .env
+```
+
+進容器後先執行下面這行，讓 `$MODEL` 生效：
+
+```bash
+export $(grep '^MODEL=' .env)
+```
+
+改用 Azure GPT 時，`.env` 放 `AZURE_API_KEY`、`AZURE_ENDPOINT`（格式同 README），並設定 `MODEL=gpt-4o`。
 
 ### 0-3 建置映像（在 repo 根目錄）
 
@@ -129,6 +144,16 @@ python -c "from ai2thor.controller import Controller; from ai2thor.platform impo
 | 0.7 | 套件與規劃器 | 印出 `ok True` | 必過 |
 | 0.8 | AI2-THOR 可啟動 | 第一次會下載執行檔，之後印出 `True` | 必過 |
 
+OpenRouter 連線測試（會實際送出一次請求）：
+
+```bash
+python -c "import os; from closed_loop.openrouter_llm import OpenRouterLLM; m=OpenRouterLLM(os.environ['MODEL']); print(m.query('You are terse.', 'Reply with the single word: ok'))"
+```
+
+| # | 檢查 | 通過條件 | 類型 |
+|---|---|---|---|
+| 0.9 | OpenRouter 可用 | 印出含 `ok` 的回應。若報 `OPENROUTER_API_KEY is not set`，表示 `.env` 沒寫好；若報 401，表示金鑰錯誤；若報 404，表示模型 ID 錯誤 | 必過 |
+
 **常見問題：**
 - 0.6 只看到 `llvmpipe` 或沒有裝置：確認啟動時有 `--gpus all`，且映像中 `NVIDIA_DRIVER_CAPABILITIES=all`（Dockerfile 已設定）。若主機的 NVIDIA Container Toolkit 版本太舊，沒有掛入 `nvidia_icd.json`，請升級 toolkit。
 - 0.8 卡住或報 `vulkan` 錯誤：與 0.6 同一個原因，先解決 0.6。
@@ -176,7 +201,15 @@ git diff --stat fd334fe -- delta.py planner.py prompt.py llm/ data/pddl/domain/d
 | # | 檢查 | 通過條件 | 類型 |
 |---|---|---|---|
 | B4 | 原版 DELTA 未被修改 | 上面指令**無任何輸出** | 必過 |
-| B5 | 原版 DELTA 仍可跑 | 〔GPU〕`python delta.py -d dining -s parole --domain-example laundry --scene-example kemblesville -e 1` 正常結束並印出 `Success rate with decomposition` | 必過 |
+| B5 | 原版 DELTA 仍可跑 | 〔GPU〕見下方指令；正常結束並印出 `Success rate with decomposition` | 必過 |
+
+B5 指令：原版 `delta.py` 未經修改，只接受固定的模型名稱。用 OpenRouter 時，透過包裝腳本執行（`-m gpt-4o` 只是滿足它的參數檢查，結果資料夾會以 gpt-4o 命名，實際用的是 `--openrouter-model` 指定的模型）：
+
+```bash
+python scripts/delta_openrouter.py --openrouter-model "${MODEL#openrouter:}" -d dining -s parole --domain-example laundry --scene-example kemblesville -e 1 -m gpt-4o
+```
+
+改用 Azure 時則直接執行：`python delta.py -d dining -s parole --domain-example laundry --scene-example kemblesville -e 1`。
 
 ```bash
 python delta_closed_loop.py --sim fake --method closed --domain dining --houses 1 --fake-llm-responses tests/fixtures/fake_llm_dining.json --out /tmp/cl_smoke
@@ -194,7 +227,7 @@ python delta_closed_loop.py --sim fake --method closed --domain dining --houses 
 
 ```bash
 for d in dining clean laundry; do for m in open cape closed; do
-  python delta_closed_loop.py --method $m --domain $d --houses 1 --out result/smoke
+  python delta_closed_loop.py -m "$MODEL" --method $m --domain $d --houses 1 --out result/smoke
 done; done
 ```
 
@@ -212,8 +245,16 @@ done; done
 ## §D 完整實驗（〔GPU〕）
 
 ```bash
-bash scripts/run_closed_loop.sh
+MODEL="$MODEL" bash scripts/run_closed_loop.sh
 ```
+
+建議先用 `HOUSES=2` 試跑一輪，確認速率限制下的耗時，再跑完整的 20 棟：
+
+```bash
+MODEL="$MODEL" HOUSES=2 OUT=result/closed_loop_try bash scripts/run_closed_loop.sh
+```
+
+**OpenRouter 免費模型的速率限制：** 遇到 HTTP 429 時程式會自動等待後重試（30 秒起跳、每次加倍、單次最多 5 分鐘），累計等滿 1 小時才放棄；放棄的 episode 會記進 `skipped.jsonl`。若當天額度用完，請中止，隔天用同樣的指令重跑：Stage 1–4 的結果有快取，不會重新呼叫。重跑前，先刪掉該設定沒跑完的輸出資料夾。
 
 產生 8 種設定 × 3 個 domain = 24 份 `log.csv`。
 
@@ -228,7 +269,7 @@ bash scripts/run_closed_loop.sh
 | D5 | 上限生效 | 所有 `closed` 列：每個 episode `L3Triggered ≤ 3` |
 | D6 | 回饋模板生效 | 隨機抽 `--feedback success` 的一筆 L3 提示（`events.jsonl` 中 `"event": "llm_prompt"`），包含 `Task failed.` 且不含 `because`；`implicit` 的包含 `I cannot` 且不含 `because`；`explicit` 的包含 `because` |
 | D7 | 成功判定以 ground truth 為準 | 抽 3 筆 `Success=True` 的 episode，用 `episode.json` 的 `gt_goal` 對照 `events.jsonl` 最後一筆 `"event": "final_observation"`，每條 literal 都成立 |
-| D8 | 可重現 | 同設定、同 `--seed` 再跑一次 `closed` dining：`episode.json` 逐字相同、`log.csv` 的 `Success` 欄完全相同（LLM 溫度 0 且使用快取） |
+| D8 | 可重現 | 同設定、同 `--seed` 再跑一次 `closed` dining：`episode.json` 逐字相同、`log.csv` 的 `Success` 欄完全相同（LLM 溫度 0 且使用快取）。註：Stage 1–4 走快取，必定相同；但 L3／CAPE 的呼叫不走快取。部分 OpenRouter 模型即使溫度 0 也不完全確定，所以 `Success` 若有少數不同，請在 `events.jsonl` 確認差異只來自 LLM 回應 |
 
 ### D-2 合理性（研究結果健全度）
 
@@ -258,7 +299,7 @@ bash scripts/run_closed_loop.sh
 
 | 區段 | 必過項目 | 結果 |
 |---|---|---|
-| §0 | 0.1–0.8 | ☐ 通過 ☐ 未通過 |
+| §0 | 0.1–0.9 | ☐ 通過 ☐ 未通過 |
 | §A | A1–A4 | ☐ 通過 ☐ 未通過（替換規則已套用：＿＿） |
 | §B | B1–B6 | ☐ 通過 ☐ 未通過 |
 | §C | C1–C6 | ☐ 通過 ☐ 未通過 |

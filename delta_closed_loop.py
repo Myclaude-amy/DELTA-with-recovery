@@ -30,6 +30,7 @@ from closed_loop.executor import Executor, check_alignment
 from closed_loop.llm_client import FakeLLM, LLMClient
 from closed_loop.naming import NameMap
 from closed_loop.observer import observe
+from closed_loop.openrouter_llm import OpenRouterLLM, is_openrouter
 from closed_loop.pddl_io import Atom, Domain, parse_domain, parse_goal, parse_problem
 from closed_loop.planning import BFSPlanner
 from closed_loop.prompts import FeedbackLevel
@@ -76,7 +77,8 @@ def parse_args(argv=None):
     ap.add_argument("--max-replans", type=int, default=2)
     ap.add_argument("--max-redecomp", type=int, default=3)
     ap.add_argument("--max-time", type=float, default=60.0, help="planner time limit (s)")
-    ap.add_argument("-m", "--model", choices=MODELS, default="gpt-4o")
+    ap.add_argument("-m", "--model", default="gpt-4o",
+                    help="one of %s, or openrouter:<model-id>" % ", ".join(MODELS))
     ap.add_argument("-t", "--temperature", type=float, default=0.0)
     ap.add_argument("--top-p", type=float, default=1.0)
     ap.add_argument("--sim", choices=["thor", "fake"], default="thor")
@@ -87,6 +89,8 @@ def parse_args(argv=None):
                     help="Stage 1-4 cache root (default result/cache; --sim fake: inside the run dir)")
     ap.add_argument("--out", default="result/closed_loop")
     args = ap.parse_args(argv)
+    if args.model not in MODELS and not is_openrouter(args.model):
+        ap.error("--model must be one of %s, or openrouter:<model-id>" % ", ".join(MODELS))
     if args.sim == "fake" and not args.fake_llm_responses:
         ap.error("--sim fake needs --fake-llm-responses")
     try:
@@ -329,8 +333,11 @@ class LazyModel:
         if attr.startswith("_"):
             raise AttributeError(attr)
         if self._model is None:
-            import llm.llm as llm  # lazy: heavy imports / API keys
-            self._model = llm.load_llm(*self._args)
+            if is_openrouter(self._args[0]):
+                self._model = OpenRouterLLM(*self._args)
+            else:
+                import llm.llm as llm  # lazy: heavy imports / API keys
+                self._model = llm.load_llm(*self._args)
         return getattr(self._model, attr)
 
 

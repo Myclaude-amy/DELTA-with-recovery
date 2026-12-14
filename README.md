@@ -127,6 +127,12 @@ pip install -r requirements-closed-loop.txt   # ai2thor, prior, pytest
 
 `Validate` (VAL) must be on `PATH` for the `VALValid` column. The tests need no GPU, simulator or LLM key: `pytest -q`.
 
+#### Using OpenRouter
+
+Put `OPENROUTER_API_KEY = "..."` in `.env` and pass `-m openrouter:<model-id>` (any OpenRouter model ID), e.g. `MODEL=openrouter:<model-id> bash scripts/run_closed_loop.sh`. HTTP 429 rate limits are waited out (30 s doubling to 5 min, up to 1 h in total) before the call fails. `LLMTokens` is an o200k_base estimate. To run the unmodified `delta.py` with an OpenRouter model: `python scripts/delta_openrouter.py --openrouter-model <model-id> <delta.py args> -m gpt-4o`.
+
+A Docker image for the GPU machine is in `docker/Dockerfile` (see the verification document, §0).
+
 #### Probing ProcTHOR
 
 Check that the needed object types and simulator actions behave as expected (writes `result/probe/probe.json` and sample fixtures):
@@ -154,7 +160,7 @@ Main options (`python delta_closed_loop.py -h` for all):
 | `--feedback {success,implicit,explicit}` | `explicit` | failure feedback detail in the L3 / CAPE prompt |
 | `--no-few-shot` | off | drop the few-shot example from the L3 / CAPE prompt |
 | `--max-retries` / `--max-replans` / `--max-redecomp` | `2` / `2` / `3` | L1 / L2 / L3 caps |
-| `-m/--model`, `-t/--temperature`, `--top-p` | `gpt-4o`, `0`, `1` | LLM (same choices as `delta.py`) |
+| `-m/--model`, `-t/--temperature`, `--top-p` | `gpt-4o`, `0`, `1` | LLM: the `delta.py` choices, or `openrouter:<model-id>` (key `OPENROUTER_API_KEY` in `.env`) |
 | `--cache-dir` | `result/cache` (fake: inside the run dir) | Stage 1–4 outputs are cached in `<cache-dir>/<model>_t<temperature>_ex<example-house>/` and shared by all methods and ablations. Unparseable LLM outputs are cached too (with an `error` field in `stages.json`), so every method sees the same Stage 1–4 result |
 | `--sim {thor,fake}` | `thor` | `fake` runs the whole pipeline on the mini test fixtures with canned LLM responses (smoke test, no GPU) |
 
