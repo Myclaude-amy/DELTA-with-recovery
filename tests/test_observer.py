@@ -90,3 +90,9 @@ def test_laundryhamper_is_surface_even_if_openable():
     obs = observe(sim, names)
     assert ("item_on", "cloth_1", "laundryhamper_1") in obs
     assert ("item_in", "cloth_1", "laundryhamper_1") not in obs
+
+
+def test_dresser_is_surface():
+    """Dresser is the laundry target in houses without a hamper: contents are item_on."""
+    from closed_loop.observer import SURFACE_TYPES
+    assert "Dresser" in SURFACE_TYPES and "Bed" not in SURFACE_TYPES

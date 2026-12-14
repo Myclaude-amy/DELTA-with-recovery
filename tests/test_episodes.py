@@ -150,16 +150,19 @@ def test_static_facts():
     cf = static_facts(clean, sim.objects(), names, sim.rooms(), sim.neighbors())
     assert ("item_is_rubbish_bin", "garbagecan_1") in cf
     assert ("item_openable", "cabinet_1") in cf or "item_openable" not in clean.predicates
-    # Bed is the laundry target only when the house has no hamper
-    bed = extra("Bed|1", "Bed", 10.0, 1.0, pickupable=False, receptacle=True)
-    with_bed = sim.objects() + [bed]
-    n2 = NameMap(with_bed, [r.name for r in sim.rooms()])
-    f2 = static_facts(laundry, with_bed, n2, sim.rooms(), sim.neighbors())
-    assert ("item_is_laundry_target", "bed_1") not in f2
-    no_hamper = [o for o in with_bed if o["objectType"] != "LaundryHamper"]
+    # Dresser is the laundry target only when the house has no hamper (AI2-THOR
+    # refuses Cloth on a Bed, so Bed cannot be the target)
+    dresser = extra("Dresser|1", "Dresser", 10.0, 1.0, pickupable=False, receptacle=True)
+    bed = extra("Bed|1", "Bed", 11.0, 1.0, pickupable=False, receptacle=True)
+    with_dresser = sim.objects() + [dresser, bed]
+    n2 = NameMap(with_dresser, [r.name for r in sim.rooms()])
+    f2 = static_facts(laundry, with_dresser, n2, sim.rooms(), sim.neighbors())
+    assert ("item_is_laundry_target", "dresser_1") not in f2
+    no_hamper = [o for o in with_dresser if o["objectType"] != "LaundryHamper"]
     n3 = NameMap(no_hamper, [r.name for r in sim.rooms()])
     f3 = static_facts(laundry, no_hamper, n3, sim.rooms(), sim.neighbors())
-    assert ("item_is_laundry_target", "bed_1") in f3
+    assert ("item_is_laundry_target", "dresser_1") in f3
+    assert ("item_is_laundry_target", "bed_1") not in f3
 
 
 def test_setup_dirty_uses_force_action():
@@ -197,8 +200,8 @@ def test_goal_sentence_names_exact_instances():
                "(not (item_dirty towel_2))", "(item_on towel_2 laundryhamper_1)"]
     assert goal_sentence("laundry", laundry) == (
         "Wash cloth_1 and towel_2 in a sink and put them on laundryhamper_1.")
-    assert goal_sentence("laundry", ["(not (item_dirty cloth_1))", "(item_on cloth_1 bed_1)"]) \
-        == "Wash cloth_1 in a sink and put it on bed_1."
+    assert goal_sentence("laundry", ["(not (item_dirty cloth_1))", "(item_on cloth_1 dresser_1)"]) \
+        == "Wash cloth_1 in a sink and put it on dresser_1."
 
 
 def test_episode_goal_nl_names_every_gt_object():
@@ -252,10 +255,11 @@ def test_may_fit_matches_make_episode_requirements():
     assert not may_fit("clean", clean - {"GarbageCan"})
     assert not may_fit("clean", {"GarbageCan", "Mug"})
     assert not may_fit("clean", {"GarbageCan", "Newspaper"})
-    assert may_fit("laundry", {"Cloth", "Bed"})
+    assert may_fit("laundry", {"Cloth", "Dresser"})
     assert may_fit("laundry", {"Towel", "LaundryHamper"})
+    assert not may_fit("laundry", {"Cloth", "Bed"})
     assert not may_fit("laundry", {"Cloth"})
-    assert not may_fit("laundry", {"Bed", "LaundryHamper"})
+    assert not may_fit("laundry", {"Dresser", "LaundryHamper"})
 
 
 def test_may_fit_is_necessary_for_make_episode():
@@ -266,3 +270,17 @@ def test_may_fit_is_necessary_for_make_episode():
     for domain in ("dining", "clean", "laundry"):
         if make_episode(domain, "h", objects, names, sim.rooms(), 0) is not None:
             assert may_fit(domain, types), domain
+
+
+def test_laundry_episode_uses_dresser_without_hamper():
+    sim, names, objects = build()
+    objs = [o for o in objects if o["objectType"] != "LaundryHamper"]
+    objs += [extra("Dresser|1", "Dresser", 6.5, 2.0, pickupable=False, receptacle=True),
+             extra("Bed|1", "Bed", 6.5, 3.0, pickupable=False, receptacle=True)]
+    n = NameMap(objs, [r.name for r in sim.rooms()])
+    spec = make_episode("laundry", "h", objs, n, sim.rooms(), 0)
+    assert spec is not None
+    assert all(g.endswith("dresser_1)") for g in spec.gt_goal if g.startswith("(item_on"))
+    only_bed = [o for o in objs if o["objectType"] != "Dresser"]
+    n2 = NameMap(only_bed, [r.name for r in sim.rooms()])
+    assert make_episode("laundry", "h", only_bed, n2, sim.rooms(), 0) is None

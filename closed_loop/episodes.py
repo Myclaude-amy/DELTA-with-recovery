@@ -13,6 +13,9 @@ _DINING_TYPES = ["Plate", "Fork", "ButterKnife", "Spoon", "Cup", "Candle"]
 _TRASH_TYPES = ["TissueBox", "Newspaper"]
 _DISH_TYPES = ["Plate", "Bowl", "Mug"]
 _LINEN_TYPES = ["Cloth", "Towel"]
+# laundry target when the house has no LaundryHamper (only ~1% of houses do).
+# Not Bed: AI2-THOR refuses Cloth on a Bed (PutObject "cannot be placed").
+_LAUNDRY_FALLBACK = "Dresser"
 
 
 @dataclass
@@ -48,7 +51,7 @@ def may_fit(domain: str, types: Set[str]) -> bool:
         return ("GarbageCan" in types and bool(types & set(_TRASH_TYPES))
                 and bool(types & set(_DISH_TYPES)))
     if domain == "laundry":
-        return bool(types & set(_LINEN_TYPES)) and bool(types & {"LaundryHamper", "Bed"})
+        return bool(types & set(_LINEN_TYPES)) and bool(types & {"LaundryHamper", _LAUNDRY_FALLBACK})
     raise ValueError("unknown domain %r" % domain)
 
 
@@ -119,7 +122,7 @@ def make_episode(domain: str, house_id: str, objects: List[dict], names: NameMap
             goal.append("(not (item_dirty %s))" % names.to_pddl(o["objectId"]))
     elif domain == "laundry":
         linen = [o for o in _of_type(objects, _LINEN_TYPES) if o.get("dirtyable")]
-        targets = _of_type(objects, ["LaundryHamper"]) or _of_type(objects, ["Bed"])
+        targets = _of_type(objects, ["LaundryHamper"]) or _of_type(objects, [_LAUNDRY_FALLBACK])
         if not linen or not targets:
             return None
         tgt = names.to_pddl(targets[0]["objectId"])
@@ -244,8 +247,8 @@ def static_facts(ref_domain: Domain, objects: List[dict], names: NameMap,
 
     neighbor (both directions), item_pickable (pickupable), item_accessible
     (every named object), item_openable (openable) and the item_is_* type
-    predicates; item_is_laundry_target falls back to Bed when the house has no
-    LaundryHamper. Only predicates declared in ``ref_domain`` are returned.
+    predicates; item_is_laundry_target falls back to Dresser when the house has
+    no LaundryHamper. Only predicates declared in ``ref_domain`` are returned.
     ``rooms`` is accepted for symmetry with the other builders (neighbors
     already name the rooms)."""
     facts = set()  # type: Set[Atom]
@@ -255,7 +258,7 @@ def static_facts(ref_domain: Domain, objects: List[dict], names: NameMap,
     types = {o["objectType"] for o in objects}
     type_preds = dict(_TYPE_PREDICATES)
     if "LaundryHamper" not in types:
-        type_preds["item_is_laundry_target"] = ("Bed",)
+        type_preds["item_is_laundry_target"] = (_LAUNDRY_FALLBACK,)
     for o in objects:
         try:
             n = names.to_pddl(o["objectId"])

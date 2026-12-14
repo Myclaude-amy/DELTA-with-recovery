@@ -16,7 +16,7 @@ OBSERVED_PREDICATES = {
 # and surface types whose contents are always item_on (even if openable).
 # Other receptacles follow the ``openable`` rule.
 CONTAINMENT_TYPES = {"GarbageCan"}
-SURFACE_TYPES = {"DiningTable", "LaundryHamper", "Bed"}
+SURFACE_TYPES = {"DiningTable", "LaundryHamper", "Dresser"}
 
 
 def _name(names: NameMap, object_id: Optional[str]) -> Optional[str]:
