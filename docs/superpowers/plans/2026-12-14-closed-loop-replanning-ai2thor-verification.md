@@ -88,6 +88,7 @@ mkdir -p ~/.ai2thor ~/.prior ~/.cache/huggingface
 
 ```bash
 docker run -it --name delta-cl --gpus all --shm-size=8g \
+  --cpus=4 --memory=16g --cpu-shares=512 \
   -v "$PWD":/workspace \
   -v ~/.ai2thor:/root/.ai2thor \
   -v ~/.prior:/root/.prior \
@@ -95,6 +96,7 @@ docker run -it --name delta-cl --gpus all --shm-size=8g \
   delta-cl bash
 ```
 
+- `--cpus=4 --memory=16g --cpu-shares=512` 是在 GPU 與他人共用時，限制本容器最多用 4 顆 CPU、16 GB 記憶體，CPU 搶不過時讓出給別人；機器獨用時可以拿掉。本實驗的 GPU 用量只有 AI2-THOR 的 300×300 渲染（約 1–2 GB 顯存），LLM 走 OpenRouter API，不佔 GPU。
 - repo 以掛載方式放進容器，所以 `result/`、`tests/fixtures/` 等輸出會直接寫回主機的 repo。
 - 離開容器後要再進去：
 
