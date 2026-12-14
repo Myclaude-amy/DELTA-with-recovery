@@ -77,7 +77,7 @@ def make_episode(domain: str, house_id: str, objects: List[dict], names: NameMap
     elif domain == "clean":
         cans = _of_type(objects, ["GarbageCan"])
         trash = _of_type(objects, _TRASH_TYPES)
-        dishes = _of_type(objects, _DISH_TYPES)
+        dishes = [o for o in _of_type(objects, _DISH_TYPES) if o.get("dirtyable")]
         if not cans or not trash or not dishes or not rooms:
             return None
         can = names.to_pddl(cans[0]["objectId"])
@@ -93,7 +93,7 @@ def make_episode(domain: str, house_id: str, objects: List[dict], names: NameMap
             setup.append({"action": "DirtyObject", "objectId": o["objectId"]})
             goal.append("(not (item_dirty %s))" % names.to_pddl(o["objectId"]))
     elif domain == "laundry":
-        linen = _of_type(objects, _LINEN_TYPES)
+        linen = [o for o in _of_type(objects, _LINEN_TYPES) if o.get("dirtyable")]
         targets = _of_type(objects, ["LaundryHamper"]) or _of_type(objects, ["Bed"])
         if not linen or not targets:
             return None

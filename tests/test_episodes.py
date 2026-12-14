@@ -109,3 +109,22 @@ def test_gt_problem_renders():
                for n in names.names()}
     text = gt_problem(e, dom, init, objects)
     assert "robot - agent" in text and "(:goal" in text
+
+
+def test_non_dirtyable_never_chosen_and_none_if_only_those():
+    sim, names, objs = build()
+    objs = copy.deepcopy(objs)
+    for o in objs:
+        if o["objectId"] == "Towel|1":
+            o["dirtyable"] = False
+    for s in range(15):
+        e = make_episode("laundry", "h1", objs, names, sim.rooms(), s)
+        assert all(a["objectId"] != "Towel|1" for a in e.setup)
+    only_bad = [o for o in objs if o["objectType"] not in ("Cloth", "Plate", "Bowl", "Mug")]
+    assert make_episode("laundry", "h1", only_bad, names, sim.rooms(), 0) is None
+    assert make_episode("clean", "h1", only_bad, names, sim.rooms(), 0) is None
+    nd = copy.deepcopy(objs)
+    for o in nd:
+        o["dirtyable"] = False
+    assert make_episode("laundry", "h1", nd, names, sim.rooms(), 0) is None
+    assert make_episode("clean", "h1", nd, names, sim.rooms(), 0) is None
