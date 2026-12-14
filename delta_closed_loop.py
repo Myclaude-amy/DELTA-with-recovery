@@ -23,9 +23,9 @@ from types import SimpleNamespace
 from typing import Dict, Iterator, List, Optional, Set, Tuple
 
 from closed_loop.baselines import run_cape, run_open_loop
-from closed_loop.delta_stages import EXAMPLE_FOR, _resolve_item_keep, load_or_run, run_stages
-from closed_loop.episodes import (EpisodeSpec, gt_problem, make_episode, make_episodes,
-                                  static_facts)
+from closed_loop.delta_stages import EXAMPLE_FOR, load_or_run, run_stages
+from closed_loop.episodes import (EpisodeSpec, example_subgoals, gt_problem, make_episode,
+                                  make_episodes, static_facts)
 from closed_loop.executor import Executor, check_alignment
 from closed_loop.llm_client import FakeLLM, LLMClient
 from closed_loop.naming import NameMap
@@ -235,6 +235,23 @@ class Example:
     sg: dict
     ref_domain_text: str
     problem_text: str
+    # run_stages exp_override: goal / subgoal / subgoal_pddl / item_keep of this episode
+    override: dict
+
+
+def example_override(spec: EpisodeSpec, names: NameMap) -> dict:
+    """The example entry (data/example.py keys) for the example episode, so the
+    in-context goal, subgoals and kept items name the instances of ``spec``."""
+    goal = parse_goal("(and %s)" % " ".join(spec.gt_goal))
+    keep = []  # type: List[str]
+    for lit in goal:
+        for a in lit.atom[1:]:
+            if a not in keep:
+                keep.append(a)
+    if any(not l.positive and l.atom[0] == "item_dirty" for l in goal):
+        keep += [n for n in names.names() if names.type_of(n) == "SinkBasin" and n not in keep]
+    nl, pddl = example_subgoals(spec.gt_goal)
+    return {"goal": spec.goal_nl, "subgoal": nl, "subgoal_pddl": pddl, "item_keep": keep}
 
 
 def build_example(backend, qry_domain: str, split: str, start: int) -> Example:
@@ -242,8 +259,9 @@ def build_example(backend, qry_domain: str, split: str, start: int) -> Example:
 
     Uses house ``start`` of ``split``; if the example domain does not fit it,
     the next houses are tried (deterministic). The example problem is the
-    episode's ground-truth problem restricted to the example item_keep."""
-    from data import example as ex_data
+    episode's ground-truth problem restricted to the example item_keep; goal,
+    subgoals and item_keep of the example entry are derived from the episode
+    (``example_override``)."""
     ex_domain = EXAMPLE_FOR[qry_domain]
     short = ex_domain[len("thor_"):]
     ref_text = ref_domain_text(ex_domain)
@@ -261,15 +279,15 @@ def build_example(backend, qry_domain: str, split: str, start: int) -> Example:
             print("warning: example house %s unusable: %s" % (hid, e))
             continue
         sg = scene_graph(hid, sim, info.names)
-        keep = set(_resolve_item_keep(sg, ex_data.get_example(ex_domain)["item_keep"]))
-        for lit in parse_goal("(and %s)" % " ".join(spec.gt_goal)):
-            keep.update(lit.atom[1:])
+        override = example_override(spec, info.names)
+        keep = set(override["item_keep"])
         objs = {n: t for n, t in object_types(info.names).items() if t == "room" or n in keep}
         objs["robot"] = "agent"
         init = {a for a in full_init(sim, info.names, ref) if all(x in objs for x in a[1:])}
         if k > 0:
             print("note: example domain %s uses house %s" % (ex_domain, hid))
-        return Example(ex_domain, hid, sg, ref_text, gt_problem(spec, ref, init, objs))
+        return Example(ex_domain, hid, sg, ref_text, gt_problem(spec, ref, init, objs),
+                       override)
     raise SystemExit("no example house for %s found from %s house %d" % (ex_domain, split, start))
 
 
@@ -394,7 +412,8 @@ def run_one(idx: int, spec: EpisodeSpec, info: HouseInfo, args, backend, example
     stages = load_or_run(
         cache_dir, args.model if args.sim == "thor" else "fake", qry, spec.house_id, spec.seed,
         lambda: run_stages(stage_model(), example.domain, qry, example.sg, sg,
-                           example.ref_domain_text, example.problem_text, spec.goal_nl))
+                           example.ref_domain_text, example.problem_text, spec.goal_nl,
+                           exp_override=example.override))
     write_json(os.path.join(e_dir, "stages.json"), asdict(stages))
 
     log = []  # type: List[dict]

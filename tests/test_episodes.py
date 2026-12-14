@@ -176,3 +176,54 @@ def test_setup_dirty_uses_force_action():
             sim.reset(e.setup)  # FakeSim accepts and ignores forceAction
             assert any(o.get("isDirty") for o in sim.objects())
     assert seen
+
+
+def test_goal_sentence_names_exact_instances():
+    from closed_loop.episodes import goal_sentence
+    dining = ["(item_on %s diningtable_1)" % n
+              for n in ("plate_2", "fork_1", "butterknife_1", "spoon_1", "cup_1", "candle_1")]
+    assert goal_sentence("dining", dining) == (
+        "Set up the dining table: place plate_2, fork_1, butterknife_1, spoon_1 and cup_1 on "
+        "diningtable_1. Also bring candle_1 to diningtable_1.")
+    assert goal_sentence("dining", dining[:5]) == (
+        "Set up the dining table: place plate_2, fork_1, butterknife_1, spoon_1 and cup_1 on "
+        "diningtable_1.")
+    clean = ["(item_in tissuebox_1 garbagecan_1)", "(item_in newspaper_1 garbagecan_1)",
+             "(not (item_dirty plate_1))", "(not (item_dirty mug_2))"]
+    assert goal_sentence("clean", clean) == (
+        "Dispose of tissuebox_1 and newspaper_1 into garbagecan_1, and wash plate_1 and mug_2 "
+        "in a sink.")
+    laundry = ["(not (item_dirty cloth_1))", "(item_on cloth_1 laundryhamper_1)",
+               "(not (item_dirty towel_2))", "(item_on towel_2 laundryhamper_1)"]
+    assert goal_sentence("laundry", laundry) == (
+        "Wash cloth_1 and towel_2 in a sink and put them on laundryhamper_1.")
+    assert goal_sentence("laundry", ["(not (item_dirty cloth_1))", "(item_on cloth_1 bed_1)"]) \
+        == "Wash cloth_1 in a sink and put it on bed_1."
+
+
+def test_episode_goal_nl_names_every_gt_object():
+    sim, names, objs = build()
+    for dom in ("dining", "clean", "laundry"):
+        for s in range(6):
+            e = make_episode(dom, "h1", objs, names, sim.rooms(), s)
+            for lit in parse_goal("(and %s)" % " ".join(e.gt_goal)):
+                for arg in lit.atom[1:]:
+                    assert arg in e.goal_nl, (dom, s, arg, e.goal_nl)
+
+
+def test_example_subgoals_match_gt_and_parse():
+    from llm.llm_utils import export_subgoal_list
+    from closed_loop.episodes import example_subgoals
+    gt = ["(not (item_dirty cloth_1))", "(item_on cloth_1 laundryhamper_1)"]
+    nl, pddl = example_subgoals(gt)
+    assert nl == ["Wash cloth_1 in the sink", "Put cloth_1 on laundryhamper_1"]
+    assert pddl == ["\n    (:goal\n        (not (item_dirty cloth_1))\n    )\n",
+                    "\n    (:goal\n        (item_on cloth_1 laundryhamper_1)\n    )\n"]
+    # same style as the THOR entries of data/example.py, parseable by DELTA's helper
+    from data.example import THOR_LAUNDRY
+    assert pddl == THOR_LAUNDRY["subgoal_pddl"]
+    resp = "".join("```" + p + "```\n" for p in pddl)
+    assert len(export_subgoal_list(resp)) == 2
+    nl, _ = example_subgoals(["(item_on plate_2 diningtable_1)",
+                              "(item_in newspaper_1 garbagecan_1)"])
+    assert nl == ["Place plate_2 on diningtable_1", "Dispose of newspaper_1 into garbagecan_1"]

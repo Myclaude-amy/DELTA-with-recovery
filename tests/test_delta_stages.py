@@ -127,3 +127,33 @@ def test_old_cache_without_error_field_loads(tmp_path):
                    "seconds": {}, "tokens": 0}, f)
     out = load_or_run(str(tmp_path), "m", "thor_dining", "h", 0, lambda: 1 / 0)
     assert out.error == "" and out.domain_text == "d"
+
+
+def test_exp_override_replaces_example_entry():
+    def it():
+        return {"accessible": True, "affordance": [], "state": "free"}
+
+    sg_exp = {"name": "e", "rooms": {"kitchen_1": {"items": {
+        "cloth_1": it(), "cloth_2": it(), "sinkbasin_1": it(), "laundryhamper_1": it()}}}}
+    override = {
+        "goal": "Wash cloth_2 in a sink and put it on laundryhamper_1.",
+        "subgoal": ["Wash cloth_2 in the sink", "Put cloth_2 on laundryhamper_1"],
+        "subgoal_pddl": ["\n    (:goal\n        (not (item_dirty cloth_2))\n    )\n",
+                         "\n    (:goal\n        (item_on cloth_2 laundryhamper_1)\n    )\n"],
+        "item_keep": ["cloth_2", "laundryhamper_1", "sinkbasin_1"],
+    }
+    model = FakeChainModel([DOMAIN, PRUNE, PROBLEM, DECOMP])
+    out = run_stages(model, "thor_laundry", "thor_dining", sg_exp, SG,
+                     domain_text("thor_laundry"), "(define (problem x))", "set the table",
+                     exp_override=override)
+    assert out.error == ""
+    from data.example import THOR_LAUNDRY
+    for prompt in model.prompts[1:]:  # prune, problem, decompose use the example goal
+        assert override["goal"] in prompt and THOR_LAUNDRY["goal"] not in prompt
+    prune, prob, decomp = model.prompts[1:]
+    assert "cloth_2" in prob and "cloth_1" not in prob  # pruned with the override item_keep
+    assert "Put cloth_2 on laundryhamper_1" in decomp
+    assert "(item_on cloth_2 laundryhamper_1)" in decomp
+    assert "cloth_1" not in decomp
+    assert THOR_LAUNDRY["goal"] == ("Wash the dirty cloths in a sink and put them on the "
+                                    "laundry hamper in the bedroom.")  # data/example.py untouched

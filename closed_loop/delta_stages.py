@@ -10,7 +10,7 @@ import os
 import re
 import time
 from dataclasses import asdict, dataclass
-from typing import Callable, Dict, List
+from typing import Callable, Dict, List, Optional
 
 # LLM API errors (not parse errors) are retried this many times, then propagate
 QUERY_RETRIES = 3
@@ -89,13 +89,18 @@ def _item_list(response: str) -> List[str]:
 
 
 def run_stages(llm, domain_exp_name: str, domain_qry_name: str, sg_exp: dict, sg_qry: dict,
-               ref_domain_exp_text: str, problem_exp_text: str, goal_qry: str) -> StageOutputs:
+               ref_domain_exp_text: str, problem_exp_text: str, goal_qry: str,
+               exp_override: Optional[dict] = None) -> StageOutputs:
+    """``exp_override`` replaces keys of the example entry (goal, subgoal,
+    subgoal_pddl, item_keep) so the in-context example matches the example
+    episode actually shown (``sg_exp`` / ``problem_exp_text``)."""
     import prompt as p  # lazy: prompt.py imports heavy utils at module level
     from data import example
     from data.scene_graph import extract_accessible_items_from_sg, prune_sg_with_item
     from llm import llm_utils
 
-    exp = example.get_example(domain_exp_name)
+    exp = dict(example.get_example(domain_exp_name))
+    exp.update(exp_override or {})
     qry = example.get_example(domain_qry_name)
     goal_exp = exp["goal"]
     item_keep_exp = _resolve_item_keep(sg_exp, exp["item_keep"])

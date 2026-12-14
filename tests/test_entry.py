@@ -231,3 +231,32 @@ def test_simulator_crash_mid_episode_is_skipped(tmp_path, monkeypatch, capsys):
     with open(os.path.join(run_dir, "e_000", "events.jsonl")) as f:
         evs = [json.loads(l)["event"] for l in f if l.strip()]
     assert "infra_error" in evs
+
+
+@pytest.mark.parametrize("qry", ["thor_dining", "thor_clean", "thor_laundry"])
+def test_example_is_consistent_with_its_episode(qry):
+    import delta_closed_loop as dcl
+    from closed_loop.delta_stages import EXAMPLE_FOR
+    from closed_loop.episodes import make_episode
+    from closed_loop.pddl_io import parse_goal, parse_problem
+    from llm.llm_utils import export_subgoal_list
+
+    backend = dcl.FakeBackend()
+    ex = dcl.build_example(backend, qry, "train", 0)
+    info, _ = dcl.load_house(backend, ex.house_id, backend.house)
+    spec = make_episode(EXAMPLE_FOR[qry][len("thor_"):], ex.house_id, info.objects,
+                        info.names, info.rooms, 0)
+    ov = ex.override
+    assert ov["goal"] == spec.goal_nl
+    gt = [str(l) for l in parse_goal("(and %s)" % " ".join(spec.gt_goal))]
+    resp = "".join("```" + p + "```\n" for p in ov["subgoal_pddl"])
+    subgoals = export_subgoal_list(resp)
+    assert len(subgoals) == len(ov["subgoal"]) == len(spec.gt_goal)
+    assert [str(l) for sg in subgoals for l in parse_goal(sg)] == gt
+    gt_objs = {a for l in parse_goal("(and %s)" % " ".join(spec.gt_goal)) for a in l.atom[1:]}
+    assert gt_objs <= set(ov["item_keep"])
+    if EXAMPLE_FOR[qry] != "thor_dining":
+        assert "sinkbasin_1" in ov["item_keep"]
+    # the example problem declares exactly the kept items (plus rooms and robot)
+    objs = parse_problem(ex.problem_text).objects
+    assert {n for n, t in objs.items() if t == "item"} == set(ov["item_keep"])

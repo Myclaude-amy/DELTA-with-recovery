@@ -149,7 +149,7 @@ Main options (`python delta_closed_loop.py -h` for all):
 | `--method {closed,open,cape}` | `closed` | closed-loop recovery, open-loop DELTA, or CAPE |
 | `--domain {dining,clean,laundry}` | `dining` | task domain (reference domain `data/pddl/domain/thor_<domain>_domain.pddl`) |
 | `--houses N` / `--episodes-per-house K` / `--seed S` | `20` / `1` / `0` | the first N houses of `--split` (default `test`) that contain the domain's objects; K generated episodes each |
-| `--example-house I` | `0` | ProcTHOR **train** house used for the in-context example (example domain: dining←laundry, clean←dining, laundry←clean); if the example domain does not fit it, the next train houses are tried |
+| `--example-house I` | `0` | ProcTHOR **train** house used for the in-context example (example domain: dining←laundry, clean←dining, laundry←clean); if the example domain does not fit it, the next train houses are tried. The example's goal, subgoals and kept items are derived from its seed-0 episode (exact instance names), not taken from the generic `THOR_*` entries of `data/example.py` |
 | `--tiers` | `1,2,3` | enabled recovery tiers (ablations: `3`, `2,3`) |
 | `--feedback {success,implicit,explicit}` | `explicit` | failure feedback detail in the L3 / CAPE prompt |
 | `--no-few-shot` | off | drop the few-shot example from the L3 / CAPE prompt |
@@ -157,6 +157,8 @@ Main options (`python delta_closed_loop.py -h` for all):
 | `-m/--model`, `-t/--temperature`, `--top-p` | `gpt-4o`, `0`, `1` | LLM (same choices as `delta.py`) |
 | `--cache-dir` | `result/cache` (fake: inside the run dir) | Stage 1–4 outputs are cached in `<cache-dir>/<model>_t<temperature>_ex<example-house>/` and shared by all methods and ablations. Unparseable LLM outputs are cached too (with an `error` field in `stages.json`), so every method sees the same Stage 1–4 result |
 | `--sim {thor,fake}` | `thor` | `fake` runs the whole pipeline on the mini test fixtures with canned LLM responses (smoke test, no GPU) |
+
+Each episode's natural-language goal names the exact instances of its ground-truth goal (e.g. "Dispose of tissuebox_1 into garbagecan_1, and wash plate_1 and mug_2 in a sink."), so success is judged on objects the LLM was told about.
 
 Smoke test without GPU or LLM key:
 
@@ -173,6 +175,6 @@ Each run writes `<out>/<timestamp>/`:
 
 - `log.csv`: one row per episode with columns `Episode, House, Domain, Method, Tiers, Feedback, FewShot, LLM, Success, DomainError, VALValid, SubgoalsTotal, SubgoalsCompleted, FailExecution, FailInfeasible, FailPDDL, L1Triggered, L1Succeeded, L2Triggered, L2Succeeded, L3Triggered, L3Succeeded, LLMCalls, LLMTokens, LLMSeconds, PlanSeconds, ActionsExecuted, AllActionsSucceeded`. `Success` means the final observed state satisfies the episode's ground-truth goal. `LLMCalls/LLMTokens/LLMSeconds` count recovery calls only (Stage 1–4 tokens and seconds are in `stages.json`). `VALValid` (thor only) validates the plan with VAL against the reference domain and the ground-truth problem: the concatenated subgoal plans for `open`, the successfully executed actions for `closed`/`cape`.
 - `e_<idx>/`: `scene_graph.json`, `stages.json` (Stage 1–4 outputs), `episode.json` (episode spec incl. `gt_goal`), `events.jsonl` (plans, AI2-THOR actions and errors, syncs, prompts and responses, final observation), `result.json`, plus `gt_problem.pddl` (and `val.plan` in thor mode).
-- `skipped.jsonl`: episodes whose setup failed in the simulator, whose LLM API calls kept failing (3 retries), or that raised an error (`{episode, house, reason, traceback}`); they have no `log.csv` row. In thor mode the AI2-THOR controller is restarted after a skip. An unparseable or non-executable LLM domain is not a skip but `DomainError=True`; an unusable item list, problem or empty subgoal list is a failed episode with `FailPDDL=1`.
+- `skipped.jsonl`: episodes whose setup failed in the simulator, whose simulator crashed mid-episode (`InfraError`; the partial `events.jsonl` is kept), whose LLM API calls kept failing (3 retries), or that raised an error (`{episode, house, reason, traceback}`); they have no `log.csv` row. In thor mode the AI2-THOR controller is restarted after a skip. An unparseable or non-executable LLM domain is not a skip but `DomainError=True`; an unusable item list, problem or empty subgoal list is a failed episode with `FailPDDL=1`.
 
 At the end the script prints `Success rate: xx.xx%`, `Domain error rate: xx.xx%` and `Skipped: N`.

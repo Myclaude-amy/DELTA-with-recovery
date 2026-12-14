@@ -7,11 +7,8 @@ from typing import Dict, List, Optional, Set, Tuple
 
 from closed_loop.naming import NameMap
 from closed_loop.pddl_io import Atom, Domain, Problem, parse_goal, render_problem
-from data.example import THOR_CLEAN, THOR_DINING, THOR_LAUNDRY
 from sim.interface import Room, room_of
 
-_GOALS = {"dining": THOR_DINING["goal"], "clean": THOR_CLEAN["goal"],
-          "laundry": THOR_LAUNDRY["goal"]}
 _DINING_TYPES = ["Plate", "Fork", "ButterKnife", "Spoon", "Cup", "Candle"]
 _TRASH_TYPES = ["TissueBox", "Newspaper"]
 _DISH_TYPES = ["Plate", "Bowl", "Mug"]
@@ -108,7 +105,69 @@ def make_episode(domain: str, house_id: str, objects: List[dict], names: NameMap
     else:
         raise ValueError("unknown domain %r" % domain)
     return EpisodeSpec(house_id=house_id, domain=domain, seed=seed, setup=setup,
-                       goal_nl=_GOALS[domain], gt_goal=goal)
+                       goal_nl=goal_sentence(domain, goal), gt_goal=goal)
+
+
+def _join(names: List[str]) -> str:
+    if len(names) <= 1:
+        return "".join(names)
+    return "%s and %s" % (", ".join(names[:-1]), names[-1])
+
+
+def _unique(seq) -> List[str]:
+    out = []  # type: List[str]
+    for x in seq:
+        if x not in out:
+            out.append(x)
+    return out
+
+
+def goal_sentence(domain: str, gt_goal: List[str]) -> str:
+    """Per-episode NL goal naming exactly the instances of ``gt_goal`` (the
+    generic THOR_* "goal" of data/example.py does not identify them)."""
+    lits = parse_goal("(and %s)" % " ".join(gt_goal))
+    if domain == "dining":
+        on = [l.atom for l in lits if l.positive and l.atom[0] == "item_on"]
+        table = on[0][2]
+        items = [a[1] for a in on if not a[1].startswith("candle_")]
+        candles = [a[1] for a in on if a[1].startswith("candle_")]
+        text = "Set up the dining table: place %s on %s." % (_join(items), table)
+        if candles:
+            text += " Also bring %s to %s." % (_join(candles), table)
+        return text
+    if domain == "clean":
+        trash = [l.atom for l in lits if l.positive and l.atom[0] == "item_in"]
+        dishes = [l.atom[1] for l in lits if not l.positive and l.atom[0] == "item_dirty"]
+        return "Dispose of %s into %s, and wash %s in a sink." % (
+            _join([a[1] for a in trash]), _join(_unique(a[2] for a in trash)), _join(dishes))
+    if domain == "laundry":
+        on = [l.atom for l in lits if l.positive and l.atom[0] == "item_on"]
+        linen = [a[1] for a in on]
+        return "Wash %s in a sink and put %s on %s." % (
+            _join(linen), "them" if len(linen) > 1 else "it", _join(_unique(a[2] for a in on)))
+    raise ValueError("unknown domain %r" % domain)
+
+
+def example_subgoals(gt_goal: List[str]) -> Tuple[List[str], List[str]]:
+    """(NL subgoals, PDDL subgoal blocks) for an in-context example episode: one
+    single-literal subgoal per gt literal, in gt order, in the style of the
+    THOR_* "subgoal"/"subgoal_pddl" entries of data/example.py."""
+    nl = []  # type: List[str]
+    pddl = []  # type: List[str]
+    for g, lit in zip(gt_goal, parse_goal("(and %s)" % " ".join(gt_goal))):
+        a = lit.atom
+        if not lit.positive and a[0] == "item_dirty":
+            nl.append("Wash %s in the sink" % a[1])
+        elif lit.positive and a[0] == "item_in":
+            nl.append("Dispose of %s into %s" % (a[1], a[2]))
+        elif lit.positive and a[0] == "item_on" and (a[2].startswith("diningtable_")):
+            nl.append("Place %s on %s" % (a[1], a[2]))
+        elif lit.positive and a[0] == "item_on":
+            nl.append("Put %s on %s" % (a[1], a[2]))
+        else:
+            nl.append("Achieve %s" % g)
+        pddl.append("\n    (:goal\n        %s\n    )\n" % " ".join(g.split()))
+    return nl, pddl
 
 
 def make_episodes(domain: str,
