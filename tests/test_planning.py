@@ -69,3 +69,35 @@ def test_fd_planner_matches_bfs():
     dom, prob = _texts(("item_on", "fork", "dining_table"))
     res = FDPlanner().solve(dom, prob, 60)
     assert res.exit_code == 1
+
+
+def test_fd_env_setup_failure_returns_6(monkeypatch, tmp_path):
+    import sys
+    import types
+
+    pddlgym = types.ModuleType("pddlgym")
+
+    def make(env_id):
+        raise RuntimeError("Environment %s not registered" % env_id)
+
+    pddlgym.make = make
+    pkg = types.ModuleType("pddlgym_planners")
+    fd = types.ModuleType("pddlgym_planners.fd")
+    fd.FD = object
+    planner = types.ModuleType("planner")
+    planner.PDDLGYM_PATH = str(tmp_path)
+    planner.export_domain_to_pddlgym = lambda *a, **k: None
+    planner.export_problem_to_pddlgym = lambda *a, **k: None
+    planner.register_new_pddlgym_env = lambda *a, **k: None
+    gym = types.ModuleType("gym")
+    envs = types.ModuleType("gym.envs")
+    reg = types.ModuleType("gym.envs.registration")
+    reg.registry = {}
+    reg.register = lambda **k: None
+    for n, m in [("pddlgym", pddlgym), ("pddlgym_planners", pkg), ("pddlgym_planners.fd", fd),
+                 ("planner", planner), ("gym", gym), ("gym.envs", envs),
+                 ("gym.envs.registration", reg)]:
+        monkeypatch.setitem(sys.modules, n, m)
+    dom, prob = _texts(("item_on", "fork", "dining_table"))
+    res = FDPlanner().solve(dom, prob, 5)
+    assert res.exit_code == 6 and "not registered" in res.err_msg

@@ -155,11 +155,16 @@ class FDPlanner:
         except OSError as e:
             return PlanResult(None, 6, str(e), _time.time() - start)
 
+        env_id = "PDDLEnv{}-v0".format(name.capitalize())
         try:
-            fd = FD()
-            env = pddlgym.make("PDDLEnv{}-v0".format(name.capitalize()))
+            self._ensure_registered(dp, pddlgym, name, env_id)
+            env = pddlgym.make(env_id)
             env.fix_problem_index(0)
             state, _ = env.reset()
+            fd = FD()
+        except Exception as err:  # setup failure, not "unsolvable"
+            return PlanResult(None, 6, "env setup failed: %s" % err, _time.time() - start)
+        try:
             plan = fd(env.domain, state, timeout=max_time)
             return PlanResult([p.pddl_str() for p in plan], 1, "", _time.time() - start)
         except Exception as err:  # classification mirrors planner.query_pddlgym
@@ -173,3 +178,23 @@ class FDPlanner:
             else:
                 code = 2
             return PlanResult(None, code, msg, _time.time() - start)
+
+    @staticmethod
+    def _ensure_registered(dp, pddlgym, name: str, env_id: str) -> None:
+        """register_new_pddlgym_env only edits __init__.py on disk; register in-process too."""
+        try:
+            from gym.envs.registration import register, registry
+        except ImportError:
+            from gymnasium.envs.registration import register, registry  # type: ignore
+        try:
+            if env_id in registry:
+                return
+        except TypeError:
+            pass
+        base = dp.PDDLGYM_PATH
+        register(
+            id=env_id,
+            entry_point="pddlgym.core:PDDLEnv",
+            kwargs=dict(domain_file=os.path.join(base, "pddl", "%s.pddl" % name),
+                        problem_dir=os.path.join(base, "pddl", name) + "/",
+                        operators_as_actions=True, dynamic_action_space=True))
