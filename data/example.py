@@ -273,3 +273,106 @@ def get_example(domain: str, scene: str = None):
 
 def get_scenes(domain: str):
     return eval(domain.upper())["scene"]
+
+
+THOR_DINING = {
+    "scene": [],
+    "add_obj": None,
+    "add_act": [
+        "place_on(<agent>, <item_1>, <item_2>, <room>): For placing <item_1> on <item_2>, <agent> and <item_2> must be in <room>, <item_2> must be a dining table, <agent> has <item_1>. As result, <item_1> is on <item_2> in <room>, <agent> is not loaded and does not has <item_1> anymore."
+    ],
+    "goal": "Set up the dining table: place a plate, a fork, a butter knife, a spoon and a cup on the dining table. Also bring a candle to the dining table.",
+    "gt_cost": {},
+    "item_keep": ["plate", "fork", "butterknife", "spoon", "cup", "candle", "diningtable"],
+    "subgoal": [
+        "Place the plate on the dining table",
+        "Place the fork on the dining table",
+        "Place the butter knife on the dining table",
+        "Place the spoon on the dining table",
+        "Place the cup on the dining table",
+        "Place the candle on the dining table"
+    ],
+    "subgoal_pddl": [
+        """
+    (:goal\n        (item_on plate_1 diningtable_1)\n    )\n""",
+        """
+    (:goal\n        (item_on fork_1 diningtable_1)\n    )\n""",
+        """
+    (:goal\n        (item_on butterknife_1 diningtable_1)\n    )\n""",
+        """
+    (:goal\n        (item_on spoon_1 diningtable_1)\n    )\n""",
+        """
+    (:goal\n        (item_on cup_1 diningtable_1)\n    )\n""",
+        """
+    (:goal\n        (item_on candle_1 diningtable_1)\n    )\n"""
+    ],
+    "env_state": [
+        "item_on(<item_1>, <item_2>): <item_1> is on <item_2>.",
+        "item_is_dining_table(<item>): <item> is dining table."
+    ]
+}
+
+
+THOR_CLEAN = {
+    "scene": [],
+    "add_obj": None,
+    "add_act": [
+        "dispose(<agent>, <item_1>, <item_2>, <room>): For disposing <item_1> into <item_2>, <agent> and <item_2> must be in <room>, <item_2> must be a rubbish bin, <agent> has <item_1>. As result, <item_1> is in <item_2> and inside a container, <item_1> is in <room>, <agent> is not loaded and does not has <item_1> anymore.",
+        "wash(<agent>, <item_1>, <item_2>, <room>): For washing <item_1> in <item_2>, <agent> and <item_2> must be in <room>, <item_2> must be a sink, <agent> has <item_1> and <item_1> is dirty. As result, <item_1> is not dirty anymore."
+    ],
+    "goal": "Dispose of the rubbish lying around the house into a garbage can, and wash every dirty plate, bowl and mug in a sink.",
+    "gt_cost": {},
+    "item_keep": ["apple", "plate", "bowl", "mug", "garbagecan", "sinkbasin"],
+    "subgoal": [
+        "Dispose of the apple into the garbage can",
+        "Wash the plate in the sink",
+        "Wash the bowl in the sink",
+        "Wash the mug in the sink"
+    ],
+    "subgoal_pddl": [
+        """
+    (:goal\n        (item_in apple_1 garbagecan_1)\n    )\n""",
+        """
+    (:goal\n        (not (item_dirty plate_1))\n    )\n""",
+        """
+    (:goal\n        (not (item_dirty bowl_1))\n    )\n""",
+        """
+    (:goal\n        (not (item_dirty mug_1))\n    )\n"""
+    ],
+    "env_state": [
+        "item_dirty(<item>): <item> is dirty.",
+        "item_is_sink(<item>): <item> is a sink.",
+        "item_is_rubbish_bin(<item>): <item> is a rubbish bin.",
+        "item_in(<item_1>, <item_2>): <item_1> is in <item_2>.",
+        "item_inside(<item>): <item> is inside some container."
+    ]
+}
+
+
+THOR_LAUNDRY = {
+    "scene": [],
+    "add_obj": None,
+    "add_act": [
+        "wash(<agent>, <item_1>, <item_2>, <room>): For washing <item_1> in <item_2>, <agent> and <item_2> must be in <room>, <item_2> must be a sink, <agent> has <item_1> and <item_1> is dirty. As result, <item_1> is not dirty anymore.",
+        "place_on(<agent>, <item_1>, <item_2>, <room>): For placing <item_1> on <item_2>, <agent> and <item_2> must be in <room>, <item_2> must be a laundry target (e.g. the laundry hamper), <agent> has <item_1>. As result, <item_1> is on <item_2> in <room>, <agent> is not loaded and does not has <item_1> anymore."
+    ],
+    "goal": "Wash the dirty cloths in a sink and put them on the laundry hamper in the bedroom.",
+    "gt_cost": {},
+    "item_keep": ["cloth", "sinkbasin", "laundryhamper"],
+    "subgoal": [
+        "Wash the cloth in the sink",
+        "Put the cloth on the laundry hamper"
+    ],
+    "subgoal_pddl": [
+        """
+    (:goal\n        (not (item_dirty cloth_1))\n    )\n""",
+        """
+    (:goal\n        (item_on cloth_1 laundryhamper_1)\n    )\n"""
+    ],
+    "env_state": [
+        "item_dirty(<item>): <item> is dirty.",
+        "item_is_sink(<item>): <item> is a sink.",
+        "item_on(<item_1>, <item_2>): <item_1> is on <item_2>.",
+        "item_is_laundry_target(<item>): <item> is a laundry target."
+    ]
+}
