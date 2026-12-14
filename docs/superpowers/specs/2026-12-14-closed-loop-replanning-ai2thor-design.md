@@ -1,7 +1,7 @@
 # DELTA 閉環重規劃（Closed-loop Re-planning）於 AI2-THOR + ProcTHOR 設計文件
 
 日期：2026-12-14
-狀態：草稿，待使用者核准
+狀態：待使用者核准（審查已完成）
 
 標記說明：**[使用者決定]** 為使用者在討論中明確選擇的；**[設計者決定]** 為撰寫者代為決定、使用者可推翻的。
 
@@ -136,6 +136,7 @@ tests/                            pytest，全部使用 FakeSim
   - `item_dirty i`：`isDirty`。
 - 靜態屬性 predicate（`item_pickable`、`item_is_*`、`neighbor`）從初始 problem 原樣保留，不重算。
 - 對應表以「參考 domain 的 predicate 名稱」為鍵。
+- **LLM domain 對不上參考 domain 時**（動作名稱、參數數量或 predicate 名稱無法對應，執行器無法翻譯）：照原版 DELTA 直接判定該 episode 失敗，不嘗試修正 domain；在結果中另計為「domain 錯誤」，不混入閉環效果的比較。開環／閉環／CAPE 共用同一份快取的 LLM 輸出，故此類失敗對各方法影響相同。**[使用者決定]**
 - **與 LLM 生成 domain 的對齊**：同步時只覆寫「參考 domain 與 LLM domain 都有宣告」的 predicate；LLM domain 中參考 domain 沒有的 predicate 保留原值並記錄於日誌。**[設計者決定]**
 - `item_accessible`、`item_open` 屬觀測量，每次同步都重算。
 - **同步規則**：第一次規劃使用 LLM 生成的 init；一旦發生任何失敗並同步，動態 predicate 一律以觀測值取代（因此 LLM 在 init 中的錯誤也會在同步後被更正，這是預期行為）。**[設計者決定]**
