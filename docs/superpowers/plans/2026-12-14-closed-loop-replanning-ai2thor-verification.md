@@ -51,13 +51,13 @@ cd DELTA-with-recovery
 **使用 OpenRouter（本文件預設）：**
 
 ```
-OPENROUTER_API_KEY = "YOUR_OPENROUTER_KEY"
+OPENROUTER_API_KEY="YOUR_OPENROUTER_KEY"
 ```
 
 接著在主機上設定模型 ID（到 OpenRouter 模型頁面複製完整 ID，例如 `z-ai/...`；免費版通常以 `:free` 結尾）。之後所有指令都用 `-m "$MODEL"`：
 
 ```bash
-echo 'MODEL=openrouter:<OpenRouter 上的模型 ID>' >> .env
+echo 'MODEL=openrouter:z-ai/glm-5.3:free' >> .env
 ```
 
 進容器後先執行下面這行，讓 `$MODEL` 生效：
