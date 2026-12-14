@@ -30,7 +30,7 @@ from closed_loop.executor import Executor, check_alignment
 from closed_loop.llm_client import FakeLLM, LLMClient
 from closed_loop.naming import NameMap
 from closed_loop.observer import observe
-from closed_loop.openrouter_llm import OpenRouterLLM, is_openrouter
+from closed_loop.api_llm import ApiLLM, QuotaExhausted, is_api_model
 from closed_loop.pddl_io import Atom, Domain, parse_domain, parse_goal, parse_problem
 from closed_loop.planning import BFSPlanner
 from closed_loop.prompts import FeedbackLevel
@@ -78,7 +78,7 @@ def parse_args(argv=None):
     ap.add_argument("--max-redecomp", type=int, default=3)
     ap.add_argument("--max-time", type=float, default=60.0, help="planner time limit (s)")
     ap.add_argument("-m", "--model", default="gpt-4o",
-                    help="one of %s, or openrouter:<model-id>" % ", ".join(MODELS))
+                    help="one of %s, or openrouter:<model-id> / google:<model-id>" % ", ".join(MODELS))
     ap.add_argument("-t", "--temperature", type=float, default=0.0)
     ap.add_argument("--top-p", type=float, default=1.0)
     ap.add_argument("--sim", choices=["thor", "fake"], default="thor")
@@ -88,9 +88,13 @@ def parse_args(argv=None):
     ap.add_argument("--cache-dir", default=None,
                     help="Stage 1-4 cache root (default result/cache; --sim fake: inside the run dir)")
     ap.add_argument("--out", default="result/closed_loop")
+    ap.add_argument("--resume", action="store_true",
+                    help="continue the newest unfinished run under --out (skip its episodes "
+                         "already in log.csv or skipped.jsonl); do nothing if it finished")
     args = ap.parse_args(argv)
-    if args.model not in MODELS and not is_openrouter(args.model):
-        ap.error("--model must be one of %s, or openrouter:<model-id>" % ", ".join(MODELS))
+    if args.model not in MODELS and not is_api_model(args.model):
+        ap.error("--model must be one of %s, or openrouter:<model-id> / google:<model-id>"
+                 % ", ".join(MODELS))
     if args.sim == "fake" and not args.fake_llm_responses:
         ap.error("--sim fake needs --fake-llm-responses")
     try:
@@ -333,8 +337,8 @@ class LazyModel:
         if attr.startswith("_"):
             raise AttributeError(attr)
         if self._model is None:
-            if is_openrouter(self._args[0]):
-                self._model = OpenRouterLLM(*self._args)
+            if is_api_model(self._args[0]):
+                self._model = ApiLLM(*self._args)
             else:
                 import llm.llm as llm  # lazy: heavy imports / API keys
                 self._model = llm.load_llm(*self._args)
@@ -495,6 +499,45 @@ def make_run_dir(out: str) -> str:
     return path
 
 
+QUOTA_EXIT = 3  # run stopped because the LLM provider's daily quota is spent
+RESUME_KEYS = ("method", "domain", "houses", "episodes_per_house", "seed", "split",
+               "example_house", "tiers", "feedback", "no_few_shot", "max_retries",
+               "max_replans", "max_redecomp", "model", "temperature", "sim")
+
+
+def run_config(args) -> Dict[str, object]:
+    return {k: getattr(args, k) for k in RESUME_KEYS}
+
+
+def find_resume_dir(out: str) -> Optional[str]:
+    """Newest run directory under ``out`` (by name = start time), or None."""
+    if not os.path.isdir(out):
+        return None
+    runs = sorted(d for d in os.listdir(out)
+                  if os.path.isfile(os.path.join(out, d, "log.csv")))
+    return os.path.join(out, runs[-1]) if runs else None
+
+
+def read_done(run_dir: str):
+    """(rows already in log.csv, episode indices already finished or skipped, #skipped)."""
+    rows = []  # type: List[List]
+    done = set()  # type: Set[int]
+    with open(os.path.join(run_dir, "log.csv"), newline="") as f:
+        for r in list(csv.reader(f))[1:]:
+            if r:
+                rows.append(r)
+                done.add(int(r[0]))
+    skipped = 0
+    path = os.path.join(run_dir, "skipped.jsonl")
+    if os.path.isfile(path):
+        with open(path) as f:
+            for line in f:
+                if line.strip():
+                    done.add(int(json.loads(line)["episode"]))
+                    skipped += 1
+    return rows, done, skipped
+
+
 def main(argv=None) -> int:
     args = parse_args(argv)
     qry = "thor_" + args.domain
@@ -515,7 +558,24 @@ def main(argv=None) -> int:
         recovery_llm = lambda: LLMClient(model)  # noqa: E731
         model_tag = args.model
 
-    run_dir = make_run_dir(args.out)
+    run_dir = find_resume_dir(args.out) if args.resume else None
+    if run_dir is not None:
+        if os.path.isfile(os.path.join(run_dir, "DONE")):
+            print("Already finished: %s" % run_dir)
+            return 0
+        cfg_file = os.path.join(run_dir, "config.json")
+        if os.path.isfile(cfg_file):
+            with open(cfg_file) as f:
+                old = json.load(f)
+            new = json.loads(json.dumps(run_config(args)))
+            if old != new:
+                print("error: --resume settings differ from %s: %s" % (
+                    cfg_file, {k: (old.get(k), new[k]) for k in new if old.get(k) != new[k]}))
+                return 2
+        print("Resuming: %s" % run_dir)
+    else:
+        run_dir = make_run_dir(args.out)
+        write_json(os.path.join(run_dir, "config.json"), run_config(args))
     if args.cache_dir is not None:
         cache_root = args.cache_dir
     elif args.sim == "fake":
@@ -527,18 +587,27 @@ def main(argv=None) -> int:
     print("Output: %s" % run_dir)
 
     rows = []  # type: List[List]
+    done = set()  # type: Set[int]
     skipped = 0
+    log_file = os.path.join(run_dir, "log.csv")
+    resuming = os.path.isfile(log_file)
+    if resuming:
+        rows, done, skipped = read_done(run_dir)
+    quota = None  # type: Optional[str]
     try:
         example = build_example(backend, qry, "train", args.example_house)
         houses = select_houses(backend, args.domain, args.split, args.houses)
         specs = make_episodes(args.domain, [(h.house_id, h.objects, h.names, h.rooms)
                                             for h in houses], args.episodes_per_house, args.seed)
         by_id = {h.house_id: h for h in houses}
-        with open(os.path.join(run_dir, "log.csv"), "w", newline="") as fcsv:
+        with open(log_file, "a" if resuming else "w", newline="") as fcsv:
             writer = csv.writer(fcsv)
-            writer.writerow(COLUMNS)
+            if not resuming:
+                writer.writerow(COLUMNS)
             fcsv.flush()
             for idx, spec in enumerate(specs):
+                if idx in done:
+                    continue
                 print("Episode %d/%d: house %s" % (idx + 1, len(specs), spec.house_id))
                 try:
                     row = run_one(idx, spec, by_id[spec.house_id], args, backend, example,
@@ -558,16 +627,26 @@ def main(argv=None) -> int:
                 rows.append(row)
                 writer.writerow(row)
                 fcsv.flush()
+    except QuotaExhausted as e:
+        # not a method failure and not a skip: the interrupted episode is
+        # simply not recorded and runs again on --resume
+        quota = str(e)
     finally:
         backend.close()
 
     n = len(rows)
-    succ = sum(1 for r in rows if r[COLUMNS.index("Success")] is True)
-    derr = sum(1 for r in rows if r[COLUMNS.index("DomainError")] is True)
+    succ = sum(1 for r in rows if str(r[COLUMNS.index("Success")]) == "True")
+    derr = sum(1 for r in rows if str(r[COLUMNS.index("DomainError")]) == "True")
     print("Episodes: %d" % n)
     print("Success rate: %.2f%%" % (100.0 * succ / n if n else 0.0))
     print("Domain error rate: %.2f%%" % (100.0 * derr / n if n else 0.0))
     print("Skipped: %d" % skipped)
+    if quota is not None:
+        print("STOPPED: %s" % quota)
+        print("Run the same command with --resume once the quota resets.")
+        return QUOTA_EXIT
+    with open(os.path.join(run_dir, "DONE"), "w") as f:
+        f.write("%d episodes, %d skipped\n" % (n, skipped))
     return 0
 
 

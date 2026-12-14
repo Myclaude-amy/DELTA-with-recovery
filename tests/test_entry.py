@@ -260,3 +260,55 @@ def test_example_is_consistent_with_its_episode(qry):
     # the example problem declares exactly the kept items (plus rooms and robot)
     objs = parse_problem(ex.problem_text).objects
     assert {n for n, t in objs.items() if t == "item"} == set(ov["item_keep"])
+
+
+def _fake_args(out, *extra):
+    return ["--sim", "fake", "--method", "closed", "--domain", "dining", "--houses", "1",
+            "--episodes-per-house", "2", "--fake-llm-responses", FAKE, "--out", str(out)] + list(extra)
+
+
+def test_quota_stop_then_resume(tmp_path, monkeypatch):
+    import delta_closed_loop as entry
+    from closed_loop.api_llm import QuotaExhausted
+
+    real = entry.run_one
+
+    def quota_on_second(idx, *a, **k):
+        if idx == 1:
+            raise QuotaExhausted("google daily quota spent")
+        return real(idx, *a, **k)
+
+    monkeypatch.setattr(entry, "run_one", quota_on_second)
+    assert entry.main(_fake_args(tmp_path)) == entry.QUOTA_EXIT
+    (run_dir,) = [p for p in tmp_path.iterdir() if p.is_dir()]
+    assert not (run_dir / "DONE").exists()
+    assert len(list(csv.reader(open(run_dir / "log.csv")))) == 2  # header + episode 0
+
+    monkeypatch.setattr(entry, "run_one", real)
+    assert entry.main(_fake_args(tmp_path, "--resume")) == 0
+    assert [p for p in tmp_path.iterdir() if p.is_dir()] == [run_dir]  # same run dir
+    rows = list(csv.reader(open(run_dir / "log.csv")))
+    assert rows[0] == COLUMNS and [r[0] for r in rows[1:]] == ["0", "1"]
+    assert (run_dir / "DONE").exists()
+
+    assert entry.main(_fake_args(tmp_path, "--resume")) == 0  # already finished: no-op
+    assert len(list(csv.reader(open(run_dir / "log.csv")))) == 3
+
+
+def test_resume_refuses_other_settings(tmp_path, monkeypatch):
+    import delta_closed_loop as entry
+    from closed_loop.api_llm import QuotaExhausted
+
+    def quota(idx, *a, **k):
+        raise QuotaExhausted("spent")
+
+    monkeypatch.setattr(entry, "run_one", quota)
+    assert entry.main(_fake_args(tmp_path)) == entry.QUOTA_EXIT
+    assert entry.main(_fake_args(tmp_path, "--resume", "--feedback", "implicit")) == 2
+
+
+def test_resume_without_previous_run_starts_new(tmp_path):
+    import delta_closed_loop as entry
+    assert entry.main(_fake_args(tmp_path, "--resume")) == 0
+    (run_dir,) = [p for p in tmp_path.iterdir() if p.is_dir()]
+    assert (run_dir / "DONE").exists() and (run_dir / "config.json").exists()

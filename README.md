@@ -127,9 +127,9 @@ pip install -r requirements-closed-loop.txt   # ai2thor, prior, pytest
 
 `Validate` (VAL) must be on `PATH` for the `VALValid` column. The tests need no GPU, simulator or LLM key: `pytest -q`.
 
-#### Using OpenRouter
+#### Using an API model (Google Gemini or OpenRouter)
 
-Put `OPENROUTER_API_KEY = "..."` in `.env` and pass `-m openrouter:<model-id>` (any OpenRouter model ID), e.g. `MODEL=openrouter:<model-id> bash scripts/run_closed_loop.sh`. HTTP 429 rate limits are waited out (30 s doubling to 5 min, up to 1 h in total) before the call fails. `LLMTokens` is an o200k_base estimate. To run the unmodified `delta.py` with an OpenRouter model: `python scripts/delta_openrouter.py --openrouter-model <model-id> <delta.py args> -m gpt-4o`.
+Pass `-m google:<model-id>` (key `GEMINI_API_KEY` in `.env`) or `-m openrouter:<model-id>` (key `OPENROUTER_API_KEY`), e.g. `MODEL=google:<model-id> bash scripts/run_closed_loop.sh`. Both use the OpenAI-compatible endpoints (`closed_loop/api_llm.py`). Per-minute rate limits (HTTP 429) are waited out (30 s doubling to 5 min, up to 1 h in total). A spent daily quota stops the run cleanly (exit code 3, the interrupted episode is not recorded); run the same command with `--resume` (the script always passes it) to continue the newest unfinished run under `--out`. `LLMTokens` is an o200k_base estimate. To run the unmodified `delta.py` with an API model: `python scripts/delta_api.py --api-model <provider>:<model-id> <delta.py args> -m gpt-4o`.
 
 A Docker image for the GPU machine is in `docker/Dockerfile` (see the verification document, §0).
 
@@ -160,8 +160,9 @@ Main options (`python delta_closed_loop.py -h` for all):
 | `--feedback {success,implicit,explicit}` | `explicit` | failure feedback detail in the L3 / CAPE prompt |
 | `--no-few-shot` | off | drop the few-shot example from the L3 / CAPE prompt |
 | `--max-retries` / `--max-replans` / `--max-redecomp` | `2` / `2` / `3` | L1 / L2 / L3 caps |
-| `-m/--model`, `-t/--temperature`, `--top-p` | `gpt-4o`, `0`, `1` | LLM: the `delta.py` choices, or `openrouter:<model-id>` (key `OPENROUTER_API_KEY` in `.env`) |
+| `-m/--model`, `-t/--temperature`, `--top-p` | `gpt-4o`, `0`, `1` | LLM: the `delta.py` choices, `google:<model-id>` or `openrouter:<model-id>` |
 | `--cache-dir` | `result/cache` (fake: inside the run dir) | Stage 1–4 outputs are cached in `<cache-dir>/<model>_t<temperature>_ex<example-house>/` and shared by all methods and ablations. Unparseable LLM outputs are cached too (with an `error` field in `stages.json`), so every method sees the same Stage 1–4 result |
+| `--resume` | off | continue the newest unfinished run under `--out` (no-op if it has `DONE`) |
 | `--sim {thor,fake}` | `thor` | `fake` runs the whole pipeline on the mini test fixtures with canned LLM responses (smoke test, no GPU) |
 
 Each episode's natural-language goal names the exact instances of its ground-truth goal (e.g. "Dispose of tissuebox_1 into garbagecan_1, and wash plate_1 and mug_2 in a sink."), so success is judged on objects the LLM was told about.
@@ -181,6 +182,7 @@ Each run writes `<out>/<timestamp>/`:
 
 - `log.csv`: one row per episode with columns `Episode, House, Domain, Method, Tiers, Feedback, FewShot, LLM, Success, DomainError, VALValid, SubgoalsTotal, SubgoalsCompleted, FailExecution, FailInfeasible, FailPDDL, L1Triggered, L1Succeeded, L2Triggered, L2Succeeded, L3Triggered, L3Succeeded, LLMCalls, LLMTokens, LLMSeconds, PlanSeconds, ActionsExecuted, AllActionsSucceeded`. `Success` means the final observed state satisfies the episode's ground-truth goal. `LLMCalls/LLMTokens/LLMSeconds` count recovery calls only (Stage 1–4 tokens and seconds are in `stages.json`). `VALValid` (thor only) validates the plan with VAL against the reference domain and the ground-truth problem: the concatenated subgoal plans for `open`, the successfully executed actions for `closed`/`cape`.
 - `e_<idx>/`: `scene_graph.json`, `stages.json` (Stage 1–4 outputs), `episode.json` (episode spec incl. `gt_goal`), `events.jsonl` (plans, AI2-THOR actions and errors, syncs, prompts and responses, final observation), `result.json`, plus `gt_problem.pddl` (and `val.plan` in thor mode).
+- `config.json` (settings checked by `--resume`) and `DONE` (written when the run finishes).
 - `skipped.jsonl`: episodes whose setup failed in the simulator, whose simulator crashed mid-episode (`InfraError`; the partial `events.jsonl` is kept), whose LLM API calls kept failing (3 retries), or that raised an error (`{episode, house, reason, traceback}`); they have no `log.csv` row. In thor mode the AI2-THOR controller is restarted after a skip. An unparseable or non-executable LLM domain is not a skip but `DomainError=True`; an unusable item list, problem or empty subgoal list is a failed episode with `FailPDDL=1`.
 
 At the end the script prints `Success rate: xx.xx%`, `Domain error rate: xx.xx%` and `Skipped: N`.

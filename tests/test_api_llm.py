@@ -6,7 +6,7 @@ import pytest
 
 import delta_closed_loop as entry
 from closed_loop.llm_client import LLMClient
-from closed_loop.openrouter_llm import OpenRouterLLM, is_openrouter
+from closed_loop.api_llm import ApiLLM, QuotaExhausted, is_api_model, split_model
 
 
 class RateLimitError(Exception):
@@ -33,7 +33,7 @@ class FakeCompletions:
 def model(outcomes, waits=None):
     comp = FakeCompletions(outcomes)
     client = SimpleNamespace(chat=SimpleNamespace(completions=comp))
-    m = OpenRouterLLM("openrouter:z-ai/some-model", 0.0, 1.0, client=client,
+    m = ApiLLM("openrouter:z-ai/some-model", 0.0, 1.0, client=client,
                       sleep=(waits.append if waits is not None else lambda s: None))
     return m, comp
 
@@ -94,11 +94,18 @@ def test_missing_key_is_clear(monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: False)
     with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY"):
-        OpenRouterLLM("openrouter:x/y")
+        ApiLLM("openrouter:x/y")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="GEMINI_API_KEY"):
+        ApiLLM("google:gemini-x")
 
 
-def test_entry_accepts_openrouter_models_only():
-    assert is_openrouter("openrouter:z-ai/m") and not is_openrouter("openrouter:")
+def test_entry_accepts_api_models_only():
+    assert is_api_model("openrouter:z-ai/m") and not is_api_model("openrouter:")
+    assert split_model("openrouter:z-ai/glm:free") == ("openrouter", "z-ai/glm:free")
+    assert split_model("google:gemini-x") == ("google", "gemini-x")
+    assert split_model("other:x") is None
+    assert entry.parse_args(["-m", "google:gemini-x"]).model == "google:gemini-x"
     args = entry.parse_args(["-m", "openrouter:z-ai/m"])
     assert args.model == "openrouter:z-ai/m"
     assert entry.parse_args(["-m", "gpt-4o"]).model == "gpt-4o"
@@ -106,7 +113,7 @@ def test_entry_accepts_openrouter_models_only():
         entry.parse_args(["-m", "claude"])
 
 
-def test_lazy_model_builds_openrouter(monkeypatch):
+def test_lazy_model_builds_api_model(monkeypatch):
     built = []
 
     class Stub:
@@ -116,7 +123,7 @@ def test_lazy_model_builds_openrouter(monkeypatch):
         def reset(self):
             return "stub"
 
-    monkeypatch.setattr(entry, "OpenRouterLLM", Stub)
+    monkeypatch.setattr(entry, "ApiLLM", Stub)
     lm = entry.LazyModel("openrouter:z-ai/m", 0.0, 1.0)
     assert lm.reset() == "stub"
     assert built == [("openrouter:z-ai/m", 0.0, 1.0)]
@@ -126,3 +133,21 @@ def test_log_writes_file(tmp_path):
     m, _ = model([])
     m.log("text", str(tmp_path / "a.txt"))
     assert (tmp_path / "a.txt").read_text() == "text"
+
+
+def test_daily_quota_raises_quota_exhausted_without_waiting():
+    waits = []
+    err = RateLimitError("Quota exceeded for quota metric ... "
+                         "quotaId: GenerateRequestsPerDayPerProjectPerModel-FreeTier")
+    m, _ = model([err], waits)
+    with pytest.raises(QuotaExhausted):
+        m.query("s", "p")
+    assert waits == []
+    m, _ = model([RateLimitError("Rate limit exceeded: free-models-per-day")], waits)
+    with pytest.raises(QuotaExhausted):
+        m.query("s", "p")
+
+
+def test_quota_exhausted_is_not_an_exception():
+    # per-episode / per-attempt ``except Exception`` must not swallow it
+    assert not issubclass(QuotaExhausted, Exception)

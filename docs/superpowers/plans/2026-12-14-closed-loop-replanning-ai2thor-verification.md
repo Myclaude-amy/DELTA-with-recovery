@@ -48,17 +48,29 @@ cd DELTA-with-recovery
 
 在 repo 根目錄建立 `.env`。`.env` 已列在 `.gitignore`，也不會被打包進映像，容器是透過掛載讀取它。
 
-**使用 OpenRouter（本文件預設）：**
+LLM 擇一使用，之後所有指令都用 `-m "$MODEL"`。兩個步驟都在**主機**上做。
+
+**使用 Google Gemini（本文件預設）：** 到 Google AI Studio 建立 API key，模型 ID 以 AI Studio 顯示的字串為準（例如 `gemini-3.5-flash-lite`）。
+
+```
+GEMINI_API_KEY="YOUR_GEMINI_KEY"
+```
+
+```bash
+echo 'MODEL=google:<AI Studio 上的模型 ID>' >> .env
+```
+
+**使用 OpenRouter：**
 
 ```
 OPENROUTER_API_KEY="YOUR_OPENROUTER_KEY"
 ```
 
-接著在主機上設定模型 ID（到 OpenRouter 模型頁面複製完整 ID，例如 `z-ai/...`；免費版通常以 `:free` 結尾）。之後所有指令都用 `-m "$MODEL"`：
-
 ```bash
 echo 'MODEL=openrouter:z-ai/glm-5.3:free' >> .env
 ```
+
+`.env` 裡只能有一行 `MODEL=`；要換模型時，請修改那一行，不要再追加。
 
 進容器後先執行下面這行，讓 `$MODEL` 生效：
 
@@ -146,15 +158,15 @@ python -c "from ai2thor.controller import Controller; from ai2thor.platform impo
 | 0.7 | 套件與規劃器 | 印出 `ok True` | 必過 |
 | 0.8 | AI2-THOR 可啟動 | 第一次會下載執行檔，之後印出 `True` | 必過 |
 
-OpenRouter 連線測試（會實際送出一次請求）：
+LLM API 連線測試（會實際送出一次請求，消耗 1 次額度）：
 
 ```bash
-python -c "import os; from closed_loop.openrouter_llm import OpenRouterLLM; m=OpenRouterLLM(os.environ['MODEL']); print(m.query('You are terse.', 'Reply with the single word: ok'))"
+python -c "import os; from closed_loop.api_llm import ApiLLM; m=ApiLLM(os.environ['MODEL']); print(m.query('You are terse.', 'Reply with the single word: ok'))"
 ```
 
 | # | 檢查 | 通過條件 | 類型 |
 |---|---|---|---|
-| 0.9 | OpenRouter 可用 | 印出含 `ok` 的回應。若報 `OPENROUTER_API_KEY is not set`，表示 `.env` 沒寫好；若報 401，表示金鑰錯誤；若報 404，表示模型 ID 錯誤 | 必過 |
+| 0.9 | LLM API 可用 | 印出含 `ok` 的回應。若報 `GEMINI_API_KEY is not set` 或 `OPENROUTER_API_KEY is not set`，表示 `.env` 沒寫好；若報 400、401 或 403，表示金鑰錯誤；若報 404，表示模型 ID 錯誤 | 必過 |
 
 **常見問題：**
 - 0.6 只看到 `llvmpipe`：先在容器內執行 `nvidia-smi`，若失敗表示啟動時少了 `--gpus all`，需刪掉容器重建。若 `nvidia-smi` 正常，執行 `ls /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 /etc/vulkan/icd.d/ /usr/share/vulkan/icd.d/`：NVIDIA Container Toolkit 應掛入 `libGLX_nvidia.so.0` 與 `nvidia_icd.json`。若找不到，在 `docker run` 加上 `-e NVIDIA_DRIVER_CAPABILITIES=all`；仍找不到則升級主機的 NVIDIA Container Toolkit。
@@ -205,10 +217,10 @@ git diff --stat fd334fe -- delta.py planner.py prompt.py llm/ data/pddl/domain/d
 | B4 | 原版 DELTA 未被修改 | 上面指令**無任何輸出** | 必過 |
 | B5 | 原版 DELTA 仍可跑 | 〔GPU〕見下方指令；正常結束並印出 `Success rate with decomposition` | 必過 |
 
-B5 指令：原版 `delta.py` 未經修改，只接受固定的模型名稱。用 OpenRouter 時，透過包裝腳本執行（`-m gpt-4o` 只是滿足它的參數檢查，結果資料夾會以 gpt-4o 命名，實際用的是 `--openrouter-model` 指定的模型）：
+B5 指令：原版 `delta.py` 未經修改，只接受固定的模型名稱，所以要透過包裝腳本執行。`-m gpt-4o` 只是為了通過它的參數檢查，結果資料夾會以 gpt-4o 命名，實際使用的是 `--api-model` 指定的模型：
 
 ```bash
-python scripts/delta_openrouter.py --openrouter-model "${MODEL#openrouter:}" -d dining -s parole --domain-example laundry --scene-example kemblesville -e 1 -m gpt-4o
+python scripts/delta_api.py --api-model "$MODEL" -d dining -s parole --domain-example laundry --scene-example kemblesville -e 1 -m gpt-4o
 ```
 
 改用 Azure 時則直接執行：`python delta.py -d dining -s parole --domain-example laundry --scene-example kemblesville -e 1`。
@@ -256,7 +268,14 @@ MODEL="$MODEL" bash scripts/run_closed_loop.sh
 MODEL="$MODEL" HOUSES=2 OUT=result/closed_loop_try bash scripts/run_closed_loop.sh
 ```
 
-**OpenRouter 免費模型的速率限制：** 遇到 HTTP 429 時程式會自動等待後重試（30 秒起跳、每次加倍、單次最多 5 分鐘），累計等滿 1 小時才放棄；放棄的 episode 會記進 `skipped.jsonl`。若當天額度用完，請中止，隔天用同樣的指令重跑：Stage 1–4 的結果有快取，不會重新呼叫。重跑前，先刪掉該設定沒跑完的輸出資料夾。
+**免費 API 的額度：**
+- **每分鐘額度用完（HTTP 429）：** 程式會自動等待後重試。第一次等 30 秒，之後每次加倍，單次最多 5 分鐘；累計等滿 1 小時才放棄，該 episode 記進 `skipped.jsonl`。
+- **每日額度用完：** 程式會乾淨地停止並印出 `STOPPED`，腳本以 exit code 3 結束。當下那個 episode 不會被記錄，也不算失敗或略過。
+- **隔天續跑：** 用**完全相同的指令**再跑一次。腳本每個設定都帶 `--resume`：
+  - 跑完的設定（輸出資料夾有 `DONE` 檔）直接略過。
+  - 沒跑完的設定從中斷處繼續，已記錄的 episode 不重跑。
+  - Stage 1–4 走快取，不會重新呼叫 LLM。
+- **Google 免費版的估計：** Gemini Flash Lite 每天 500 次，§D 約需 650–1500 次，大概要 2–3 天。
 
 產生 8 種設定 × 3 個 domain = 24 份 `log.csv`。
 
