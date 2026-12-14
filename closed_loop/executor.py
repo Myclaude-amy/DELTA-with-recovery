@@ -160,21 +160,16 @@ class Executor:
                 err = self._issue(acts, "OpenObject" if name == "open" else "CloseObject",
                                   objectId=ids[0])
             return done(err)
-        # wash
+        # wash: clean the held item at the sink with CleanObject. Putting it in the
+        # SinkBasin and running the Faucet fails for most dishes in ProcTHOR (the
+        # basins are too small for plates and bowls; verification A4 rule).
         sink = self._find_in_room("SinkBasin")
         faucet = self._find_in_room("Faucet")
         if sink is None or faucet is None:
             return fail("no sink or faucet in current room")
-        steps = [
-            lambda: self._approach(acts, sink, attempt),
-            lambda: self._issue(acts, "PutObject", objectId=sink),
-            lambda: self._issue(acts, "ToggleObjectOn", objectId=faucet),
-            lambda: self._issue(acts, "ToggleObjectOff", objectId=faucet),
-            lambda: self._issue(acts, "PickupObject", objectId=ids[0]),
-        ]
-        err = ""
-        for s in steps:
-            err = s()
-            if err:
-                break
+        if self.sim.agent().get("heldObjectId") != ids[0]:
+            return fail("not holding %s" % args[1])
+        err = self._approach(acts, sink, attempt)
+        if not err:
+            err = self._issue(acts, "CleanObject", objectId=ids[0])
         return done(err)

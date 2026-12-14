@@ -86,6 +86,17 @@ def test_wash_cleans_cloth():
     assert obj(sim, "Cloth|1")["isDirty"]
     o = ex.run("(wash robot cloth_1 sinkbasin_1 kitchen_1)")
     assert o.success, o.thor_error
-    assert o.thor_actions[-4:] == ["PutObject", "ToggleObjectOn", "ToggleObjectOff", "PickupObject"]
+    # ProcTHOR sinks are too small for plates and bowls (PutObject fails), so wash
+    # cleans the held item at the sink with CleanObject (verification A4 rule)
+    assert o.thor_actions[-2:] == ["Teleport", "CleanObject"]
     assert not obj(sim, "Cloth|1")["isDirty"]
     assert sim.agent()["heldObjectId"] == "Cloth|1"
+
+
+def test_wash_requires_holding_the_item():
+    sim, names, ex = make()
+    ex.run("(goto robot kitchen_1 kitchen_1)")
+    o = ex.run("(wash robot cloth_1 sinkbasin_1 kitchen_1)")
+    assert not o.success and "not holding" in o.thor_error
+    assert "CleanObject" not in o.thor_actions
+    assert obj(sim, "Cloth|1")["isDirty"]
