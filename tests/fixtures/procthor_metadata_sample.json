@@ -1,0 +1,6053 @@
+{
+ "objects": [
+  {
+   "name": "Apple|surface|2|0",
+   "position": {
+    "x": 0.5637317299842834,
+    "y": 1.0029376745224,
+    "z": 3.35606050491333
+   },
+   "rotation": {
+    "x": -8.135093958117068e-05,
+    "y": 90.0,
+    "z": -0.0003254036419093609
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": true,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.20000000298023224,
+   "salientMaterials": [
+    "Food"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.235886812210083,
+   "objectType": "Apple",
+   "objectId": "Apple|surface|2|0",
+   "assetId": "Apple_24",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.6130884289741516,
+      1.0611000061035156,
+      3.404661178588867
+     ],
+     [
+      0.6130884289741516,
+      1.0611000061035156,
+      3.305947780609131
+     ],
+     [
+      0.6130884289741516,
+      0.9374666213989258,
+      3.404661178588867
+     ],
+     [
+      0.6130884289741516,
+      0.9374666213989258,
+      3.305947780609131
+     ],
+     [
+      0.5143750309944153,
+      1.0611000061035156,
+      3.404661178588867
+     ],
+     [
+      0.5143750309944153,
+      1.0611000061035156,
+      3.305947780609131
+     ],
+     [
+      0.5143750309944153,
+      0.9374666213989258,
+      3.404661178588867
+     ],
+     [
+      0.5143750309944153,
+      0.9374666213989258,
+      3.305947780609131
+     ]
+    ],
+    "center": {
+     "x": 0.5637317299842834,
+     "y": 0.9992833137512207,
+     "z": 3.355304479598999
+    },
+    "size": {
+     "x": 0.09871339797973633,
+     "y": 0.12363338470458984,
+     "z": 0.09871339797973633
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.6130885481834412,
+      0.9374663233757019,
+      3.305948257446289
+     ],
+     [
+      0.6130885481834412,
+      0.9374668598175049,
+      3.4046616554260254
+     ],
+     [
+      0.5143751502037048,
+      0.9374667406082153,
+      3.4046616554260254
+     ],
+     [
+      0.5143750905990601,
+      0.9374661445617676,
+      3.305948257446289
+     ],
+     [
+      0.6130883693695068,
+      1.0610997676849365,
+      3.3059475421905518
+     ],
+     [
+      0.6130883693695068,
+      1.0611003637313843,
+      3.404660940170288
+     ],
+     [
+      0.5143749713897705,
+      1.0611002445220947,
+      3.404660940170288
+     ],
+     [
+      0.5143749117851257,
+      1.061099648475647,
+      3.3059475421905518
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Bowl|surface|2|11",
+   "position": {
+    "x": 0.2566887438297272,
+    "y": 0.942949116230011,
+    "z": 2.44099497795105
+   },
+   "rotation": {
+    "x": 5.956377208349295e-06,
+    "y": 89.99988555908203,
+    "z": 5.258041710476391e-06
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": true,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": true,
+   "isBroken": false,
+   "canFillWithLiquid": true,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": true,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.4699999988079071,
+   "salientMaterials": [
+    "Glass"
+   ],
+   "receptacleObjectIds": [],
+   "distance": 3.273423910140991,
+   "objectType": "Bowl",
+   "objectId": "Bowl|surface|2|11",
+   "assetId": "Bowl_22",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.3577952980995178,
+      1.0257635116577148,
+      2.5421013832092285
+     ],
+     [
+      0.3577952980995178,
+      1.0257635116577148,
+      2.339888095855713
+     ],
+     [
+      0.3577952980995178,
+      0.9374716281890869,
+      2.5421013832092285
+     ],
+     [
+      0.3577952980995178,
+      0.9374716281890869,
+      2.339888095855713
+     ],
+     [
+      0.1555822491645813,
+      1.0257635116577148,
+      2.5421013832092285
+     ],
+     [
+      0.1555822491645813,
+      1.0257635116577148,
+      2.339888095855713
+     ],
+     [
+      0.1555822491645813,
+      0.9374716281890869,
+      2.5421013832092285
+     ],
+     [
+      0.1555822491645813,
+      0.9374716281890869,
+      2.339888095855713
+     ]
+    ],
+    "center": {
+     "x": 0.25668877363204956,
+     "y": 0.9816175699234009,
+     "z": 2.4409947395324707
+    },
+    "size": {
+     "x": 0.20221304893493652,
+     "y": 0.08829188346862793,
+     "z": 0.20221328735351562
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.35779663920402527,
+      0.9374719262123108,
+      2.339887857437134
+     ],
+     [
+      0.35779625177383423,
+      0.9374719262123108,
+      2.542102813720703
+     ],
+     [
+      0.15558165311813354,
+      0.9374719262123108,
+      2.542102575302124
+     ],
+     [
+      0.15558204054832458,
+      0.9374719262123108,
+      2.3398873805999756
+     ],
+     [
+      0.35779663920402527,
+      1.0257648229599,
+      2.339887857437134
+     ],
+     [
+      0.35779625177383423,
+      1.0257647037506104,
+      2.542102813720703
+     ],
+     [
+      0.15558165311813354,
+      1.0257648229599,
+      2.542102575302124
+     ],
+     [
+      0.15558204054832458,
+      1.0257648229599,
+      2.3398873805999756
+     ]
+    ]
+   }
+  },
+  {
+   "name": "CounterTop|2|0",
+   "position": {
+    "x": 0.0259990394115448,
+    "y": 5.960464477539063e-08,
+    "z": 1.52659010887146
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 90.0,
+    "z": -0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": true,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": [
+    "Ladle|surface|2|16",
+    "WineBottle|surface|2|8",
+    "Tomato|surface|2|7",
+    "Egg|surface|2|1",
+    "Apple|surface|2|0",
+    "Kettle|surface|2|5",
+    "SaltShaker|surface|2|4",
+    "Lettuce|surface|2|3",
+    "SprayBottle|surface|2|2",
+    "Plate|surface|2|15",
+    "Bowl|surface|2|11",
+    "Kettle|surface|2|6",
+    "Fork|surface|2|17",
+    "Potato|surface|2|9",
+    "SoapBottle|surface|2|14",
+    "Pencil|surface|2|13"
+   ],
+   "distance": 3.620027542114258,
+   "objectType": "CounterTop",
+   "objectId": "CounterTop|2|0",
+   "assetId": "Countertop_I_8x2",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.6355516910552979,
+      0.9374666213989258,
+      3.9650001525878906
+     ],
+     [
+      0.6355516910552979,
+      0.9374666213989258,
+      1.5255546569824219
+     ],
+     [
+      0.6355516910552979,
+      0.0,
+      3.9650001525878906
+     ],
+     [
+      0.6355516910552979,
+      0.0,
+      1.5255546569824219
+     ],
+     [
+      0.02499985694885254,
+      0.9374666213989258,
+      3.9650001525878906
+     ],
+     [
+      0.02499985694885254,
+      0.9374666213989258,
+      1.5255546569824219
+     ],
+     [
+      0.02499985694885254,
+      0.0,
+      3.9650001525878906
+     ],
+     [
+      0.02499985694885254,
+      0.0,
+      1.5255546569824219
+     ]
+    ],
+    "center": {
+     "x": 0.3302757740020752,
+     "y": 0.4687333106994629,
+     "z": 2.7452774047851562
+    },
+    "size": {
+     "x": 0.6105518341064453,
+     "y": 0.9374666213989258,
+     "z": 2.4394454956054688
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "door|1|2",
+   "position": {
+    "x": 5.98468542098999,
+    "y": -0.0005974769592285156,
+    "z": 4.488640785217285
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 90.0,
+    "z": -0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": true,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 3.6304094791412354,
+   "objectType": "Doorway",
+   "objectId": "door|1|2",
+   "assetId": "Doorway_6",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      6.102537155151367,
+      2.106851100921631,
+      5.525320053100586
+     ],
+     [
+      6.102537155151367,
+      2.106851100921631,
+      4.487741470336914
+     ],
+     [
+      6.102537155151367,
+      0.0,
+      5.525320053100586
+     ],
+     [
+      6.102537155151367,
+      0.0,
+      4.487741470336914
+     ],
+     [
+      5.867464065551758,
+      2.106851100921631,
+      5.525320053100586
+     ],
+     [
+      5.867464065551758,
+      2.106851100921631,
+      4.487741470336914
+     ],
+     [
+      5.867464065551758,
+      0.0,
+      5.525320053100586
+     ],
+     [
+      5.867464065551758,
+      0.0,
+      4.487741470336914
+     ]
+    ],
+    "center": {
+     "x": 5.9850006103515625,
+     "y": 1.0534255504608154,
+     "z": 5.00653076171875
+    },
+    "size": {
+     "x": 0.23507308959960938,
+     "y": 2.106851100921631,
+     "z": 1.0375785827636719
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "Egg|surface|2|1",
+   "position": {
+    "x": 0.4869711399078369,
+    "y": 0.9723358154296875,
+    "z": 3.661081552505493
+   },
+   "rotation": {
+    "x": -0.00028707468300126493,
+    "y": 90.0,
+    "z": -0.001606820966117084
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": true,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": true,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.054999999701976776,
+   "salientMaterials": [
+    "Food"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.4413113594055176,
+   "objectType": "Egg",
+   "objectId": "Egg|surface|2|1",
+   "assetId": "Egg_23",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.5120691657066345,
+      1.0071998834609985,
+      3.685973644256592
+     ],
+     [
+      0.5120691657066345,
+      1.0071998834609985,
+      3.6361894607543945
+     ],
+     [
+      0.5120691657066345,
+      0.9374717473983765,
+      3.685973644256592
+     ],
+     [
+      0.5120691657066345,
+      0.9374717473983765,
+      3.6361894607543945
+     ],
+     [
+      0.46206116676330566,
+      1.0071998834609985,
+      3.685973644256592
+     ],
+     [
+      0.46206116676330566,
+      1.0071998834609985,
+      3.6361894607543945
+     ],
+     [
+      0.46206116676330566,
+      0.9374717473983765,
+      3.685973644256592
+     ],
+     [
+      0.46206116676330566,
+      0.9374717473983765,
+      3.6361894607543945
+     ]
+    ],
+    "center": {
+     "x": 0.4870651662349701,
+     "y": 0.9723358154296875,
+     "z": 3.661081552505493
+    },
+    "size": {
+     "x": 0.05000799894332886,
+     "y": 0.06972813606262207,
+     "z": 0.049784183502197266
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.5120693445205688,
+      0.9374711513519287,
+      3.636190891265869
+     ],
+     [
+      0.5120693445205688,
+      0.9374725818634033,
+      3.685974359512329
+     ],
+     [
+      0.4620613157749176,
+      0.9374723434448242,
+      3.685974359512329
+     ],
+     [
+      0.4620613157749176,
+      0.9374709129333496,
+      3.636190891265869
+     ],
+     [
+      0.5120689868927002,
+      1.0071992874145508,
+      3.6361887454986572
+     ],
+     [
+      0.5120689868927002,
+      1.0072007179260254,
+      3.685972213745117
+     ],
+     [
+      0.46206095814704895,
+      1.0072004795074463,
+      3.685972213745117
+     ],
+     [
+      0.46206095814704895,
+      1.0071990489959717,
+      3.6361887454986572
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Floor",
+   "position": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": true,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "Cold",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": [
+    "wall|exterior|5.99|0.00|5.99|2.00",
+    "wall|2|5.99|2.00|7.98|2.00",
+    "wall|exterior|5.99|2.00|7.98|2.00",
+    "wall|2|5.99|3.99|5.99|5.99",
+    "wall|2|7.98|2.00|7.98|5.99",
+    "wall|exterior|7.98|2.00|7.98|5.99",
+    "wall|2|0.00|0.00|5.99|0.00",
+    "wall|2|0.00|3.99|5.99|3.99",
+    "wall|2|0.00|0.00|0.00|3.99",
+    "room|2",
+    "wall|exterior|5.99|3.99|5.99|5.99",
+    "wall|2|5.99|5.99|7.98|5.99",
+    "wall|exterior|5.99|5.99|7.98|5.99",
+    "door|1|2",
+    "Fridge|2|1",
+    "wall|exterior|0.00|0.00|0.00|3.99",
+    "GarbageCan|2|3",
+    "Lettuce|surface|2|10",
+    "GarbageBag|2|4",
+    "CounterTop|2|0",
+    "HousePlant|2|2|0",
+    "wall|2|5.99|0.00|5.99|2.00",
+    "wall|exterior|0.00|0.00|5.99|0.00",
+    "wall|exterior|0.00|3.99|5.99|3.99"
+   ],
+   "distance": 4.130593299865723,
+   "objectType": "Floor",
+   "objectId": "Floor",
+   "assetId": "",
+   "parentReceptacles": null,
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      7.980000019073486,
+      0.0,
+      5.985000133514404
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      0.0
+     ],
+     [
+      7.980000019073486,
+      -1.0,
+      5.985000133514404
+     ],
+     [
+      7.980000019073486,
+      -1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      5.985000133514404
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      5.985000133514404
+     ],
+     [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    ],
+    "center": {
+     "x": 3.990000009536743,
+     "y": -0.5,
+     "z": 2.992500066757202
+    },
+    "size": {
+     "x": 7.980000019073486,
+     "y": 1.0,
+     "z": 5.985000133514404
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "room|2",
+   "position": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 4.130593299865723,
+   "objectType": "Floor",
+   "objectId": "room|2",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      7.980000019073486,
+      0.0,
+      5.985000133514404
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      0.0
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      5.985000133514404
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      5.985000133514404
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      5.985000133514404
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "center": {
+     "x": 3.990000009536743,
+     "y": 0.0,
+     "z": 2.992500066757202
+    },
+    "size": {
+     "x": 7.980000019073486,
+     "y": 0.0,
+     "z": 5.985000133514404
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "Fork|surface|2|17",
+   "position": {
+    "x": 0.4101903736591339,
+    "y": 0.9391104578971863,
+    "z": 1.8309050798416138
+   },
+   "rotation": {
+    "x": 0.348211407661438,
+    "y": 180.00006103515625,
+    "z": 359.8350830078125
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.03999999910593033,
+   "salientMaterials": [
+    "Metal"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.094667911529541,
+   "objectType": "Fork",
+   "objectId": "Fork|surface|2|17",
+   "assetId": "Fork_1",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": true,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.42690151929855347,
+      0.9576081037521362,
+      1.9769337177276611
+     ],
+     [
+      0.42690151929855347,
+      0.9576081037521362,
+      1.729191780090332
+     ],
+     [
+      0.42690151929855347,
+      0.937232255935669,
+      1.9769337177276611
+     ],
+     [
+      0.42690151929855347,
+      0.937232255935669,
+      1.729191780090332
+     ],
+     [
+      0.39342862367630005,
+      0.9576081037521362,
+      1.9769337177276611
+     ],
+     [
+      0.39342862367630005,
+      0.9576081037521362,
+      1.729191780090332
+     ],
+     [
+      0.39342862367630005,
+      0.937232255935669,
+      1.9769337177276611
+     ],
+     [
+      0.39342862367630005,
+      0.937232255935669,
+      1.729191780090332
+     ]
+    ],
+    "center": {
+     "x": 0.41016507148742676,
+     "y": 0.9474201798439026,
+     "z": 1.8530627489089966
+    },
+    "size": {
+     "x": 0.03347289562225342,
+     "y": 0.020375847816467285,
+     "z": 0.2477419376373291
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.39349067211151123,
+      0.9359353184700012,
+      1.7292920351028442
+     ],
+     [
+      0.4269042909145355,
+      0.9360314607620239,
+      1.729291319847107
+     ],
+     [
+      0.4269045889377594,
+      0.9375367164611816,
+      1.976965308189392
+     ],
+     [
+      0.3934909701347351,
+      0.9374405741691589,
+      1.9769659042358398
+     ],
+     [
+      0.39342859387397766,
+      0.9575028419494629,
+      1.7291609048843384
+     ],
+     [
+      0.42684221267700195,
+      0.9575989842414856,
+      1.7291603088378906
+     ],
+     [
+      0.42684251070022583,
+      0.9591042399406433,
+      1.9768342971801758
+     ],
+     [
+      0.39342889189720154,
+      0.9590080976486206,
+      1.9768348932266235
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Fridge|2|1",
+   "position": {
+    "x": 5.394768238067627,
+    "y": 0.007477939128875732,
+    "z": 0.44398951530456543
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": true,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": true,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": true,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": [
+    "Lettuce|surface|2|10",
+    "Potato|surface|2|12"
+   ],
+   "distance": 2.60953950881958,
+   "objectType": "Fridge",
+   "objectId": "Fridge|2|1",
+   "assetId": "Fridge_19",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.960000038146973,
+      1.7911403179168701,
+      0.8820628523826599
+     ],
+     [
+      5.960000038146973,
+      1.7911403179168701,
+      0.02499997615814209
+     ],
+     [
+      5.960000038146973,
+      0.0,
+      0.8820628523826599
+     ],
+     [
+      5.960000038146973,
+      0.0,
+      0.02499997615814209
+     ],
+     [
+      4.829205513000488,
+      1.7911403179168701,
+      0.8820628523826599
+     ],
+     [
+      4.829205513000488,
+      1.7911403179168701,
+      0.02499997615814209
+     ],
+     [
+      4.829205513000488,
+      0.0,
+      0.8820628523826599
+     ],
+     [
+      4.829205513000488,
+      0.0,
+      0.02499997615814209
+     ]
+    ],
+    "center": {
+     "x": 5.3946027755737305,
+     "y": 0.8955701589584351,
+     "z": 0.453531414270401
+    },
+    "size": {
+     "x": 1.1307945251464844,
+     "y": 1.7911403179168701,
+     "z": 0.8570628762245178
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "GarbageBag|2|4",
+   "position": {
+    "x": 4.163857460021973,
+    "y": -0.0016945302486419678,
+    "z": 3.4200668334960938
+   },
+   "rotation": {
+    "x": 0.045395512133836746,
+    "y": -0.0007854593568481505,
+    "z": 0.3757164776325226
+   },
+   "visible": true,
+   "isInteractable": true,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": true,
+   "mass": 3.499999761581421,
+   "salientMaterials": [
+    "Plastic"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 1.80890953540802,
+   "objectType": "GarbageBag",
+   "objectId": "GarbageBag|2|4",
+   "assetId": "GarbageBag_21_2",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": true,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      4.427699089050293,
+      0.55731201171875,
+      3.6768598556518555
+     ],
+     [
+      4.427699089050293,
+      0.55731201171875,
+      3.161654472351074
+     ],
+     [
+      4.427699089050293,
+      -1.728534698486328e-05,
+      3.6768598556518555
+     ],
+     [
+      4.427699089050293,
+      -1.728534698486328e-05,
+      3.161654472351074
+     ],
+     [
+      3.9169435501098633,
+      0.55731201171875,
+      3.6768598556518555
+     ],
+     [
+      3.9169435501098633,
+      0.55731201171875,
+      3.161654472351074
+     ],
+     [
+      3.9169435501098633,
+      -1.728534698486328e-05,
+      3.6768598556518555
+     ],
+     [
+      3.9169435501098633,
+      -1.728534698486328e-05,
+      3.161654472351074
+     ]
+    ],
+    "center": {
+     "x": 4.172321319580078,
+     "y": 0.27864736318588257,
+     "z": 3.419257164001465
+    },
+    "size": {
+     "x": 0.5107555389404297,
+     "y": 0.5573292970657349,
+     "z": 0.5152053833007812
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      4.428744316101074,
+      0.0009137878660112619,
+      3.6767380237579346
+     ],
+     [
+      3.9180004596710205,
+      -0.0024354560300707817,
+      3.6767284870147705
+     ],
+     [
+      3.9180076122283936,
+      -0.002027256414294243,
+      3.1615209579467773
+     ],
+     [
+      4.428750991821289,
+      0.0013219874817878008,
+      3.1615304946899414
+     ],
+     [
+      4.425085544586182,
+      0.5588400363922119,
+      3.677180051803589
+     ],
+     [
+      3.914341926574707,
+      0.5554907321929932,
+      3.6771702766418457
+     ],
+     [
+      3.914348840713501,
+      0.555898904800415,
+      3.1619627475738525
+     ],
+     [
+      4.425092697143555,
+      0.5592482089996338,
+      3.1619725227355957
+     ]
+    ]
+   }
+  },
+  {
+   "name": "GarbageCan|2|3",
+   "position": {
+    "x": 7.761305809020996,
+    "y": 4.76837158203125e-07,
+    "z": 2.213693857192993
+   },
+   "rotation": {
+    "x": -1.1224976788071217e-06,
+    "y": 270.0,
+    "z": -5.60908029001439e-06
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": true,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": true,
+   "mass": 0.699999988079071,
+   "salientMaterials": [
+    "Plastic"
+   ],
+   "receptacleObjectIds": [],
+   "distance": 4.360755920410156,
+   "objectType": "GarbageCan",
+   "objectId": "GarbageCan|2|3",
+   "assetId": "bin_25",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      7.9549994468688965,
+      0.5262947082519531,
+      2.4073872566223145
+     ],
+     [
+      7.9549994468688965,
+      0.5262947082519531,
+      2.0199999809265137
+     ],
+     [
+      7.9549994468688965,
+      4.172325134277344e-07,
+      2.4073872566223145
+     ],
+     [
+      7.9549994468688965,
+      4.172325134277344e-07,
+      2.0199999809265137
+     ],
+     [
+      7.567612171173096,
+      0.5262947082519531,
+      2.4073872566223145
+     ],
+     [
+      7.567612171173096,
+      0.5262947082519531,
+      2.0199999809265137
+     ],
+     [
+      7.567612171173096,
+      4.172325134277344e-07,
+      2.4073872566223145
+     ],
+     [
+      7.567612171173096,
+      4.172325134277344e-07,
+      2.0199999809265137
+     ]
+    ],
+    "center": {
+     "x": 7.761305809020996,
+     "y": 0.2631475627422333,
+     "z": 2.213693618774414
+    },
+    "size": {
+     "x": 0.3873872756958008,
+     "y": 0.5262942910194397,
+     "z": 0.3873872756958008
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      7.567612171173096,
+      2.232512485988991e-07,
+      2.4073877334594727
+     ],
+     [
+      7.567612171173096,
+      2.6117533025171724e-07,
+      2.0200002193450928
+     ],
+     [
+      7.9549994468688965,
+      2.5358588118251646e-07,
+      2.0199999809265137
+     ],
+     [
+      7.9549994468688965,
+      2.156618563731172e-07,
+      2.4073874950408936
+     ],
+     [
+      7.567612171173096,
+      0.5262948274612427,
+      2.4073877334594727
+     ],
+     [
+      7.567612171173096,
+      0.5262948274612427,
+      2.0200002193450928
+     ],
+     [
+      7.9549994468688965,
+      0.5262948274612427,
+      2.0200002193450928
+     ],
+     [
+      7.9549994468688965,
+      0.5262948274612427,
+      2.4073877334594727
+     ]
+    ]
+   }
+  },
+  {
+   "name": "HousePlant|2|2|0",
+   "position": {
+    "x": 2.200777530670166,
+    "y": 0.0007048845291137695,
+    "z": 0.33901694416999817
+   },
+   "rotation": {
+    "x": 6.298715015873313e-05,
+    "y": 42.94164276123047,
+    "z": -0.00011763186194002628
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": true,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": true,
+   "mass": 3.0,
+   "salientMaterials": [
+    "Ceramic",
+    "Organic"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 2.2928965091705322,
+   "objectType": "HousePlant",
+   "objectId": "HousePlant|2|2|0",
+   "assetId": "Houseplant_11",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      2.480879306793213,
+      0.8947044610977173,
+      0.6440591812133789
+     ],
+     [
+      2.480879306793213,
+      0.8947044610977173,
+      0.06958150863647461
+     ],
+     [
+      2.480879306793213,
+      -2.682209014892578e-07,
+      0.6440591812133789
+     ],
+     [
+      2.480879306793213,
+      -2.682209014892578e-07,
+      0.06958150863647461
+     ],
+     [
+      1.8765177726745605,
+      0.8947044610977173,
+      0.6440591812133789
+     ],
+     [
+      1.8765177726745605,
+      0.8947044610977173,
+      0.06958150863647461
+     ],
+     [
+      1.8765177726745605,
+      -2.682209014892578e-07,
+      0.6440591812133789
+     ],
+     [
+      1.8765177726745605,
+      -2.682209014892578e-07,
+      0.06958150863647461
+     ]
+    ],
+    "center": {
+     "x": 2.1786985397338867,
+     "y": 0.4473520815372467,
+     "z": 0.35682034492492676
+    },
+    "size": {
+     "x": 0.6043616533279419,
+     "y": 0.8947046995162964,
+     "z": 0.5744776725769043
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      2.5423836708068848,
+      -6.891204975545406e-07,
+      0.42381972074508667
+     ],
+     [
+      2.156374931335449,
+      3.9348378777503967e-07,
+      0.7830445170402527
+     ],
+     [
+      1.7852282524108887,
+      9.924406185746193e-07,
+      0.3842247724533081
+     ],
+     [
+      2.171236991882324,
+      -9.016366675496101e-08,
+      0.02499997615814209
+     ],
+     [
+      2.5423858165740967,
+      0.8947041034698486,
+      0.4238191843032837
+     ],
+     [
+      2.156376838684082,
+      0.8947052359580994,
+      0.7830439805984497
+     ],
+     [
+      1.7852301597595215,
+      0.8947058320045471,
+      0.3842242658138275
+     ],
+     [
+      2.171239137649536,
+      0.8947046995162964,
+      0.02499943971633911
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Kettle|surface|2|5",
+   "position": {
+    "x": 0.41020989418029785,
+    "y": 0.941845715045929,
+    "z": 3.051038980484009
+   },
+   "rotation": {
+    "x": -5.324583253241144e-05,
+    "y": 89.99913787841797,
+    "z": -0.00013233032950665802
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": true,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": true,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.800000011920929,
+   "salientMaterials": [
+    "Metal",
+    "Plastic"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.2639169692993164,
+   "objectType": "Kettle",
+   "objectId": "Kettle|surface|2|5",
+   "assetId": "Kettle_1",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.5176557898521423,
+      1.1241886615753174,
+      3.1494369506835938
+     ],
+     [
+      0.5176557898521423,
+      1.1241886615753174,
+      2.952641010284424
+     ],
+     [
+      0.5176557898521423,
+      0.9374663829803467,
+      3.1494369506835938
+     ],
+     [
+      0.5176557898521423,
+      0.9374663829803467,
+      2.952641010284424
+     ],
+     [
+      0.30878686904907227,
+      1.1241886615753174,
+      3.1494369506835938
+     ],
+     [
+      0.30878686904907227,
+      1.1241886615753174,
+      2.952641010284424
+     ],
+     [
+      0.30878686904907227,
+      0.9374663829803467,
+      3.1494369506835938
+     ],
+     [
+      0.30878686904907227,
+      0.9374663829803467,
+      2.952641010284424
+     ]
+    ],
+    "center": {
+     "x": 0.4132213294506073,
+     "y": 1.030827522277832,
+     "z": 3.051038980484009
+    },
+    "size": {
+     "x": 0.20886892080307007,
+     "y": 0.1867222785949707,
+     "z": 0.19679594039916992
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.5176559686660767,
+      0.9374639987945557,
+      2.9526431560516357
+     ],
+     [
+      0.5176530480384827,
+      0.9374644160270691,
+      3.14943790435791
+     ],
+     [
+      0.3087784945964813,
+      0.9374642372131348,
+      3.149434804916382
+     ],
+     [
+      0.3087814450263977,
+      0.9374637603759766,
+      2.9526400566101074
+     ],
+     [
+      0.5176557898521423,
+      1.1241917610168457,
+      2.9526426792144775
+     ],
+     [
+      0.5176528692245483,
+      1.124192237854004,
+      3.149437665939331
+     ],
+     [
+      0.308778315782547,
+      1.1241919994354248,
+      3.1494345664978027
+     ],
+     [
+      0.3087812662124634,
+      1.1241915225982666,
+      2.952639579772949
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Kettle|surface|2|6",
+   "position": {
+    "x": 0.4869705140590668,
+    "y": 0.941845715045929,
+    "z": 2.440995216369629
+   },
+   "rotation": {
+    "x": -5.853211405337788e-05,
+    "y": 89.9991455078125,
+    "z": -0.0001376165309920907
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": true,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": true,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.800000011920929,
+   "salientMaterials": [
+    "Metal",
+    "Plastic"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.045405149459839,
+   "objectType": "Kettle",
+   "objectId": "Kettle|surface|2|6",
+   "assetId": "Kettle_1",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.5944163799285889,
+      1.1241886615753174,
+      2.5393929481506348
+     ],
+     [
+      0.5944163799285889,
+      1.1241886615753174,
+      2.342597484588623
+     ],
+     [
+      0.5944163799285889,
+      0.9374663829803467,
+      2.5393929481506348
+     ],
+     [
+      0.5944163799285889,
+      0.9374663829803467,
+      2.342597484588623
+     ],
+     [
+      0.3855475187301636,
+      1.1241886615753174,
+      2.5393929481506348
+     ],
+     [
+      0.3855475187301636,
+      1.1241886615753174,
+      2.342597484588623
+     ],
+     [
+      0.3855475187301636,
+      0.9374663829803467,
+      2.5393929481506348
+     ],
+     [
+      0.3855475187301636,
+      0.9374663829803467,
+      2.342597484588623
+     ]
+    ],
+    "center": {
+     "x": 0.4899819493293762,
+     "y": 1.030827522277832,
+     "z": 2.440995216369629
+    },
+    "size": {
+     "x": 0.2088688611984253,
+     "y": 0.1867222785949707,
+     "z": 0.19679546356201172
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.594416618347168,
+      0.9374639987945557,
+      2.342599391937256
+     ],
+     [
+      0.594413697719574,
+      0.9374644756317139,
+      2.5393941402435303
+     ],
+     [
+      0.38553911447525024,
+      0.9374642372131348,
+      2.539391040802002
+     ],
+     [
+      0.38554203510284424,
+      0.9374637603759766,
+      2.3425962924957275
+     ],
+     [
+      0.5944164395332336,
+      1.1241917610168457,
+      2.3425989151000977
+     ],
+     [
+      0.5944135189056396,
+      1.124192237854004,
+      2.539393901824951
+     ],
+     [
+      0.38553890585899353,
+      1.1241919994354248,
+      2.539390802383423
+     ],
+     [
+      0.3855418264865875,
+      1.1241915225982666,
+      2.3425958156585693
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Ladle|surface|2|16",
+   "position": {
+    "x": 0.41450944542884827,
+    "y": 0.9595451951026917,
+    "z": 3.6666102409362793
+   },
+   "rotation": {
+    "x": 350.4649963378906,
+    "y": 178.1113739013672,
+    "z": 11.221976280212402
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.07999999821186066,
+   "salientMaterials": [
+    "Metal",
+    "Plastic"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.5073163509368896,
+   "objectType": "Ladle",
+   "objectId": "Ladle|surface|2|16",
+   "assetId": "Ladle_1",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": true,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.45007848739624023,
+      0.9817671775817871,
+      3.7957730293273926
+     ],
+     [
+      0.45007848739624023,
+      0.9817671775817871,
+      3.511719226837158
+     ],
+     [
+      0.45007848739624023,
+      0.9372086524963379,
+      3.7957730293273926
+     ],
+     [
+      0.45007848739624023,
+      0.9372086524963379,
+      3.511719226837158
+     ],
+     [
+      0.3865119218826294,
+      0.9817671775817871,
+      3.7957730293273926
+     ],
+     [
+      0.3865119218826294,
+      0.9817671775817871,
+      3.511719226837158
+     ],
+     [
+      0.3865119218826294,
+      0.9372086524963379,
+      3.7957730293273926
+     ],
+     [
+      0.3865119218826294,
+      0.9372086524963379,
+      3.511719226837158
+     ]
+    ],
+    "center": {
+     "x": 0.4182952046394348,
+     "y": 0.9594879150390625,
+     "z": 3.6537461280822754
+    },
+    "size": {
+     "x": 0.06356656551361084,
+     "y": 0.04455852508544922,
+     "z": 0.2840538024902344
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.3827040493488312,
+      0.9551755785942078,
+      3.5066215991973877
+     ],
+     [
+      0.445138543844223,
+      0.9429660439491272,
+      3.5066282749176025
+     ],
+     [
+      0.43586093187332153,
+      0.8956810235977173,
+      3.7879834175109863
+     ],
+     [
+      0.3734264671802521,
+      0.9078905582427979,
+      3.7879765033721924
+     ],
+     [
+      0.39180988073349,
+      1.0017436742782593,
+      3.5147480964660645
+     ],
+     [
+      0.45424437522888184,
+      0.9895341396331787,
+      3.5147547721862793
+     ],
+     [
+      0.44496679306030273,
+      0.942249059677124,
+      3.796109914779663
+     ],
+     [
+      0.3825322985649109,
+      0.9544585943222046,
+      3.796103000640869
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Lettuce|surface|2|10",
+   "position": {
+    "x": 5.087337970733643,
+    "y": 0.7035096883773804,
+    "z": 0.4511021673679352
+   },
+   "rotation": {
+    "x": -0.0017115023219957948,
+    "y": -0.0004074961761943996,
+    "z": 0.10132842510938644
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "Cold",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": true,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.4699999988079071,
+   "salientMaterials": [
+    "Food"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 2.226595878601074,
+   "objectType": "Lettuce",
+   "objectId": "Lettuce|surface|2|10",
+   "assetId": "Lettuce_7",
+   "parentReceptacles": [
+    "Floor",
+    "Fridge|2|1"
+   ],
+   "controlledObjects": null,
+   "isMoving": true,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.15478515625,
+      0.7663275003433228,
+      0.5725545287132263
+     ],
+     [
+      5.15478515625,
+      0.7663275003433228,
+      0.3265278935432434
+     ],
+     [
+      5.15478515625,
+      0.6392978429794312,
+      0.5725545287132263
+     ],
+     [
+      5.15478515625,
+      0.6392978429794312,
+      0.3265278935432434
+     ],
+     [
+      5.027756690979004,
+      0.7663275003433228,
+      0.5725545287132263
+     ],
+     [
+      5.027756690979004,
+      0.7663275003433228,
+      0.3265278935432434
+     ],
+     [
+      5.027756690979004,
+      0.6392978429794312,
+      0.5725545287132263
+     ],
+     [
+      5.027756690979004,
+      0.6392978429794312,
+      0.3265278935432434
+     ]
+    ],
+    "center": {
+     "x": 5.091270923614502,
+     "y": 0.702812671661377,
+     "z": 0.44954121112823486
+    },
+    "size": {
+     "x": 0.1270284652709961,
+     "y": 0.1270296573638916,
+     "z": 0.2460266351699829
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.154895782470703,
+      0.6394155025482178,
+      0.5725567936897278
+     ],
+     [
+      5.027868270874023,
+      0.6391908526420593,
+      0.5725558996200562
+     ],
+     [
+      5.027870178222656,
+      0.639183521270752,
+      0.326529324054718
+     ],
+     [
+      5.154897689819336,
+      0.6394081711769104,
+      0.32653021812438965
+     ],
+     [
+      5.1546711921691895,
+      0.7664431929588318,
+      0.5725529789924622
+     ],
+     [
+      5.02764368057251,
+      0.7662185430526733,
+      0.5725520849227905
+     ],
+     [
+      5.027645587921143,
+      0.7662111520767212,
+      0.3265255391597748
+     ],
+     [
+      5.154673099517822,
+      0.7664358019828796,
+      0.3265264332294464
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Lettuce|surface|2|3",
+   "position": {
+    "x": 0.2567291259765625,
+    "y": 1.0220451354980469,
+    "z": 2.7454874515533447
+   },
+   "rotation": {
+    "x": 0.028445737436413765,
+    "y": 89.93061828613281,
+    "z": 359.5927734375
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": true,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.4699999988079071,
+   "salientMaterials": [
+    "Food"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.3300464153289795,
+   "objectType": "Lettuce",
+   "objectId": "Lettuce|surface|2|3",
+   "assetId": "Lettuce_19",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": true,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.3730638325214386,
+      1.1075530052185059,
+      2.8298354148864746
+     ],
+     [
+      0.3730638325214386,
+      1.1075530052185059,
+      2.6597185134887695
+     ],
+     [
+      0.3730638325214386,
+      0.9374663829803467,
+      2.8298354148864746
+     ],
+     [
+      0.3730638325214386,
+      0.9374663829803467,
+      2.6597185134887695
+     ],
+     [
+      0.11366945505142212,
+      1.1075530052185059,
+      2.8298354148864746
+     ],
+     [
+      0.11366945505142212,
+      1.1075530052185059,
+      2.6597185134887695
+     ],
+     [
+      0.11366945505142212,
+      0.9374663829803467,
+      2.8298354148864746
+     ],
+     [
+      0.11366945505142212,
+      0.9374663829803467,
+      2.6597185134887695
+     ]
+    ],
+    "center": {
+     "x": 0.24336664378643036,
+     "y": 1.0225096940994263,
+     "z": 2.744776964187622
+    },
+    "size": {
+     "x": 0.2593943774700165,
+     "y": 0.17008662223815918,
+     "z": 0.17011690139770508
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.37312161922454834,
+      0.9367988109588623,
+      2.660536050796509
+     ],
+     [
+      0.3729163110256195,
+      0.9380075335502625,
+      2.830597162246704
+     ],
+     [
+      0.11352387070655823,
+      0.9381362795829773,
+      2.8302829265594482
+     ],
+     [
+      0.11372919380664825,
+      0.9369276165962219,
+      2.660222053527832
+     ],
+     [
+      0.3732075095176697,
+      1.1068599224090576,
+      2.659327507019043
+     ],
+     [
+      0.37300220131874084,
+      1.108068585395813,
+      2.829388380050659
+     ],
+     [
+      0.11360976099967957,
+      1.1081974506378174,
+      2.8290743827819824
+     ],
+     [
+      0.11381508409976959,
+      1.1069886684417725,
+      2.659013509750366
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Painting|2|8",
+   "position": {
+    "x": 4.008591175079346,
+    "y": 1.604714035987854,
+    "z": 0.004995772615075111
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 1.0,
+   "salientMaterials": [
+    "Paper",
+    "Plastic"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 2.17575740814209,
+   "objectType": "Painting",
+   "objectId": "Painting|2|8",
+   "assetId": "Wall_Decor_Photo_6",
+   "parentReceptacles": null,
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      4.4434404373168945,
+      1.8876241445541382,
+      0.036740973591804504
+     ],
+     [
+      4.4434404373168945,
+      1.8876241445541382,
+      0.005000002682209015
+     ],
+     [
+      4.4434404373168945,
+      1.3218039274215698,
+      0.036740973591804504
+     ],
+     [
+      4.4434404373168945,
+      1.3218039274215698,
+      0.005000002682209015
+     ],
+     [
+      3.573741912841797,
+      1.8876241445541382,
+      0.036740973591804504
+     ],
+     [
+      3.573741912841797,
+      1.8876241445541382,
+      0.005000002682209015
+     ],
+     [
+      3.573741912841797,
+      1.3218039274215698,
+      0.036740973591804504
+     ],
+     [
+      3.573741912841797,
+      1.3218039274215698,
+      0.005000002682209015
+     ]
+    ],
+    "center": {
+     "x": 4.008591175079346,
+     "y": 1.604714035987854,
+     "z": 0.02087048813700676
+    },
+    "size": {
+     "x": 0.8696985244750977,
+     "y": 0.5658202171325684,
+     "z": 0.03174097090959549
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "Painting|2|6",
+   "position": {
+    "x": 7.975004196166992,
+    "y": 1.3315272331237793,
+    "z": 4.839191436767578
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 270.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 1.0,
+   "salientMaterials": [
+    "Paper"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 5.317144393920898,
+   "objectType": "Painting",
+   "objectId": "Painting|2|6",
+   "assetId": "Wall_Decor_Photo_2",
+   "parentReceptacles": null,
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      7.974999904632568,
+      1.6599050760269165,
+      5.317965030670166
+     ],
+     [
+      7.974999904632568,
+      1.6599050760269165,
+      4.36041784286499
+     ],
+     [
+      7.974999904632568,
+      1.003149390220642,
+      5.317965030670166
+     ],
+     [
+      7.974999904632568,
+      1.003149390220642,
+      4.36041784286499
+     ],
+     [
+      7.943258762359619,
+      1.6599050760269165,
+      5.317965030670166
+     ],
+     [
+      7.943258762359619,
+      1.6599050760269165,
+      4.36041784286499
+     ],
+     [
+      7.943258762359619,
+      1.003149390220642,
+      5.317965030670166
+     ],
+     [
+      7.943258762359619,
+      1.003149390220642,
+      4.36041784286499
+     ]
+    ],
+    "center": {
+     "x": 7.959129333496094,
+     "y": 1.3315272331237793,
+     "z": 4.839191436767578
+    },
+    "size": {
+     "x": 0.03174114227294922,
+     "y": 0.6567556858062744,
+     "z": 0.9575471878051758
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "Painting|2|5",
+   "position": {
+    "x": 0.810297429561615,
+    "y": 1.4138685464859009,
+    "z": 0.004995772615075111
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 1.0,
+   "salientMaterials": [
+    "Paper",
+    "Wood"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.38785719871521,
+   "objectType": "Painting",
+   "objectId": "Painting|2|5",
+   "assetId": "Wall_Decor_Photo_1V",
+   "parentReceptacles": null,
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      1.0738425254821777,
+      1.6108951568603516,
+      0.036740973591804504
+     ],
+     [
+      1.0738425254821777,
+      1.6108951568603516,
+      0.005000002682209015
+     ],
+     [
+      1.0738425254821777,
+      1.2168419361114502,
+      0.036740973591804504
+     ],
+     [
+      1.0738425254821777,
+      1.2168419361114502,
+      0.005000002682209015
+     ],
+     [
+      0.5467523336410522,
+      1.6108951568603516,
+      0.036740973591804504
+     ],
+     [
+      0.5467523336410522,
+      1.6108951568603516,
+      0.005000002682209015
+     ],
+     [
+      0.5467523336410522,
+      1.2168419361114502,
+      0.036740973591804504
+     ],
+     [
+      0.5467523336410522,
+      1.2168419361114502,
+      0.005000002682209015
+     ]
+    ],
+    "center": {
+     "x": 0.810297429561615,
+     "y": 1.4138685464859009,
+     "z": 0.02087048813700676
+    },
+    "size": {
+     "x": 0.5270901918411255,
+     "y": 0.39405322074890137,
+     "z": 0.03174097090959549
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "Painting|2|7",
+   "position": {
+    "x": 3.0986902713775635,
+    "y": 1.7585664987564087,
+    "z": 0.004995772615075111
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 1.0,
+   "salientMaterials": [
+    "Paper",
+    "Wood"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 2.208282470703125,
+   "objectType": "Painting",
+   "objectId": "Painting|2|7",
+   "assetId": "Wall_Decor_Painting_3V",
+   "parentReceptacles": null,
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      3.4940078258514404,
+      2.0566325187683105,
+      0.036740973591804504
+     ],
+     [
+      3.4940078258514404,
+      2.0566325187683105,
+      0.005000002682209015
+     ],
+     [
+      3.4940078258514404,
+      1.460500717163086,
+      0.036740973591804504
+     ],
+     [
+      3.4940078258514404,
+      1.460500717163086,
+      0.005000002682209015
+     ],
+     [
+      2.7033727169036865,
+      2.0566325187683105,
+      0.036740973591804504
+     ],
+     [
+      2.7033727169036865,
+      2.0566325187683105,
+      0.005000002682209015
+     ],
+     [
+      2.7033727169036865,
+      1.460500717163086,
+      0.036740973591804504
+     ],
+     [
+      2.7033727169036865,
+      1.460500717163086,
+      0.005000002682209015
+     ]
+    ],
+    "center": {
+     "x": 3.0986902713775635,
+     "y": 1.7585666179656982,
+     "z": 0.02087048813700676
+    },
+    "size": {
+     "x": 0.7906351089477539,
+     "y": 0.5961318016052246,
+     "z": 0.03174097090959549
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "Pencil|surface|2|13",
+   "position": {
+    "x": 0.4869712293148041,
+    "y": 0.9421941637992859,
+    "z": 2.1359734535217285
+   },
+   "rotation": {
+    "x": 0.00016808690270408988,
+    "y": 89.99989318847656,
+    "z": 0.005575039889663458
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.005999999586492777,
+   "salientMaterials": [
+    "Wood"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.0163767337799072,
+   "objectType": "Pencil",
+   "objectId": "Pencil|surface|2|13",
+   "assetId": "Pencil_3",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.5813124179840088,
+      0.9469217658042908,
+      2.1407010555267334
+     ],
+     [
+      0.5813124179840088,
+      0.9469217658042908,
+      2.1312458515167236
+     ],
+     [
+      0.5813124179840088,
+      0.937466561794281,
+      2.1407010555267334
+     ],
+     [
+      0.5813124179840088,
+      0.937466561794281,
+      2.1312458515167236
+     ],
+     [
+      0.3990135192871094,
+      0.9469217658042908,
+      2.1407010555267334
+     ],
+     [
+      0.3990135192871094,
+      0.9469217658042908,
+      2.1312458515167236
+     ],
+     [
+      0.3990135192871094,
+      0.937466561794281,
+      2.1407010555267334
+     ],
+     [
+      0.3990135192871094,
+      0.937466561794281,
+      2.1312458515167236
+     ]
+    ],
+    "center": {
+     "x": 0.4901629686355591,
+     "y": 0.9421941637992859,
+     "z": 2.1359734535217285
+    },
+    "size": {
+     "x": 0.18229889869689941,
+     "y": 0.009455204010009766,
+     "z": 0.009455204010009766
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.5813124179840088,
+      0.9374665021896362,
+      2.1312453746795654
+     ],
+     [
+      0.5813124179840088,
+      0.9374656081199646,
+      2.1407010555267334
+     ],
+     [
+      0.3990134596824646,
+      0.9374661445617676,
+      2.140700578689575
+     ],
+     [
+      0.399013489484787,
+      0.9374670386314392,
+      2.1312451362609863
+     ],
+     [
+      0.5813124775886536,
+      0.9469221830368042,
+      2.131246328353882
+     ],
+     [
+      0.5813124775886536,
+      0.9469212889671326,
+      2.1407017707824707
+     ],
+     [
+      0.3990135192871094,
+      0.9469218254089355,
+      2.1407015323638916
+     ],
+     [
+      0.3990135192871094,
+      0.9469227194786072,
+      2.1312458515167236
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Plate|surface|2|15",
+   "position": {
+    "x": 0.17992864549160004,
+    "y": 0.9376539587974548,
+    "z": 3.0510387420654297
+   },
+   "rotation": {
+    "x": 2.2344340322888456e-05,
+    "y": 90.0,
+    "z": -4.878957770415582e-05
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": true,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": true,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": true,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.6200000047683716,
+   "salientMaterials": [
+    "Ceramic"
+   ],
+   "receptacleObjectIds": [],
+   "distance": 3.4826571941375732,
+   "objectType": "Plate",
+   "objectId": "Plate|surface|2|15",
+   "assetId": "Plate_11",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.29095786809921265,
+      0.9605900049209595,
+      3.162539005279541
+     ],
+     [
+      0.29095786809921265,
+      0.9605900049209595,
+      2.9397034645080566
+     ],
+     [
+      0.29095786809921265,
+      0.9374710321426392,
+      3.162539005279541
+     ],
+     [
+      0.29095786809921265,
+      0.9374710321426392,
+      2.9397034645080566
+     ],
+     [
+      0.06829893589019775,
+      0.9605900049209595,
+      3.162539005279541
+     ],
+     [
+      0.06829893589019775,
+      0.9605900049209595,
+      2.9397034645080566
+     ],
+     [
+      0.06829893589019775,
+      0.9374710321426392,
+      3.162539005279541
+     ],
+     [
+      0.06829893589019775,
+      0.9374710321426392,
+      2.9397034645080566
+     ]
+    ],
+    "center": {
+     "x": 0.1796284019947052,
+     "y": 0.9490305185317993,
+     "z": 3.051121234893799
+    },
+    "size": {
+     "x": 0.2226589322090149,
+     "y": 0.023118972778320312,
+     "z": 0.22283554077148438
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.29095780849456787,
+      0.9374709725379944,
+      2.939704179763794
+     ],
+     [
+      0.29095780849456787,
+      0.9374711513519287,
+      3.162538766860962
+     ],
+     [
+      0.06829901039600372,
+      0.9374712705612183,
+      3.162538766860962
+     ],
+     [
+      0.06829898059368134,
+      0.9374710917472839,
+      2.939704179763794
+     ],
+     [
+      0.29095780849456787,
+      0.9605897068977356,
+      2.939703941345215
+     ],
+     [
+      0.29095783829689026,
+      0.9605898857116699,
+      3.162538766860962
+     ],
+     [
+      0.06829901784658432,
+      0.9605900049209595,
+      3.162538766860962
+     ],
+     [
+      0.06829898804426193,
+      0.9605898261070251,
+      2.939704179763794
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Potato|surface|2|9",
+   "position": {
+    "x": 0.18327616155147552,
+    "y": 0.9751226902008057,
+    "z": 2.136112689971924
+   },
+   "rotation": {
+    "x": 0.12031245976686478,
+    "y": 359.4166564941406,
+    "z": 355.0932312011719
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": true,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": true,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.18000000715255737,
+   "salientMaterials": [
+    "Food"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.320343017578125,
+   "objectType": "Potato",
+   "objectId": "Potato|surface|2|9",
+   "assetId": "Potato_6",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": true,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.21563512086868286,
+      1.0064387321472168,
+      2.2014551162719727
+     ],
+     [
+      0.21563512086868286,
+      1.0064387321472168,
+      2.0830678939819336
+     ],
+     [
+      0.21563512086868286,
+      0.9374270439147949,
+      2.2014551162719727
+     ],
+     [
+      0.21563512086868286,
+      0.9374270439147949,
+      2.0830678939819336
+     ],
+     [
+      0.14622348546981812,
+      1.0064387321472168,
+      2.2014551162719727
+     ],
+     [
+      0.14622348546981812,
+      1.0064387321472168,
+      2.0830678939819336
+     ],
+     [
+      0.14622348546981812,
+      0.9374270439147949,
+      2.2014551162719727
+     ],
+     [
+      0.14622348546981812,
+      0.9374270439147949,
+      2.0830678939819336
+     ]
+    ],
+    "center": {
+     "x": 0.1809293031692505,
+     "y": 0.9719328880310059,
+     "z": 2.142261505126953
+    },
+    "size": {
+     "x": 0.06941163539886475,
+     "y": 0.06901168823242188,
+     "z": 0.11838722229003906
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.21170645952224731,
+      0.9345338940620422,
+      2.2016947269439697
+     ],
+     [
+      0.1430545598268509,
+      0.9404278993606567,
+      2.2010080814361572
+     ],
+     [
+      0.14425988495349884,
+      0.9406765103340149,
+      2.0826244354248047
+     ],
+     [
+      0.21291179955005646,
+      0.9347825050354004,
+      2.083311080932617
+     ],
+     [
+      0.21759873628616333,
+      1.003189206123352,
+      2.2018988132476807
+     ],
+     [
+      0.1489468216896057,
+      1.0090832710266113,
+      2.201212167739868
+     ],
+     [
+      0.15015214681625366,
+      1.0093318223953247,
+      2.0828285217285156
+     ],
+     [
+      0.21880406141281128,
+      1.003437876701355,
+      2.083515167236328
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Potato|surface|2|12",
+   "position": {
+    "x": 5.0874505043029785,
+    "y": 1.0381351709365845,
+    "z": 0.33213651180267334
+   },
+   "rotation": {
+    "x": 0.0002223873743787408,
+    "y": -0.0,
+    "z": -0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": true,
+   "isCooked": false,
+   "temperature": "Cold",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": true,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.18000000715255737,
+   "salientMaterials": [
+    "Food"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 2.3066368103027344,
+   "objectType": "Potato",
+   "objectId": "Potato|surface|2|12",
+   "assetId": "Potato_2",
+   "parentReceptacles": [
+    "Fridge|2|1"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.118646621704102,
+      1.0766162872314453,
+      0.39053064584732056
+     ],
+     [
+      5.118646621704102,
+      1.0766162872314453,
+      0.281233012676239
+     ],
+     [
+      5.118646621704102,
+      1.0130999088287354,
+      0.39053064584732056
+     ],
+     [
+      5.118646621704102,
+      1.0130999088287354,
+      0.281233012676239
+     ],
+     [
+      5.0551300048828125,
+      1.0766162872314453,
+      0.39053064584732056
+     ],
+     [
+      5.0551300048828125,
+      1.0766162872314453,
+      0.281233012676239
+     ],
+     [
+      5.0551300048828125,
+      1.0130999088287354,
+      0.39053064584732056
+     ],
+     [
+      5.0551300048828125,
+      1.0130999088287354,
+      0.281233012676239
+     ]
+    ],
+    "center": {
+     "x": 5.086888313293457,
+     "y": 1.0448580980300903,
+     "z": 0.3358818292617798
+    },
+    "size": {
+     "x": 0.06351661682128906,
+     "y": 0.06351637840270996,
+     "z": 0.10929763317108154
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.118646621704102,
+      1.0130995512008667,
+      0.390530526638031
+     ],
+     [
+      5.0551300048828125,
+      1.0130995512008667,
+      0.390530526638031
+     ],
+     [
+      5.0551300048828125,
+      1.013100028038025,
+      0.28123289346694946
+     ],
+     [
+      5.118646621704102,
+      1.013100028038025,
+      0.28123289346694946
+     ],
+     [
+      5.118646621704102,
+      1.0766160488128662,
+      0.3905307650566101
+     ],
+     [
+      5.0551300048828125,
+      1.0766160488128662,
+      0.3905307650566101
+     ],
+     [
+      5.0551300048828125,
+      1.0766165256500244,
+      0.28123313188552856
+     ],
+     [
+      5.118646621704102,
+      1.0766165256500244,
+      0.28123313188552856
+     ]
+    ]
+   }
+  },
+  {
+   "name": "SaltShaker|surface|2|4",
+   "position": {
+    "x": 0.33344873785972595,
+    "y": 0.9374662041664124,
+    "z": 3.6610829830169678
+   },
+   "rotation": {
+    "x": 359.991943359375,
+    "y": 89.99893188476562,
+    "z": -0.0003966457734350115
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.4000000059604645,
+   "salientMaterials": [
+    "Glass",
+    "Metal"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.575971841812134,
+   "objectType": "SaltShaker",
+   "objectId": "SaltShaker|surface|2|4",
+   "assetId": "RoboTHOR_salt_pepper_shaker_bnyd_salt_v",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.35373395681381226,
+      1.0333638191223145,
+      3.6812052726745605
+     ],
+     [
+      0.35373395681381226,
+      1.0333638191223145,
+      3.640960216522217
+     ],
+     [
+      0.35373395681381226,
+      0.9374631643295288,
+      3.6812052726745605
+     ],
+     [
+      0.35373395681381226,
+      0.9374631643295288,
+      3.640960216522217
+     ],
+     [
+      0.3131500482559204,
+      1.0333638191223145,
+      3.6812052726745605
+     ],
+     [
+      0.3131500482559204,
+      1.0333638191223145,
+      3.640960216522217
+     ],
+     [
+      0.3131500482559204,
+      0.9374631643295288,
+      3.6812052726745605
+     ],
+     [
+      0.3131500482559204,
+      0.9374631643295288,
+      3.640960216522217
+     ]
+    ],
+    "center": {
+     "x": 0.33344200253486633,
+     "y": 0.9854134917259216,
+     "z": 3.6610827445983887
+    },
+    "size": {
+     "x": 0.040583908557891846,
+     "y": 0.09590065479278564,
+     "z": 0.04024505615234375
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.35373395681381226,
+      0.9374688863754272,
+      3.6409616470336914
+     ],
+     [
+      0.3537331819534302,
+      0.9374691843986511,
+      3.6812050342559814
+     ],
+     [
+      0.31316351890563965,
+      0.9374635219573975,
+      3.681204319000244
+     ],
+     [
+      0.31316429376602173,
+      0.9374632239341736,
+      3.640960931777954
+     ],
+     [
+      0.353720486164093,
+      1.0333634614944458,
+      3.640960931777954
+     ],
+     [
+      0.3537197411060333,
+      1.0333638191223145,
+      3.6812045574188232
+     ],
+     [
+      0.3131500482559204,
+      1.033358097076416,
+      3.681203842163086
+     ],
+     [
+      0.3131508231163025,
+      1.033357858657837,
+      3.640960216522217
+     ]
+    ]
+   }
+  },
+  {
+   "name": "SoapBottle|surface|2|14",
+   "position": {
+    "x": 0.4869723618030548,
+    "y": 0.9373289346694946,
+    "z": 2.7460155487060547
+   },
+   "rotation": {
+    "x": 0.009389439597725868,
+    "y": 90.00104522705078,
+    "z": 359.9875793457031
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.4000000059604645,
+   "salientMaterials": [
+    "Metal",
+    "Glass"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.104222059249878,
+   "objectType": "SoapBottle",
+   "objectId": "SoapBottle|surface|2|14",
+   "assetId": "Soap_Bottle_3",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.5377383232116699,
+      1.1750688552856445,
+      2.78963565826416
+     ],
+     [
+      0.5377383232116699,
+      1.1750688552856445,
+      2.702364921569824
+     ],
+     [
+      0.5377383232116699,
+      0.9374608993530273,
+      2.78963565826416
+     ],
+     [
+      0.5377383232116699,
+      0.9374608993530273,
+      2.702364921569824
+     ],
+     [
+      0.4433528184890747,
+      1.1750688552856445,
+      2.78963565826416
+     ],
+     [
+      0.4433528184890747,
+      1.1750688552856445,
+      2.702364921569824
+     ],
+     [
+      0.4433528184890747,
+      0.9374608993530273,
+      2.78963565826416
+     ],
+     [
+      0.4433528184890747,
+      0.9374608993530273,
+      2.702364921569824
+     ]
+    ],
+    "center": {
+     "x": 0.4905455708503723,
+     "y": 1.056264877319336,
+     "z": 2.746000289916992
+    },
+    "size": {
+     "x": 0.09438550472259521,
+     "y": 0.2376079559326172,
+     "z": 0.08727073669433594
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.5376989245414734,
+      0.9374540448188782,
+      2.702394485473633
+     ],
+     [
+      0.5377005338668823,
+      0.937472939491272,
+      2.7896347045898438
+     ],
+     [
+      0.4433528482913971,
+      0.9374884366989136,
+      2.7896363735198975
+     ],
+     [
+      0.44335123896598816,
+      0.937469482421875,
+      2.7023961544036865
+     ],
+     [
+      0.5377378463745117,
+      1.1750524044036865,
+      2.702342987060547
+     ],
+     [
+      0.5377394556999207,
+      1.175071358680725,
+      2.789583206176758
+     ],
+     [
+      0.4433917701244354,
+      1.1750868558883667,
+      2.7895848751068115
+     ],
+     [
+      0.4433901906013489,
+      1.1750679016113281,
+      2.7023446559906006
+     ]
+    ]
+   }
+  },
+  {
+   "name": "SprayBottle|surface|2|2",
+   "position": {
+    "x": 0.2566908001899719,
+    "y": 0.9369469285011292,
+    "z": 3.356069803237915
+   },
+   "rotation": {
+    "x": 0.014778828248381615,
+    "y": 89.99901580810547,
+    "z": 0.0406617745757103
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.10999999940395355,
+   "salientMaterials": [
+    "Plastic"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.515575647354126,
+   "objectType": "SprayBottle",
+   "objectId": "SprayBottle|surface|2|2",
+   "assetId": "Spray_Bottle_8",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": true,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.31684285402297974,
+      1.1829575300216675,
+      3.3726401329040527
+     ],
+     [
+      0.31684285402297974,
+      1.1829575300216675,
+      3.33964204788208
+     ],
+     [
+      0.31684285402297974,
+      0.9374383687973022,
+      3.3726401329040527
+     ],
+     [
+      0.31684285402297974,
+      0.9374383687973022,
+      3.33964204788208
+     ],
+     [
+      0.20434629917144775,
+      1.1829575300216675,
+      3.3726401329040527
+     ],
+     [
+      0.20434629917144775,
+      1.1829575300216675,
+      3.33964204788208
+     ],
+     [
+      0.20434629917144775,
+      0.9374383687973022,
+      3.3726401329040527
+     ],
+     [
+      0.20434629917144775,
+      0.9374383687973022,
+      3.33964204788208
+     ]
+    ],
+    "center": {
+     "x": 0.26059457659721375,
+     "y": 1.0601979494094849,
+     "z": 3.3561410903930664
+    },
+    "size": {
+     "x": 0.11249655485153198,
+     "y": 0.24551916122436523,
+     "z": 0.032998085021972656
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.316813200712204,
+      0.9374618530273438,
+      3.339643955230713
+     ],
+     [
+      0.3168126344680786,
+      0.9374385476112366,
+      3.3724985122680664
+     ],
+     [
+      0.20434629917144775,
+      0.9374675154685974,
+      3.3724966049194336
+     ],
+     [
+      0.20434688031673431,
+      0.9374908804893494,
+      3.33964204788208
+     ],
+     [
+      0.31687653064727783,
+      1.1829601526260376,
+      3.339818000793457
+     ],
+     [
+      0.3168759346008301,
+      1.1829369068145752,
+      3.3726727962493896
+     ],
+     [
+      0.2044096291065216,
+      1.182965874671936,
+      3.372670888900757
+     ],
+     [
+      0.20441019535064697,
+      1.1829891204833984,
+      3.339816093444824
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Tomato|surface|2|7",
+   "position": {
+    "x": 0.2565406262874603,
+    "y": 0.9895504117012024,
+    "z": 1.8308943510055542
+   },
+   "rotation": {
+    "x": 359.8345642089844,
+    "y": 90.01360321044922,
+    "z": 359.9380187988281
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": true,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.11999998986721039,
+   "salientMaterials": [
+    "Food"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.2490718364715576,
+   "objectType": "Tomato",
+   "objectId": "Tomato|surface|2|7",
+   "assetId": "Tomato_5",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": true,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.3269909620285034,
+      1.041643738746643,
+      1.898497462272644
+     ],
+     [
+      0.3269909620285034,
+      1.041643738746643,
+      1.7614175081253052
+     ],
+     [
+      0.3269909620285034,
+      0.9374514818191528,
+      1.898497462272644
+     ],
+     [
+      0.3269909620285034,
+      0.9374514818191528,
+      1.7614175081253052
+     ],
+     [
+      0.1860891580581665,
+      1.041643738746643,
+      1.898497462272644
+     ],
+     [
+      0.1860891580581665,
+      1.041643738746643,
+      1.7614175081253052
+     ],
+     [
+      0.1860891580581665,
+      0.9374514818191528,
+      1.898497462272644
+     ],
+     [
+      0.1860891580581665,
+      0.9374514818191528,
+      1.7614175081253052
+     ]
+    ],
+    "center": {
+     "x": 0.25654006004333496,
+     "y": 0.989547610282898,
+     "z": 1.8299574851989746
+    },
+    "size": {
+     "x": 0.14090180397033691,
+     "y": 0.10419225692749023,
+     "z": 0.13707995414733887
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.32712534070014954,
+      0.9376357793807983,
+      1.761457085609436
+     ],
+     [
+      0.32715746760368347,
+      0.9377840757369995,
+      1.8985369205474854
+     ],
+     [
+      0.18625608086585999,
+      0.9373772144317627,
+      1.8985702991485596
+     ],
+     [
+      0.18622395396232605,
+      0.9372289776802063,
+      1.7614904642105103
+     ],
+     [
+      0.32682478427886963,
+      1.0417215824127197,
+      1.7613445520401
+     ],
+     [
+      0.32685691118240356,
+      1.041869878768921,
+      1.8984243869781494
+     ],
+     [
+      0.18595552444458008,
+      1.041463017463684,
+      1.8984577655792236
+     ],
+     [
+      0.18592339754104614,
+      1.041314721107483,
+      1.7613780498504639
+     ]
+    ]
+   }
+  },
+  {
+   "name": "wall|2|0.00|0.00|0.00|3.99",
+   "position": {
+    "x": 0.0,
+    "y": 2.2759644985198975,
+    "z": 1.9950000047683716
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 270.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 3.760392665863037,
+   "objectType": "Wall",
+   "objectId": "wall|2|0.00|0.00|0.00|3.99",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      3.570318938272976e-07,
+      4.551929473876953,
+      3.9900007247924805
+     ],
+     [
+      3.570318938272976e-07,
+      4.551929473876953,
+      -7.152557373046875e-07
+     ],
+     [
+      3.570318938272976e-07,
+      -4.76837158203125e-07,
+      3.9900007247924805
+     ],
+     [
+      3.570318938272976e-07,
+      -4.76837158203125e-07,
+      -7.152557373046875e-07
+     ],
+     [
+      -3.570318938272976e-07,
+      4.551929473876953,
+      3.9900007247924805
+     ],
+     [
+      -3.570318938272976e-07,
+      4.551929473876953,
+      -7.152557373046875e-07
+     ],
+     [
+      -3.570318938272976e-07,
+      -4.76837158203125e-07,
+      3.9900007247924805
+     ],
+     [
+      -3.570318938272976e-07,
+      -4.76837158203125e-07,
+      -7.152557373046875e-07
+     ]
+    ],
+    "center": {
+     "x": 0.0,
+     "y": 2.2759644985198975,
+     "z": 1.9950000047683716
+    },
+    "size": {
+     "x": 7.140637876545952e-07,
+     "y": 4.551929950714111,
+     "z": 3.9900014400482178
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|2|0.00|3.99|5.99|3.99",
+   "position": {
+    "x": 2.992500066757202,
+    "y": 2.2759644985198975,
+    "z": 3.990000009536743
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 2.4714741706848145,
+   "objectType": "Wall",
+   "objectId": "wall|2|0.00|3.99|5.99|3.99",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.985000133514404,
+      4.551928997039795,
+      3.9900002479553223
+     ],
+     [
+      5.985000133514404,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      5.985000133514404,
+      0.0,
+      3.9900002479553223
+     ],
+     [
+      5.985000133514404,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      3.9900002479553223
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      3.9900002479553223
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "center": {
+     "x": 2.992500066757202,
+     "y": 2.2759644985198975,
+     "z": 1.9950001239776611
+    },
+    "size": {
+     "x": 5.985000133514404,
+     "y": 4.551928997039795,
+     "z": 3.9900002479553223
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|2|5.99|3.99|5.99|5.99",
+   "position": {
+    "x": 5.985000133514404,
+    "y": 2.2759644985198975,
+    "z": 4.987500190734863
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 270.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 4.122003078460693,
+   "objectType": "Wall",
+   "objectId": "wall|2|5.99|3.99|5.99|5.99",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.9850006103515625,
+      4.5519304275512695,
+      5.9850006103515625
+     ],
+     [
+      5.9850006103515625,
+      4.5519304275512695,
+      -9.5367431640625e-07
+     ],
+     [
+      5.9850006103515625,
+      -1.9073486328125e-06,
+      5.9850006103515625
+     ],
+     [
+      5.9850006103515625,
+      -1.9073486328125e-06,
+      -9.5367431640625e-07
+     ],
+     [
+      -9.5367431640625e-07,
+      4.5519304275512695,
+      5.9850006103515625
+     ],
+     [
+      -9.5367431640625e-07,
+      4.5519304275512695,
+      -9.5367431640625e-07
+     ],
+     [
+      -9.5367431640625e-07,
+      -1.9073486328125e-06,
+      5.9850006103515625
+     ],
+     [
+      -9.5367431640625e-07,
+      -1.9073486328125e-06,
+      -9.5367431640625e-07
+     ]
+    ],
+    "center": {
+     "x": 2.992499828338623,
+     "y": 2.2759642601013184,
+     "z": 2.992499828338623
+    },
+    "size": {
+     "x": 5.985001564025879,
+     "y": 4.551932334899902,
+     "z": 5.985001564025879
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|2|5.99|5.99|7.98|5.99",
+   "position": {
+    "x": 6.982500076293945,
+    "y": 2.2759644985198975,
+    "z": 5.985000133514404
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 5.467957496643066,
+   "objectType": "Wall",
+   "objectId": "wall|2|5.99|5.99|7.98|5.99",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      7.980000019073486,
+      4.551928997039795,
+      5.985000133514404
+     ],
+     [
+      7.980000019073486,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      5.985000133514404
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      5.985000133514404
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      5.985000133514404
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "center": {
+     "x": 3.990000009536743,
+     "y": 2.2759644985198975,
+     "z": 2.992500066757202
+    },
+    "size": {
+     "x": 7.980000019073486,
+     "y": 4.551928997039795,
+     "z": 5.985000133514404
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|2|7.98|2.00|7.98|5.99",
+   "position": {
+    "x": 7.980000019073486,
+    "y": 2.2759644985198975,
+    "z": 3.990000009536743
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 90.0,
+    "z": -0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 5.0912699699401855,
+   "objectType": "Wall",
+   "objectId": "wall|2|7.98|2.00|7.98|5.99",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      7.9800004959106445,
+      4.551929473876953,
+      5.9850006103515625
+     ],
+     [
+      7.9800004959106445,
+      4.551929473876953,
+      -7.152557373046875e-07
+     ],
+     [
+      7.9800004959106445,
+      -4.76837158203125e-07,
+      5.9850006103515625
+     ],
+     [
+      7.9800004959106445,
+      -4.76837158203125e-07,
+      -7.152557373046875e-07
+     ],
+     [
+      -1.9073486328125e-06,
+      4.551929473876953,
+      5.9850006103515625
+     ],
+     [
+      -1.9073486328125e-06,
+      4.551929473876953,
+      -7.152557373046875e-07
+     ],
+     [
+      -1.9073486328125e-06,
+      -4.76837158203125e-07,
+      5.9850006103515625
+     ],
+     [
+      -1.9073486328125e-06,
+      -4.76837158203125e-07,
+      -7.152557373046875e-07
+     ]
+    ],
+    "center": {
+     "x": 3.989999294281006,
+     "y": 2.2759644985198975,
+     "z": 2.992500066757202
+    },
+    "size": {
+     "x": 7.980002403259277,
+     "y": 4.551929950714111,
+     "z": 5.985001564025879
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|2|5.99|2.00|7.98|2.00",
+   "position": {
+    "x": 6.982500076293945,
+    "y": 2.2759644985198975,
+    "z": 1.9950000047683716
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 180.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 3.744110107421875,
+   "objectType": "Wall",
+   "objectId": "wall|2|5.99|2.00|7.98|2.00",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      7.980000019073486,
+      4.551928997039795,
+      1.9950002431869507
+     ],
+     [
+      7.980000019073486,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      1.9950002431869507
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      1.9950002431869507
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.9950002431869507
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "center": {
+     "x": 3.990000009536743,
+     "y": 2.2759644985198975,
+     "z": 0.9975001215934753
+    },
+    "size": {
+     "x": 7.980000019073486,
+     "y": 4.551928997039795,
+     "z": 1.9950002431869507
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|2|5.99|0.00|5.99|2.00",
+   "position": {
+    "x": 5.985000133514404,
+    "y": 2.2759644985198975,
+    "z": 0.9975000023841858
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 90.0,
+    "z": -0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 3.011770248413086,
+   "objectType": "Wall",
+   "objectId": "wall|2|5.99|0.00|5.99|2.00",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.985000133514404,
+      4.551929473876953,
+      1.9950003623962402
+     ],
+     [
+      5.985000133514404,
+      4.551929473876953,
+      -4.172325134277344e-07
+     ],
+     [
+      5.985000133514404,
+      -4.76837158203125e-07,
+      1.9950003623962402
+     ],
+     [
+      5.985000133514404,
+      -4.76837158203125e-07,
+      -4.172325134277344e-07
+     ],
+     [
+      -9.5367431640625e-07,
+      4.551929473876953,
+      1.9950003623962402
+     ],
+     [
+      -9.5367431640625e-07,
+      4.551929473876953,
+      -4.172325134277344e-07
+     ],
+     [
+      -9.5367431640625e-07,
+      -4.76837158203125e-07,
+      1.9950003623962402
+     ],
+     [
+      -9.5367431640625e-07,
+      -4.76837158203125e-07,
+      -4.172325134277344e-07
+     ]
+    ],
+    "center": {
+     "x": 2.992499589920044,
+     "y": 2.2759644985198975,
+     "z": 0.9975000023841858
+    },
+    "size": {
+     "x": 5.985001087188721,
+     "y": 4.551929950714111,
+     "z": 1.9950008392333984
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|exterior|0.00|3.99|5.99|3.99",
+   "position": {
+    "x": 2.992500066757202,
+    "y": 2.2759644985198975,
+    "z": 3.990000009536743
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 180.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 2.4714741706848145,
+   "objectType": "Wall",
+   "objectId": "wall|exterior|0.00|3.99|5.99|3.99",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.9850006103515625,
+      4.551928997039795,
+      3.9900004863739014
+     ],
+     [
+      5.9850006103515625,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      5.9850006103515625,
+      0.0,
+      3.9900004863739014
+     ],
+     [
+      5.9850006103515625,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      3.9900004863739014
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      3.9900004863739014
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "center": {
+     "x": 2.9925003051757812,
+     "y": 2.2759644985198975,
+     "z": 1.9950002431869507
+    },
+    "size": {
+     "x": 5.9850006103515625,
+     "y": 4.551928997039795,
+     "z": 3.9900004863739014
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|exterior|0.00|0.00|5.99|0.00",
+   "position": {
+    "x": 2.992500066757202,
+    "y": 2.2759644985198975,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 2.4795329570770264,
+   "objectType": "Wall",
+   "objectId": "wall|exterior|0.00|0.00|5.99|0.00",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.985000133514404,
+      4.551928997039795,
+      1.1920928955078125e-07
+     ],
+     [
+      5.985000133514404,
+      4.551928997039795,
+      -1.1920928955078125e-07
+     ],
+     [
+      5.985000133514404,
+      0.0,
+      1.1920928955078125e-07
+     ],
+     [
+      5.985000133514404,
+      0.0,
+      -1.1920928955078125e-07
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      1.1920928955078125e-07
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      -1.1920928955078125e-07
+     ],
+     [
+      0.0,
+      0.0,
+      1.1920928955078125e-07
+     ],
+     [
+      0.0,
+      0.0,
+      -1.1920928955078125e-07
+     ]
+    ],
+    "center": {
+     "x": 2.992500066757202,
+     "y": 2.2759644985198975,
+     "z": 0.0
+    },
+    "size": {
+     "x": 5.985000133514404,
+     "y": 4.551928997039795,
+     "z": 2.384185791015625e-07
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|exterior|0.00|0.00|0.00|3.99",
+   "position": {
+    "x": 0.0,
+    "y": 2.2759644985198975,
+    "z": 1.9950000047683716
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 90.0,
+    "z": -0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 3.760392665863037,
+   "objectType": "Wall",
+   "objectId": "wall|exterior|0.00|0.00|0.00|3.99",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      3.570318938272976e-07,
+      4.551929473876953,
+      3.9900007247924805
+     ],
+     [
+      3.570318938272976e-07,
+      4.551929473876953,
+      -7.152557373046875e-07
+     ],
+     [
+      3.570318938272976e-07,
+      -4.76837158203125e-07,
+      3.9900007247924805
+     ],
+     [
+      3.570318938272976e-07,
+      -4.76837158203125e-07,
+      -7.152557373046875e-07
+     ],
+     [
+      -3.570318938272976e-07,
+      4.551929473876953,
+      3.9900007247924805
+     ],
+     [
+      -3.570318938272976e-07,
+      4.551929473876953,
+      -7.152557373046875e-07
+     ],
+     [
+      -3.570318938272976e-07,
+      -4.76837158203125e-07,
+      3.9900007247924805
+     ],
+     [
+      -3.570318938272976e-07,
+      -4.76837158203125e-07,
+      -7.152557373046875e-07
+     ]
+    ],
+    "center": {
+     "x": 0.0,
+     "y": 2.2759644985198975,
+     "z": 1.9950000047683716
+    },
+    "size": {
+     "x": 7.140637876545952e-07,
+     "y": 4.551929950714111,
+     "z": 3.9900014400482178
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|exterior|5.99|5.99|7.98|5.99",
+   "position": {
+    "x": 6.982500076293945,
+    "y": 2.2759644985198975,
+    "z": 5.985000133514404
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 180.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 5.467957496643066,
+   "objectType": "Wall",
+   "objectId": "wall|exterior|5.99|5.99|7.98|5.99",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      7.980000019073486,
+      4.551928997039795,
+      5.985000133514404
+     ],
+     [
+      7.980000019073486,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      5.985000133514404
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      5.985000133514404
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      5.985000133514404
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "center": {
+     "x": 3.990000009536743,
+     "y": 2.2759644985198975,
+     "z": 2.992500066757202
+    },
+    "size": {
+     "x": 7.980000019073486,
+     "y": 4.551928997039795,
+     "z": 5.985000133514404
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|exterior|5.99|0.00|5.99|2.00",
+   "position": {
+    "x": 5.985000133514404,
+    "y": 2.2759644985198975,
+    "z": 0.9975000023841858
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 270.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 3.011770248413086,
+   "objectType": "Wall",
+   "objectId": "wall|exterior|5.99|0.00|5.99|2.00",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.985000133514404,
+      4.551929473876953,
+      1.9950003623962402
+     ],
+     [
+      5.985000133514404,
+      4.551929473876953,
+      -4.172325134277344e-07
+     ],
+     [
+      5.985000133514404,
+      -4.76837158203125e-07,
+      1.9950003623962402
+     ],
+     [
+      5.985000133514404,
+      -4.76837158203125e-07,
+      -4.172325134277344e-07
+     ],
+     [
+      -9.5367431640625e-07,
+      4.551929473876953,
+      1.9950003623962402
+     ],
+     [
+      -9.5367431640625e-07,
+      4.551929473876953,
+      -4.172325134277344e-07
+     ],
+     [
+      -9.5367431640625e-07,
+      -4.76837158203125e-07,
+      1.9950003623962402
+     ],
+     [
+      -9.5367431640625e-07,
+      -4.76837158203125e-07,
+      -4.172325134277344e-07
+     ]
+    ],
+    "center": {
+     "x": 2.992499589920044,
+     "y": 2.2759644985198975,
+     "z": 0.9975000023841858
+    },
+    "size": {
+     "x": 5.985001087188721,
+     "y": 4.551929950714111,
+     "z": 1.9950008392333984
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|exterior|5.99|2.00|7.98|2.00",
+   "position": {
+    "x": 6.982500076293945,
+    "y": 2.2759644985198975,
+    "z": 1.9950000047683716
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 3.744110107421875,
+   "objectType": "Wall",
+   "objectId": "wall|exterior|5.99|2.00|7.98|2.00",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      7.980000019073486,
+      4.551928997039795,
+      1.9950001239776611
+     ],
+     [
+      7.980000019073486,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      1.9950001239776611
+     ],
+     [
+      7.980000019073486,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      1.9950001239776611
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.9950001239776611
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "center": {
+     "x": 3.990000009536743,
+     "y": 2.2759644985198975,
+     "z": 0.9975000619888306
+    },
+    "size": {
+     "x": 7.980000019073486,
+     "y": 4.551928997039795,
+     "z": 1.9950001239776611
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|exterior|5.99|3.99|5.99|5.99",
+   "position": {
+    "x": 5.985000133514404,
+    "y": 2.2759644985198975,
+    "z": 4.987500190734863
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 90.0,
+    "z": -0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 4.122003078460693,
+   "objectType": "Wall",
+   "objectId": "wall|exterior|5.99|3.99|5.99|5.99",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.9850006103515625,
+      4.5519304275512695,
+      5.9850006103515625
+     ],
+     [
+      5.9850006103515625,
+      4.5519304275512695,
+      -9.5367431640625e-07
+     ],
+     [
+      5.9850006103515625,
+      -1.9073486328125e-06,
+      5.9850006103515625
+     ],
+     [
+      5.9850006103515625,
+      -1.9073486328125e-06,
+      -9.5367431640625e-07
+     ],
+     [
+      -9.5367431640625e-07,
+      4.5519304275512695,
+      5.9850006103515625
+     ],
+     [
+      -9.5367431640625e-07,
+      4.5519304275512695,
+      -9.5367431640625e-07
+     ],
+     [
+      -9.5367431640625e-07,
+      -1.9073486328125e-06,
+      5.9850006103515625
+     ],
+     [
+      -9.5367431640625e-07,
+      -1.9073486328125e-06,
+      -9.5367431640625e-07
+     ]
+    ],
+    "center": {
+     "x": 2.992499828338623,
+     "y": 2.2759642601013184,
+     "z": 2.992499828338623
+    },
+    "size": {
+     "x": 5.985001564025879,
+     "y": 4.551932334899902,
+     "z": 5.985001564025879
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|exterior|7.98|2.00|7.98|5.99",
+   "position": {
+    "x": 7.980000019073486,
+    "y": 2.2759644985198975,
+    "z": 3.9900002479553223
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 270.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 5.0912699699401855,
+   "objectType": "Wall",
+   "objectId": "wall|exterior|7.98|2.00|7.98|5.99",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      7.9800004959106445,
+      4.551929473876953,
+      5.985001087188721
+     ],
+     [
+      7.9800004959106445,
+      4.551929473876953,
+      -9.5367431640625e-07
+     ],
+     [
+      7.9800004959106445,
+      -4.76837158203125e-07,
+      5.985001087188721
+     ],
+     [
+      7.9800004959106445,
+      -4.76837158203125e-07,
+      -9.5367431640625e-07
+     ],
+     [
+      -1.9073486328125e-06,
+      4.551929473876953,
+      5.985001087188721
+     ],
+     [
+      -1.9073486328125e-06,
+      4.551929473876953,
+      -9.5367431640625e-07
+     ],
+     [
+      -1.9073486328125e-06,
+      -4.76837158203125e-07,
+      5.985001087188721
+     ],
+     [
+      -1.9073486328125e-06,
+      -4.76837158203125e-07,
+      -9.5367431640625e-07
+     ]
+    ],
+    "center": {
+     "x": 3.989999294281006,
+     "y": 2.2759644985198975,
+     "z": 2.992500066757202
+    },
+    "size": {
+     "x": 7.980002403259277,
+     "y": 4.551929950714111,
+     "z": 5.985002040863037
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "wall|2|0.00|0.00|5.99|0.00",
+   "position": {
+    "x": 2.992500066757202,
+    "y": 2.2759644985198975,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": -0.0,
+    "y": 180.0,
+    "z": 0.0
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": false,
+   "isBroken": false,
+   "canFillWithLiquid": false,
+   "isFilledWithLiquid": false,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": false,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 0.0,
+   "salientMaterials": null,
+   "receptacleObjectIds": null,
+   "distance": 2.4795329570770264,
+   "objectType": "Wall",
+   "objectId": "wall|2|0.00|0.00|5.99|0.00",
+   "assetId": "",
+   "parentReceptacles": [
+    "Floor"
+   ],
+   "controlledObjects": null,
+   "isMoving": false,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      5.985000133514404,
+      4.551928997039795,
+      3.808219446455041e-07
+     ],
+     [
+      5.985000133514404,
+      4.551928997039795,
+      -3.808219446455041e-07
+     ],
+     [
+      5.985000133514404,
+      0.0,
+      3.808219446455041e-07
+     ],
+     [
+      5.985000133514404,
+      0.0,
+      -3.808219446455041e-07
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      3.808219446455041e-07
+     ],
+     [
+      0.0,
+      4.551928997039795,
+      -3.808219446455041e-07
+     ],
+     [
+      0.0,
+      0.0,
+      3.808219446455041e-07
+     ],
+     [
+      0.0,
+      0.0,
+      -3.808219446455041e-07
+     ]
+    ],
+    "center": {
+     "x": 2.992500066757202,
+     "y": 2.2759644985198975,
+     "z": 0.0
+    },
+    "size": {
+     "x": 5.985000133514404,
+     "y": 4.551928997039795,
+     "z": 7.616438892910082e-07
+    }
+   },
+   "objectOrientedBoundingBox": null
+  },
+  {
+   "name": "WineBottle|surface|2|8",
+   "position": {
+    "x": 0.2589704394340515,
+    "y": 0.9377906918525696,
+    "z": 2.136155366897583
+   },
+   "rotation": {
+    "x": 0.5053178668022156,
+    "y": 89.49067687988281,
+    "z": 359.8464660644531
+   },
+   "visible": false,
+   "isInteractable": false,
+   "receptacle": false,
+   "toggleable": false,
+   "isToggled": false,
+   "breakable": true,
+   "isBroken": false,
+   "canFillWithLiquid": true,
+   "isFilledWithLiquid": true,
+   "fillLiquid": null,
+   "dirtyable": false,
+   "isDirty": false,
+   "canBeUsedUp": false,
+   "isUsedUp": false,
+   "cookable": false,
+   "isCooked": false,
+   "temperature": "RoomTemp",
+   "isHeatSource": false,
+   "isColdSource": false,
+   "sliceable": false,
+   "isSliced": false,
+   "openable": false,
+   "isOpen": false,
+   "openness": 0.0,
+   "pickupable": true,
+   "isPickedUp": false,
+   "moveable": false,
+   "mass": 1.2000000476837158,
+   "salientMaterials": [
+    "Glass"
+   ],
+   "receptacleObjectIds": null,
+   "distance": 3.2440967559814453,
+   "objectType": "WineBottle",
+   "objectId": "WineBottle|surface|2|8",
+   "assetId": "Wine_Bottle_1",
+   "parentReceptacles": [
+    "CounterTop|2|0"
+   ],
+   "controlledObjects": null,
+   "isMoving": true,
+   "axisAlignedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.30499494075775146,
+      1.263718843460083,
+      2.1804065704345703
+     ],
+     [
+      0.30499494075775146,
+      1.263718843460083,
+      2.0913820266723633
+     ],
+     [
+      0.30499494075775146,
+      0.9373476505279541,
+      2.1804065704345703
+     ],
+     [
+      0.30499494075775146,
+      0.9373476505279541,
+      2.0913820266723633
+     ],
+     [
+      0.21472156047821045,
+      1.263718843460083,
+      2.1804065704345703
+     ],
+     [
+      0.21472156047821045,
+      1.263718843460083,
+      2.0913820266723633
+     ],
+     [
+      0.21472156047821045,
+      0.9373476505279541,
+      2.1804065704345703
+     ],
+     [
+      0.21472156047821045,
+      0.9373476505279541,
+      2.0913820266723633
+     ]
+    ],
+    "center": {
+     "x": 0.25985825061798096,
+     "y": 1.1005332469940186,
+     "z": 2.135894298553467
+    },
+    "size": {
+     "x": 0.09027338027954102,
+     "y": 0.3263711929321289,
+     "z": 0.08902454376220703
+    }
+   },
+   "objectOrientedBoundingBox": {
+    "cornerPoints": [
+     [
+      0.30345138907432556,
+      0.9372758865356445,
+      2.0924556255340576
+     ],
+     [
+      0.30266958475112915,
+      0.937512218952179,
+      2.1806390285491943
+     ],
+     [
+      0.21448934078216553,
+      0.9382899403572083,
+      2.1798551082611084
+     ],
+     [
+      0.21527117490768433,
+      0.9380536079406738,
+      2.0916717052459717
+     ],
+     [
+      0.3063323497772217,
+      1.2630608081817627,
+      2.0916080474853516
+     ],
+     [
+      0.30555054545402527,
+      1.2632970809936523,
+      2.1797916889190674
+     ],
+     [
+      0.21737031638622284,
+      1.2640749216079712,
+      2.1790077686309814
+     ],
+     [
+      0.21815213561058044,
+      1.263838529586792,
+      2.0908241271972656
+     ]
+    ]
+   }
+  }
+ ],
+ "isSceneAtRest": false,
+ "agent": {
+  "name": "agent",
+  "position": {
+   "x": 3.5,
+   "y": 0.9009997844696045,
+   "z": 2.0
+  },
+  "rotation": {
+   "x": -0.0,
+   "y": 90.0,
+   "z": 0.0
+  },
+  "cameraHorizon": 30.000003814697266,
+  "isStanding": true,
+  "inHighFrictionArea": false
+ },
+ "heldObjectPose": {
+  "position": {
+   "x": 3.7490897178649902,
+   "y": 1.2474356889724731,
+   "z": 2.0
+  },
+  "rotation": {
+   "x": 30.000003814697266,
+   "y": 90.0,
+   "z": 0.0
+  },
+  "localPosition": {
+   "x": -0.0,
+   "y": -0.1599999964237213,
+   "z": 0.3799999952316284
+  },
+  "localRotation": {
+   "x": -0.0,
+   "y": 0.0,
+   "z": 0.0
+  }
+ },
+ "arm": null,
+ "fov": 90.0,
+ "cameraPosition": {
+  "x": 3.5,
+  "y": 1.5759997367858887,
+  "z": 2.0
+ },
+ "cameraOrthSize": -1.0,
+ "thirdPartyCameras": [],
+ "collided": false,
+ "collidedObjects": [],
+ "inventoryObjects": [],
+ "sceneName": "Procedural",
+ "lastAction": "CreateHouse",
+ "errorMessage": "",
+ "errorCode": null,
+ "lastActionSuccess": true,
+ "screenWidth": 300,
+ "screenHeight": 300,
+ "agentId": 0,
+ "depthFormat": "Meters",
+ "colors": null,
+ "flatSurfacesOnGrid": [],
+ "distances": [],
+ "normals": [],
+ "isOpenableGrid": [],
+ "segmentedObjectIds": [],
+ "objectIdsInBox": [],
+ "actionIntReturn": 0,
+ "actionFloatReturn": 0.0,
+ "actionStringsReturn": [],
+ "actionFloatsReturn": [],
+ "actionVector3sReturn": [],
+ "visibleRange": null,
+ "currentTime": 0.2478562295436859,
+ "sceneBounds": {
+  "cornerPoints": [
+   [
+    7.9800004959106445,
+    4.551929473876953,
+    5.9850006103515625
+   ],
+   [
+    7.9800004959106445,
+    4.551929473876953,
+    -0.04285550117492676
+   ],
+   [
+    7.9800004959106445,
+    -39.788002014160156,
+    5.9850006103515625
+   ],
+   [
+    7.9800004959106445,
+    -39.788002014160156,
+    -0.04285550117492676
+   ],
+   [
+    -0.7166166305541992,
+    4.551929473876953,
+    5.9850006103515625
+   ],
+   [
+    -0.7166166305541992,
+    4.551929473876953,
+    -0.04285550117492676
+   ],
+   [
+    -0.7166166305541992,
+    -39.788002014160156,
+    5.9850006103515625
+   ],
+   [
+    -0.7166166305541992,
+    -39.788002014160156,
+    -0.04285550117492676
+   ]
+  ],
+  "center": {
+   "x": 3.6316919326782227,
+   "y": -17.6180362701416,
+   "z": 2.9710724353790283
+  },
+  "size": {
+   "x": 8.696617126464844,
+   "y": 44.33993148803711,
+   "z": 6.02785587310791
+  }
+ },
+ "actionReturn": null
+}
