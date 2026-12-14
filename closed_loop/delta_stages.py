@@ -40,6 +40,33 @@ def _extract_pddl(response: str) -> str:
     return response
 
 
+def _sg_item_names(sg: dict) -> List[str]:
+    names = []  # type: List[str]
+    for room in sg["rooms"].values():
+        if "assets" in room:
+            for asset in room["assets"].values():
+                names.extend(asset.get("items", {}).keys())
+        else:
+            names.extend(room.get("items", {}).keys())
+    return names
+
+
+def _resolve_item_keep(sg: dict, item_keep: List[str]) -> List[str]:
+    """Expand bare types ("plate") to scene-graph names ("plate_1", ...); exact names stay."""
+    names = _sg_item_names(sg)
+    out = []  # type: List[str]
+    for entry in item_keep:
+        if entry in names:
+            matched = [entry]
+        else:
+            pat = re.compile(r"^%s_\d+$" % re.escape(entry))
+            matched = [n for n in names if pat.match(n)]
+        for n in matched:
+            if n not in out:
+                out.append(n)
+    return out
+
+
 def run_stages(llm, domain_exp_name: str, domain_qry_name: str, sg_exp: dict, sg_qry: dict,
                ref_domain_exp_text: str, problem_exp_text: str, goal_qry: str) -> StageOutputs:
     import prompt as p  # lazy: prompt.py imports heavy utils at module level
@@ -50,7 +77,7 @@ def run_stages(llm, domain_exp_name: str, domain_qry_name: str, sg_exp: dict, sg
     exp = example.get_example(domain_exp_name)
     qry = example.get_example(domain_qry_name)
     goal_exp = exp["goal"]
-    item_keep_exp = exp["item_keep"]
+    item_keep_exp = _resolve_item_keep(sg_exp, exp["item_keep"])
 
     llm.reset()
     seconds = {}  # type: Dict[str, float]

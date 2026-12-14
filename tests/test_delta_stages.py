@@ -55,3 +55,18 @@ def test_original_delta_untouched():
     rc = subprocess.call(["git", "diff", "--quiet", "--", "delta.py", "planner.py", "prompt.py", "llm",
                           "data/pddl/domain", "data/pddl/problem"], cwd=ROOT)
     assert rc == 0
+
+
+def test_example_item_keep_resolved_against_scene_graph():
+    def it():
+        return {"accessible": True, "affordance": [], "state": "free"}
+
+    sg_exp = {"name": "e", "rooms": {"kitchen_1": {"items": {
+        "plate_1": it(), "plate_2": it(), "diningtable_1": it(), "sofa_1": it()}}}}
+    model = FakeChainModel([DOMAIN, PRUNE, PROBLEM, DECOMP])
+    run_stages(model, "thor_dining", "thor_clean", sg_exp, SG,
+               domain_text("thor_dining"), "(define (problem x))", "clean")
+    # problem prompt (3rd) embeds the pruned example scene graph
+    prob = model.prompts[2]
+    assert "plate_1" in prob and "plate_2" in prob and "diningtable_1" in prob
+    assert "sofa_1" not in prob
