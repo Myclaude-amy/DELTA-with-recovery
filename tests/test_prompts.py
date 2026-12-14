@@ -61,3 +61,47 @@ def test_fake_llm_counts_and_exhausts():
     assert f.ask("sys", "x") == "c"
     with pytest.raises(RuntimeError, match="FakeLLM exhausted"):
         f.ask("sys", "x")
+
+
+def _domains():
+    import glob
+    from closed_loop import pddl_io
+    doms = [pddl_io.parse_domain(open(f).read())
+            for f in sorted(glob.glob("data/pddl/domain/thor_*_domain.pddl"))]
+    assert len(doms) == 3
+    return doms
+
+
+def test_few_shot_replan_uses_reference_predicates():
+    from closed_loop import pddl_io
+    from closed_loop.prompts import FEW_SHOT_REPLAN
+    preds = {}
+    for d in _domains():
+        preds.update(d.predicates)
+    n = 0
+    for _inp, out in FEW_SHOT_REPLAN:
+        goals, _ = parse_replan(out)
+        assert goals
+        for g in goals:
+            for lit in pddl_io.parse_goal(g):
+                name, *args = lit.atom
+                assert name in preds, name
+                assert len(args) == preds[name], lit
+                n += 1
+    assert n > 0
+
+
+def test_few_shot_cape_uses_reference_actions():
+    from closed_loop import pddl_io
+    from closed_loop.prompts import FEW_SHOT_CAPE
+    acts = {}
+    for d in _domains():
+        for name, a in d.actions.items():
+            acts[name] = len(a.params)
+    for _inp, out in FEW_SHOT_CAPE:
+        parsed = parse_cape(out)
+        assert parsed
+        for s in parsed:
+            name, args = pddl_io.parse_action_str(s)
+            assert name in acts, name
+            assert len(args) == acts[name], s

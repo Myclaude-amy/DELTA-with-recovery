@@ -24,62 +24,65 @@ def failure_text(level: FeedbackLevel, action_name: str, objects: List[str], cau
 FEW_SHOT_REPLAN: List[Tuple[str, str]] = [
     (
         "Goal: put the mug on the dining table.\n"
-        "Observed state: (inside mug_1 cabinet_1) (closed cabinet_1) (at robot kitchen_1)\n"
+        "Observed state: (agent_at robot kitchen_1) (item_at cabinet_1 kitchen_1) "
+        "(item_at diningtable_1 kitchen_1) (item_in mug_1 cabinet_1) (item_inside mug_1)\n"
         "Completed subgoals: none\n"
-        "Remaining subgoals:\n```\n(:goal (and (on mug_1 diningtable_1)))\n```\n"
-        "Failure: I cannot pick robot mug_1 cabinet_1, because cabinet_1 is closed.",
+        "Remaining subgoals:\n```\n(:goal (and (item_on mug_1 diningtable_1)))\n```\n"
+        "Failure: I cannot pick robot mug_1 kitchen_1, because mug_1 is inside the closed cabinet_1.",
         "The mug is inside a closed cabinet, so the cabinet must be opened first.\n"
-        "```\n(:goal (and (opened cabinet_1)))\n```\n"
-        "```\n(:goal (and (on mug_1 diningtable_1)))\n```\n",
+        "```\n(:goal (and (item_open cabinet_1)))\n```\n"
+        "```\n(:goal (and (item_on mug_1 diningtable_1)))\n```\n",
     ),
     (
-        "Goal: put the apple in the fridge and the plate on the dining table.\n"
-        "Observed state: (holding robot apple_1) (at robot kitchen_1) (closed fridge_1)\n"
+        "Goal: put the mug and the plate on the dining table.\n"
+        "Observed state: (agent_at robot kitchen_1) (agent_loaded robot) "
+        "(agent_has_item robot mug_1) (item_at plate_1 kitchen_1) (item_at diningtable_1 kitchen_1)\n"
         "Completed subgoals: none\n"
-        "Remaining subgoals:\n```\n(:goal (and (on plate_1 diningtable_1)))\n```\n"
-        "Failure: I cannot pick robot plate_1 kitchen_1, because the hand is already holding apple_1.",
-        "The robot already holds the apple, so it should put it away before picking the plate.\n"
-        "```\n(:goal (and (inside apple_1 fridge_1)))\n```\n"
-        "```\n(:goal (and (on plate_1 diningtable_1)))\n```\n",
+        "Remaining subgoals:\n```\n(:goal (and (item_on plate_1 diningtable_1)))\n```\n"
+        "Failure: I cannot pick robot plate_1 kitchen_1, because the hand is already holding mug_1.",
+        "The robot already holds the mug, so it should place it before picking the plate.\n"
+        "```\n(:goal (and (item_on mug_1 diningtable_1)))\n```\n"
+        "```\n(:goal (and (item_on plate_1 diningtable_1)))\n```\n",
     ),
     (
-        "Goal: clean the sponge and leave it on the countertop.\n"
-        "Observed state: (on sponge_1 countertop_1) (dirty sponge_1) (closed faucet_1)\n"
-        "Completed subgoals: (:goal (and (at robot kitchen_1)))\n"
-        "Remaining subgoals:\n```\n(:goal (and (clean sponge_1)))\n```\n"
+        "Goal: wash the dirty sponge and throw it into the garbage can.\n"
+        "Observed state: (agent_at robot kitchen_1) (item_at sponge_1 kitchen_1) (item_dirty sponge_1) "
+        "(item_at sinkbasin_1 kitchen_1) (item_at garbagecan_1 kitchen_1)\n"
+        "Completed subgoals: none\n"
+        "Remaining subgoals:\n```\n(:goal (and (item_in sponge_1 garbagecan_1)))\n```\n"
         "Failure: Task failed.",
-        "The sponge must be washed before it is clean, then placed back.\n"
-        "```\n(:goal (and (clean sponge_1)))\n```\n"
-        "```\n(:goal (and (on sponge_1 countertop_1)))\n```\n",
+        "The sponge must be washed before it is disposed of.\n"
+        "```\n(:goal (and (not (item_dirty sponge_1))))\n```\n"
+        "```\n(:goal (and (item_in sponge_1 garbagecan_1)))\n```\n",
     ),
 ]
 
 FEW_SHOT_CAPE: List[Tuple[str, str]] = [
     (
         "Goal: put the mug on the dining table.\n"
-        "Executed actions: (goto robot cabinet_1)\n"
-        "Failed action: (pick robot mug_1 cabinet_1)\n"
-        "Failure: I cannot pick robot mug_1 cabinet_1, because cabinet_1 is closed.",
-        "```\n(open robot cabinet_1)\n(pick robot mug_1 cabinet_1)\n"
-        "(goto robot diningtable_1)\n(put robot mug_1 diningtable_1)\n```\n",
+        "Executed actions: (goto robot livingroom_1 kitchen_1)\n"
+        "Failed action: (pick robot mug_1 kitchen_1)\n"
+        "Failure: I cannot pick robot mug_1 kitchen_1, because mug_1 is inside the closed cabinet_1.",
+        "```\n(open robot cabinet_1 kitchen_1)\n(pick_from robot mug_1 cabinet_1 kitchen_1)\n"
+        "(place_on robot mug_1 diningtable_1 kitchen_1)\n```\n",
     ),
     (
-        "Goal: put the apple in the fridge and the plate on the dining table.\n"
-        "Executed actions: (pick robot apple_1 kitchen_1)\n"
+        "Goal: put the mug and the plate on the dining table.\n"
+        "Executed actions: (pick robot mug_1 kitchen_1)\n"
         "Failed action: (pick robot plate_1 kitchen_1)\n"
-        "Failure: I cannot pick robot plate_1 kitchen_1, because the hand is already holding apple_1.",
-        "```\n(open robot fridge_1)\n(put robot apple_1 fridge_1)\n"
-        "(pick robot plate_1 kitchen_1)\n(goto robot diningtable_1)\n"
-        "(put robot plate_1 diningtable_1)\n```\n",
+        "Failure: I cannot pick robot plate_1 kitchen_1, because the hand is already holding mug_1.",
+        "```\n(place_on robot mug_1 diningtable_1 kitchen_1)\n"
+        "(pick robot plate_1 kitchen_1)\n"
+        "(place_on robot plate_1 diningtable_1 kitchen_1)\n```\n",
     ),
     (
-        "Goal: clean the sponge and leave it on the countertop.\n"
-        "Executed actions: (goto robot countertop_1)\n"
-        "Failed action: (clean robot sponge_1)\n"
+        "Goal: wash the dirty sponge and throw it into the garbage can.\n"
+        "Executed actions: (pick robot mug_1 kitchen_1)\n"
+        "Failed action: (pick robot sponge_1 kitchen_1)\n"
         "Failure: Task failed.",
-        "```\n(pick robot sponge_1 countertop_1)\n(goto robot sink_1)\n"
-        "(clean robot sponge_1)\n(goto robot countertop_1)\n"
-        "(put robot sponge_1 countertop_1)\n```\n",
+        "```\n(drop robot mug_1 kitchen_1)\n(pick robot sponge_1 kitchen_1)\n"
+        "(wash robot sponge_1 sinkbasin_1 kitchen_1)\n"
+        "(dispose robot sponge_1 garbagecan_1 kitchen_1)\n```\n",
     ),
 ]
 
