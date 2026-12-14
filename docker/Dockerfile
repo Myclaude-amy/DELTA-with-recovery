@@ -16,6 +16,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libgl1 libglib2.0-0 pciutils \
     && rm -rf /var/lib/apt/lists/*
 
+# Vulkan ICD for the NVIDIA driver: the container toolkit mounts the driver
+# libraries (libGLX_nvidia) but not always this JSON, leaving only llvmpipe.
+RUN mkdir -p /usr/share/vulkan/icd.d \
+    && printf '{"file_format_version":"1.0.0","ICD":{"library_path":"libGLX_nvidia.so.0","api_version":"1.3.0"}}\n' \
+       > /usr/share/vulkan/icd.d/nvidia_icd.json
+
 # Python 3.8 (same as DELTA README)
 RUN wget -q https://repo.anaconda.com/miniconda/Miniconda3-py38_23.11.0-2-Linux-x86_64.sh -O /tmp/mc.sh \
     && bash /tmp/mc.sh -b -p /opt/conda && rm /tmp/mc.sh \

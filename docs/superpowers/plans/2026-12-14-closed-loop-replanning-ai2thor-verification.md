@@ -157,7 +157,7 @@ python -c "import os; from closed_loop.openrouter_llm import OpenRouterLLM; m=Op
 | 0.9 | OpenRouter 可用 | 印出含 `ok` 的回應。若報 `OPENROUTER_API_KEY is not set`，表示 `.env` 沒寫好；若報 401，表示金鑰錯誤；若報 404，表示模型 ID 錯誤 | 必過 |
 
 **常見問題：**
-- 0.6 只看到 `llvmpipe` 或沒有裝置：確認啟動時有 `--gpus all`，且映像中 `NVIDIA_DRIVER_CAPABILITIES=all`（Dockerfile 已設定）。若主機的 NVIDIA Container Toolkit 版本太舊，沒有掛入 `nvidia_icd.json`，請升級 toolkit。
+- 0.6 只看到 `llvmpipe`：先在容器內執行 `nvidia-smi`，若失敗表示啟動時少了 `--gpus all`，需刪掉容器重建。若 `nvidia-smi` 正常，執行 `ls /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 /usr/share/vulkan/icd.d/`：Dockerfile 已寫入 `nvidia_icd.json`（指向 `libGLX_nvidia.so.0`）；若找不到 `libGLX_nvidia.so.0`，表示 toolkit 沒有掛入繪圖函式庫，請在 `docker run` 加上 `-e NVIDIA_DRIVER_CAPABILITIES=all`。其他情況：確認啟動時有 `--gpus all`，且映像中 `NVIDIA_DRIVER_CAPABILITIES=all`（Dockerfile 已設定）。若主機的 NVIDIA Container Toolkit 版本太舊，沒有掛入 `nvidia_icd.json`，請升級 toolkit。
 - 0.8 卡住或報 `vulkan` 錯誤：與 0.6 同一個原因，先解決 0.6。
 - 0.1 驅動低於 525：把 Dockerfile 第一行換成 `nvidia/cuda:11.8.0-cudnn8-runtime-ubuntu22.04`，再重做 0-3。
 
