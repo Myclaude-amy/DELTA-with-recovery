@@ -7,7 +7,7 @@ from sim.interface import Room, room_of
 
 def rooms_from_house(house: dict) -> Tuple[List[Room], List[Tuple[str, str]]]:
     """Build Rooms (named ``<roomtype lower>_<n>``, n by sorted room id within type)
-    and symmetric neighbor pairs from ProcTHOR doors."""
+    and symmetric neighbor pairs from ProcTHOR doors and open (empty) shared walls."""
     raw = house.get("rooms", [])
     by_type: Dict[str, List[dict]] = {}
     for r in raw:
@@ -28,6 +28,20 @@ def rooms_from_house(house: dict) -> Tuple[List[Room], List[Tuple[str, str]]]:
             continue
         pairs.add((a, b))
         pairs.add((b, a))
+    # Open plans: rooms joined by an opening instead of a door. Each side of the
+    # shared wall is a wall "wall|<room>|<x0>|<z0>|<x1>|<z1>" with empty=True.
+    open_segments: Dict[str, List[str]] = {}
+    for w in house.get("walls", []):
+        if not w.get("empty"):
+            continue
+        parts = str(w.get("id", "")).split("|", 2)
+        name = id_to_name.get(w.get("roomId"))
+        if len(parts) == 3 and name is not None:
+            open_segments.setdefault(parts[2], []).append(name)
+    for names in open_segments.values():
+        if len(names) == 2 and names[0] != names[1]:
+            pairs.add((names[0], names[1]))
+            pairs.add((names[1], names[0]))
     return rooms, sorted(pairs)
 
 

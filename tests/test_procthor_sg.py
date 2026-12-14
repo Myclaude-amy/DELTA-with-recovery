@@ -53,3 +53,36 @@ def test_build_scene_graph_matches_delta_helpers():
     assert k["neighbor"] == ["livingroom_1"]
     assert "tissuebox_1" in sg["rooms"]["livingroom_1"]["items"]
     assert "laundryhamper_1" in sg["rooms"]["bedroom_1"]["items"]
+
+
+def _sq(x0, z0, x1, z1):
+    return [{"x": x0, "y": 0, "z": z0}, {"x": x1, "y": 0, "z": z0},
+            {"x": x1, "y": 0, "z": z1}, {"x": x0, "y": 0, "z": z1}]
+
+
+def test_open_wall_connects_rooms_without_a_door():
+    """ProcTHOR open plans: the shared wall is 'empty' on both sides, no door."""
+    house = {
+        "rooms": [{"id": "room|6", "roomType": "Kitchen", "floorPolygon": _sq(0, 0, 4, 4)},
+                  {"id": "room|7", "roomType": "LivingRoom", "floorPolygon": _sq(0, 4, 4, 8)},
+                  {"id": "room|8", "roomType": "Bedroom", "floorPolygon": _sq(4, 4, 8, 8)}],
+        "doors": [{"id": "door|7|8", "room0": "room|7", "room1": "room|8"}],
+        "walls": [{"id": "wall|6|0.00|4.00|4.00|4.00", "roomId": "room|6", "empty": True},
+                  {"id": "wall|7|0.00|4.00|4.00|4.00", "roomId": "room|7", "empty": True},
+                  {"id": "wall|7|4.00|4.00|4.00|8.00", "roomId": "room|7"},
+                  {"id": "wall|8|4.00|4.00|4.00|8.00", "roomId": "room|8"}],
+    }
+    _, pairs = rooms_from_house(house)
+    assert set(pairs) == {("kitchen_1", "livingroom_1"), ("livingroom_1", "kitchen_1"),
+                          ("livingroom_1", "bedroom_1"), ("bedroom_1", "livingroom_1")}
+
+
+def test_non_empty_shared_wall_is_not_a_connection():
+    house = {
+        "rooms": [{"id": "room|1", "roomType": "Kitchen", "floorPolygon": _sq(0, 0, 4, 4)},
+                  {"id": "room|2", "roomType": "Bedroom", "floorPolygon": _sq(0, 4, 4, 8)}],
+        "doors": [],
+        "walls": [{"id": "wall|1|0.00|4.00|4.00|4.00", "roomId": "room|1"},
+                  {"id": "wall|2|0.00|4.00|4.00|4.00", "roomId": "room|2"}],
+    }
+    assert rooms_from_house(house)[1] == []
