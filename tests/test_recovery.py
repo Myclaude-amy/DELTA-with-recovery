@@ -212,3 +212,32 @@ def test_observe_crash_raises_infra_error():
     ctx.sim.objects = dead
     with pytest.raises(InfraError):
         run_cape(ctx, RecoveryConfig())
+
+
+HAS_UNICORN = "(:goal (and (agent_has_item robot unicorn_9)))"
+
+
+def test_unknown_object_goes_to_l3_with_problem_fix_and_objects_merge():
+    def invent(init):
+        room = [a for a in init if a[0] == "agent_at"][0][2]
+        return init | {("item_at", "unicorn_9", room), ("item_pickable", "unicorn_9"),
+                       ("item_accessible", "unicorn_9")}
+
+    fix = ("unicorn_9 does not exist; take the plate instead.\n"
+           "```\n" + HAS_PLATE + "\n```\n"
+           "```\n(:objects\n    sponge_7 - item\n)\n```\n")
+    ctx = make_context("thor_dining", subgoals=[HAS_UNICORN], edit_init=invent,
+                       llm_responses=[fix], gt_goal=HAS_PLATE)
+    ctx.problem.objects["unicorn_9"] = "item"  # the LLM problem declares its invention
+    res = run_closed_loop(ctx, RecoveryConfig())
+    assert res.success
+    assert res.failures == {"pddl_error": 1}
+    assert events(ctx, "failure")[0]["tier"] == 3  # no L1/L2 for a PDDL error
+    assert 1 not in res.tier_triggered and 2 not in res.tier_triggered
+    assert res.tier_triggered[3] == 1 and res.tier_succeeded[3] == 1
+    act = [e for e in events(ctx, "action") if not e["success"]][0]
+    assert act["error"].startswith("unknown object unicorn_9")
+    content = events(ctx, "llm_prompt")[0]["content"]
+    assert "(:objects ...)" in content  # allow_problem_fix instructions
+    assert ctx.problem.objects["sponge_7"] == "item"  # merged ...
+    assert ctx.problem.objects["plate_1"] == "item" and ctx.problem.objects["robot"] == "agent"
