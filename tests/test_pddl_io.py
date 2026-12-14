@@ -5,7 +5,7 @@ import os
 import pytest
 
 from closed_loop.pddl_io import (
-    Literal, UnsupportedPDDL, apply, ground, parse_action_str, parse_domain,
+    Literal, PDDLParseError, UnsupportedPDDL, apply, ground, parse_action_str, parse_domain,
     parse_goal, parse_problem, render_problem, unmet,
 )
 
@@ -75,3 +75,33 @@ def test_parse_action_str_both_formats():
     want = ("pick", ["robot", "plate", "kitchen"])
     assert parse_action_str("(pick robot plate kitchen)") == want
     assert parse_action_str("pick(robot:agent,plate:item,kitchen:room)") == want
+
+
+@pytest.mark.parametrize("text", [
+    "(define (domain d) (:action))",
+    "(define (domain d) (:action (x)))",
+    "(define (domain))",
+    "(define (domain (x)))",
+    "(define (domain d) (:types t) (:action a :parameters ?x :effect (p ?x)))",
+    "(define (domain d) (:action a :parameters (?x - t) :precondition p))",
+    "(define (domain d) (:predicates (p ?a - t) p2 x))",
+    "(define (domain d) (:predicates ((p))))",
+    "(define",
+])
+def test_malformed_domain_raises_parse_error(text):
+    with pytest.raises(PDDLParseError):
+        parse_domain(text)
+
+
+@pytest.mark.parametrize("text", [
+    "(define (problem))",
+    "(define (problem (x)))",
+    "(define (problem p) (:domain))",
+    "(define (problem p) (:domain (d)))",
+    "(define (problem p) (:init x))",
+    "(define (problem p) (:objects a - ))",
+    "(define (problem p) (:goal (a) (b)))",
+])
+def test_malformed_problem_raises_parse_error(text):
+    with pytest.raises(PDDLParseError):
+        parse_problem(text)

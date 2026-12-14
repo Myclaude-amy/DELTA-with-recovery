@@ -94,8 +94,16 @@ def _check_supported(sexp: SExp) -> None:
         _check_supported(item)
 
 
+def _name(sec: list, what: str) -> str:
+    if len(sec) < 2 or not isinstance(sec[1], str):
+        raise PDDLParseError("bad %s section: %r" % (what, sec))
+    return sec[1]
+
+
 def _typed_list(items: Sequence[SExp]) -> List[Tuple[str, str]]:
     """Parse `a b - t c` into [(a,t),(b,t),(c,object)]."""
+    if isinstance(items, str):
+        raise PDDLParseError("expected a list, got %r" % (items,))
     out: List[Tuple[str, str]] = []
     pending: List[str] = []
     i = 0
@@ -146,15 +154,15 @@ def _literals(sexp: SExp) -> List[Literal]:
 # ---------------------------------------------------------------- domain
 
 def _parse_action(body: list) -> Action:
-    name = body[1]
-    if not isinstance(name, str):
-        raise PDDLParseError("bad action name")
+    name = _name(body, "action")
     params: List[Tuple[str, str]] = []
     pre: List[Literal] = []
     eff: List[Literal] = []
     i = 2
     while i + 1 < len(body):
         key, val = body[i], body[i + 1]
+        if key in (":parameters", ":precondition", ":effect") and not isinstance(val, list):
+            raise PDDLParseError("bad %s in action %s" % (key, name))
         if key == ":parameters":
             params = _typed_list(val)
         elif key == ":precondition":
@@ -182,13 +190,14 @@ def parse_domain(text: str) -> Domain:
             continue
         head = sec[0]
         if head == "domain":
-            name = sec[1]
+            name = _name(sec, "domain")
         elif head == ":types":
             types = [n for n, _ in _typed_list(sec[1:])]
         elif head == ":predicates":
             for p in sec[1:]:
-                if isinstance(p, list) and p:
-                    predicates[p[0]] = len(_typed_list(p[1:]))
+                if not isinstance(p, list) or not p or not isinstance(p[0], str):
+                    raise PDDLParseError("bad predicate: %r" % (p,))
+                predicates[p[0]] = len(_typed_list(p[1:]))
         elif head == ":action":
             act = _parse_action(sec)
             actions[act.name] = act
@@ -221,15 +230,17 @@ def parse_problem(text: str) -> Problem:
             continue
         head = sec[0]
         if head == "problem":
-            name = sec[1]
+            name = _name(sec, "problem")
         elif head == ":domain":
-            domain = sec[1]
+            domain = _name(sec, ":domain")
         elif head == ":objects":
             objects = dict(_typed_list(sec[1:]))
         elif head == ":init":
             for a in sec[1:]:
                 init.add(_atom(a))
         elif head == ":goal":
+            if len(sec) > 2:
+                raise PDDLParseError("bad :goal")
             goal = _literals(sec[1]) if len(sec) > 1 else []
     return Problem(name=name, domain=domain, objects=objects, init=init, goal=goal)
 
