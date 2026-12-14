@@ -1,0 +1,94 @@
+{
+ "rooms": [
+  {
+   "id": "room|1",
+   "roomType": "Kitchen",
+   "floorPolygon": [
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 4
+    },
+    {
+     "x": 4,
+     "y": 0,
+     "z": 4
+    },
+    {
+     "x": 4,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  },
+  {
+   "id": "room|2",
+   "roomType": "LivingRoom",
+   "floorPolygon": [
+    {
+     "x": 4,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 4,
+     "y": 0,
+     "z": 4
+    },
+    {
+     "x": 8,
+     "y": 0,
+     "z": 4
+    },
+    {
+     "x": 8,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  },
+  {
+   "id": "room|3",
+   "roomType": "Bedroom",
+   "floorPolygon": [
+    {
+     "x": 8,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 8,
+     "y": 0,
+     "z": 4
+    },
+    {
+     "x": 12,
+     "y": 0,
+     "z": 4
+    },
+    {
+     "x": 12,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "door|1",
+   "room0": "room|1",
+   "room1": "room|2"
+  },
+  {
+   "id": "door|2",
+   "room0": "room|2",
+   "room1": "room|3"
+  }
+ ]
+}

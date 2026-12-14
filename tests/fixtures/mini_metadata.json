@@ -1,0 +1,539 @@
+{
+ "agent": {
+  "position": {
+   "x": 1.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  "rotation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "objects": [
+  {
+   "objectId": "DiningTable|1",
+   "objectType": "DiningTable",
+   "position": {
+    "x": 1.0,
+    "y": 0.9,
+    "z": 1.0
+   },
+   "pickupable": false,
+   "receptacle": true,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": false,
+   "isDirty": false,
+   "isPickedUp": false,
+   "parentReceptacles": [],
+   "receptacleObjectIds": [
+    "Plate|1",
+    "Plate|2",
+    "Fork|1",
+    "Cup|1"
+   ],
+   "toggleable": false,
+   "isToggled": false
+  },
+  {
+   "objectId": "Plate|1",
+   "objectType": "Plate",
+   "position": {
+    "x": 1.0,
+    "y": 0.9,
+    "z": 1.2
+   },
+   "pickupable": true,
+   "receptacle": false,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": true,
+   "isDirty": false,
+   "isPickedUp": false,
+   "parentReceptacles": [
+    "DiningTable|1"
+   ],
+   "receptacleObjectIds": [],
+   "toggleable": false,
+   "isToggled": false
+  },
+  {
+   "objectId": "Plate|2",
+   "objectType": "Plate",
+   "position": {
+    "x": 1.2,
+    "y": 0.9,
+    "z": 1.0
+   },
+   "pickupable": true,
+   "receptacle": false,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": true,
+   "isDirty": false,
+   "isPickedUp": false,
+   "parentReceptacles": [
+    "DiningTable|1"
+   ],
+   "receptacleObjectIds": [],
+   "toggleable": false,
+   "isToggled": false
+  },
+  {
+   "objectId": "Fork|1",
+   "objectType": "Fork",
+   "position": {
+    "x": 0.8,
+    "y": 0.9,
+    "z": 1.0
+   },
+   "pickupable": true,
+   "receptacle": false,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": false,
+   "isDirty": false,
+   "isPickedUp": false,
+   "parentReceptacles": [
+    "DiningTable|1"
+   ],
+   "receptacleObjectIds": [],
+   "toggleable": false,
+   "isToggled": false
+  },
+  {
+   "objectId": "Cup|1",
+   "objectType": "Cup",
+   "position": {
+    "x": 1.0,
+    "y": 0.9,
+    "z": 0.8
+   },
+   "pickupable": true,
+   "receptacle": true,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": false,
+   "isDirty": false,
+   "isPickedUp": false,
+   "parentReceptacles": [
+    "DiningTable|1"
+   ],
+   "receptacleObjectIds": [],
+   "toggleable": false,
+   "isToggled": false
+  },
+  {
+   "objectId": "Cabinet|1",
+   "objectType": "Cabinet",
+   "position": {
+    "x": 3.0,
+    "y": 0.9,
+    "z": 3.0
+   },
+   "pickupable": false,
+   "receptacle": true,
+   "openable": true,
+   "isOpen": false,
+   "dirtyable": false,
+   "isDirty": false,
+   "isPickedUp": false,
+   "parentReceptacles": [],
+   "receptacleObjectIds": [
+    "Mug|1"
+   ],
+   "toggleable": false,
+   "isToggled": false
+  },
+  {
+   "objectId": "Mug|1",
+   "objectType": "Mug",
+   "position": {
+    "x": 3.0,
+    "y": 0.9,
+    "z": 3.0
+   },
+   "pickupable": true,
+   "receptacle": false,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": true,
+   "isDirty": true,
+   "isPickedUp": false,
+   "parentReceptacles": [
+    "Cabinet|1"
+   ],
+   "receptacleObjectIds": [],
+   "toggleable": false,
+   "isToggled": false
+  },
+  {
+   "objectId": "SinkBasin|1",
+   "objectType": "SinkBasin",
+   "position": {
+    "x": 3.5,
+    "y": 0.9,
+    "z": 0.5
+   },
+   "pickupable": false,
+   "receptacle": true,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": false,
+   "isDirty": false,
+   "isPickedUp": false,
+   "parentReceptacles": [],
+   "receptacleObjectIds": [
+    "Cloth|1"
+   ],
+   "toggleable": false,
+   "isToggled": false
+  },
+  {
+   "objectId": "Faucet|1",
+   "objectType": "Faucet",
+   "position": {
+    "x": 3.5,
+    "y": 0.9,
+    "z": 0.4
+   },
+   "pickupable": false,
+   "receptacle": false,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": false,
+   "isDirty": false,
+   "isPickedUp": false,
+   "parentReceptacles": [],
+   "receptacleObjectIds": [],
+   "toggleable": true,
+   "isToggled": false
+  },
+  {
+   "objectId": "Cloth|1",
+   "objectType": "Cloth",
+   "position": {
+    "x": 3.5,
+    "y": 0.9,
+    "z": 0.5
+   },
+   "pickupable": true,
+   "receptacle": false,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": true,
+   "isDirty": true,
+   "isPickedUp": false,
+   "parentReceptacles": [
+    "SinkBasin|1"
+   ],
+   "receptacleObjectIds": [],
+   "toggleable": false,
+   "isToggled": false
+  },
+  {
+   "objectId": "GarbageCan|1",
+   "objectType": "GarbageCan",
+   "position": {
+    "x": 0.5,
+    "y": 0.9,
+    "z": 3.5
+   },
+   "pickupable": false,
+   "receptacle": true,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": false,
+   "isDirty": false,
+   "isPickedUp": false,
+   "parentReceptacles": [],
+   "receptacleObjectIds": [],
+   "toggleable": false,
+   "isToggled": false
+  },
+  {
+   "objectId": "TissueBox|1",
+   "objectType": "TissueBox",
+   "position": {
+    "x": 5.0,
+    "y": 0.9,
+    "z": 1.0
+   },
+   "pickupable": true,
+   "receptacle": false,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": false,
+   "isDirty": false,
+   "isPickedUp": false,
+   "parentReceptacles": [],
+   "receptacleObjectIds": [],
+   "toggleable": false,
+   "isToggled": false
+  },
+  {
+   "objectId": "LaundryHamper|1",
+   "objectType": "LaundryHamper",
+   "position": {
+    "x": 10.0,
+    "y": 0.9,
+    "z": 2.0
+   },
+   "pickupable": false,
+   "receptacle": true,
+   "openable": false,
+   "isOpen": false,
+   "dirtyable": false,
+   "isDirty": false,
+   "isPickedUp": false,
+   "parentReceptacles": [],
+   "receptacleObjectIds": [],
+   "toggleable": false,
+   "isToggled": false
+  }
+ ],
+ "reachable_positions": [
+  {
+   "x": 0.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 0.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 0.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 0.5,
+   "y": 0.9,
+   "z": 3.5
+  },
+  {
+   "x": 1.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 1.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 1.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 1.5,
+   "y": 0.9,
+   "z": 3.5
+  },
+  {
+   "x": 2.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 2.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 2.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 2.5,
+   "y": 0.9,
+   "z": 3.5
+  },
+  {
+   "x": 3.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 3.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 3.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 3.5,
+   "y": 0.9,
+   "z": 3.5
+  },
+  {
+   "x": 4.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 4.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 4.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 4.5,
+   "y": 0.9,
+   "z": 3.5
+  },
+  {
+   "x": 5.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 5.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 5.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 5.5,
+   "y": 0.9,
+   "z": 3.5
+  },
+  {
+   "x": 6.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 6.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 6.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 6.5,
+   "y": 0.9,
+   "z": 3.5
+  },
+  {
+   "x": 7.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 7.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 7.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 7.5,
+   "y": 0.9,
+   "z": 3.5
+  },
+  {
+   "x": 8.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 8.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 8.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 8.5,
+   "y": 0.9,
+   "z": 3.5
+  },
+  {
+   "x": 9.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 9.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 9.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 9.5,
+   "y": 0.9,
+   "z": 3.5
+  },
+  {
+   "x": 10.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 10.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 10.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 10.5,
+   "y": 0.9,
+   "z": 3.5
+  },
+  {
+   "x": 11.5,
+   "y": 0.9,
+   "z": 0.5
+  },
+  {
+   "x": 11.5,
+   "y": 0.9,
+   "z": 1.5
+  },
+  {
+   "x": 11.5,
+   "y": 0.9,
+   "z": 2.5
+  },
+  {
+   "x": 11.5,
+   "y": 0.9,
+   "z": 3.5
+  }
+ ]
+}
