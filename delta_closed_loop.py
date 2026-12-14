@@ -24,8 +24,8 @@ from typing import Dict, Iterator, List, Optional, Set, Tuple
 
 from closed_loop.baselines import run_cape, run_open_loop
 from closed_loop.delta_stages import EXAMPLE_FOR, load_or_run, run_stages
-from closed_loop.episodes import (EpisodeSpec, example_subgoals, gt_problem, make_episode,
-                                  make_episodes, static_facts)
+from closed_loop.episodes import (EpisodeSpec, example_subgoals, gt_problem, house_types,
+                                  make_episode, make_episodes, may_fit, static_facts)
 from closed_loop.executor import Executor, check_alignment
 from closed_loop.llm_client import FakeLLM, LLMClient
 from closed_loop.naming import NameMap
@@ -132,6 +132,9 @@ class FakeBackend:
         if start == 0:
             yield "mini_%s_0" % split, self.house
 
+    def prefilter(self, house_id: str, house: dict, domain: str) -> bool:
+        return True  # the extra fixture objects are not in the house JSON
+
     def sim(self, house: dict):
         from sim.fake_sim import FakeSim
         return FakeSim(house, self.meta)
@@ -158,6 +161,11 @@ class ThorBackend:
         houses = self._dataset[split]
         for i in range(start, len(houses)):
             yield "%s_%d" % (split, i), houses[i]
+
+    def prefilter(self, house_id: str, house: dict, domain: str) -> bool:
+        """False when the house JSON lacks object types the domain needs, so the
+        house is skipped without loading it (dining fits only ~3% of houses)."""
+        return may_fit(domain, house_types(house))
 
     def sim(self, house: dict):
         from sim.thor_sim import ThorSim
@@ -187,12 +195,19 @@ def load_house(backend, house_id: str, house: dict) -> Tuple[HouseInfo, object]:
     return HouseInfo(house_id, house, objects, names, sim.rooms(), sim.neighbors()), sim
 
 
+def _prefilter(backend, house_id: str, house: dict, domain: str) -> bool:
+    fn = getattr(backend, "prefilter", None)
+    return True if fn is None else bool(fn(house_id, house, domain))
+
+
 def select_houses(backend, domain: str, split: str, n: int) -> List[HouseInfo]:
     """The first ``n`` houses of ``split`` (in order) that the domain fits."""
     out = []  # type: List[HouseInfo]
     for hid, house in backend.houses(split):
         if len(out) >= n:
             break
+        if not _prefilter(backend, hid, house, domain):
+            continue
         try:
             info, _ = load_house(backend, hid, house)
         except Exception as e:  # noqa: BLE001
@@ -274,9 +289,13 @@ def build_example(backend, qry_domain: str, split: str, start: int) -> Example:
     short = ex_domain[len("thor_"):]
     ref_text = ref_domain_text(ex_domain)
     ref = parse_domain(ref_text)
-    for k, (hid, house) in enumerate(backend.houses(split, start)):
-        if k >= EXAMPLE_SCAN:
+    loaded = 0
+    for hid, house in backend.houses(split, start):
+        if loaded >= EXAMPLE_SCAN:
             break
+        if not _prefilter(backend, hid, house, short):
+            continue
+        loaded += 1
         try:
             info, sim = load_house(backend, hid, house)
             spec = make_episode(short, hid, info.objects, info.names, info.rooms, 0)
@@ -292,7 +311,7 @@ def build_example(backend, qry_domain: str, split: str, start: int) -> Example:
         objs = {n: t for n, t in object_types(info.names).items() if t == "room" or n in keep}
         objs["robot"] = "agent"
         init = {a for a in full_init(sim, info.names, ref) if all(x in objs for x in a[1:])}
-        if k > 0:
+        if hid != "%s_%d" % (split, start):
             print("note: example domain %s uses house %s" % (ex_domain, hid))
         return Example(ex_domain, hid, sg, ref_text, gt_problem(spec, ref, init, objs),
                        override)

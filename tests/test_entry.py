@@ -312,3 +312,40 @@ def test_resume_without_previous_run_starts_new(tmp_path):
     assert entry.main(_fake_args(tmp_path, "--resume")) == 0
     (run_dir,) = [p for p in tmp_path.iterdir() if p.is_dir()]
     assert (run_dir / "DONE").exists() and (run_dir / "config.json").exists()
+
+
+def test_prefilter_skips_houses_without_loading_them():
+    """select_houses / build_example do not load houses the backend's prefilter rejects."""
+    import delta_closed_loop as dcl
+
+    class Backend(dcl.FakeBackend):
+        def __init__(self):
+            super().__init__()
+            self.loaded = 0
+
+        def houses(self, split, start=0):
+            for i in range(start, 3):
+                yield "%s_%d" % (split, i), self.house
+
+        def prefilter(self, house_id, house, domain):
+            return house_id.endswith("_2")
+
+        def sim(self, house):
+            self.loaded += 1
+            return super().sim(house)
+
+    b = Backend()
+    infos = dcl.select_houses(b, "dining", "test", 1)
+    assert [i.house_id for i in infos] == ["test_2"] and b.loaded == 1
+    b.loaded = 0
+    ex = dcl.build_example(b, "thor_clean", "train", 0)
+    assert ex.house_id == "train_2" and b.loaded == 1
+
+
+def test_thor_backend_prefilter_uses_house_json():
+    import delta_closed_loop as dcl
+    b = dcl.ThorBackend("CloudRendering")
+    house = {"objects": [{"id": "GarbageCan|1", "children": [{"id": "Newspaper|1|2"}]},
+                         {"id": "Mug|3|4"}]}
+    assert b.prefilter("h", house, "clean")
+    assert not b.prefilter("h", house, "dining")

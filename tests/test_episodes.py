@@ -227,3 +227,42 @@ def test_example_subgoals_match_gt_and_parse():
     nl, _ = example_subgoals(["(item_on plate_2 diningtable_1)",
                               "(item_in newspaper_1 garbagecan_1)"])
     assert nl == ["Place plate_2 on diningtable_1", "Dispose of newspaper_1 into garbagecan_1"]
+
+
+def _house_with(types):
+    """ProcTHOR-style house JSON: ids are '<Type>|...', children nested."""
+    objs = [{"id": "%s|surface|1|%d" % (t, i), "children": []} for i, t in enumerate(types)]
+    return {"objects": [{"id": "CounterTop|1|0", "children": objs}]}
+
+
+def test_house_types_walks_children():
+    from closed_loop.episodes import house_types
+    assert house_types(_house_with(["Fork", "Plate"])) == {"CounterTop", "Fork", "Plate"}
+
+
+def test_may_fit_matches_make_episode_requirements():
+    from closed_loop.episodes import may_fit
+    dining = {"DiningTable", "Plate", "Fork", "ButterKnife", "Spoon", "Cup"}
+    assert may_fit("dining", dining)
+    assert may_fit("dining", dining | {"Candle"})
+    assert not may_fit("dining", dining - {"ButterKnife"})
+    assert not may_fit("dining", dining - {"DiningTable"})
+    clean = {"GarbageCan", "Newspaper", "Mug"}
+    assert may_fit("clean", clean)
+    assert not may_fit("clean", clean - {"GarbageCan"})
+    assert not may_fit("clean", {"GarbageCan", "Mug"})
+    assert not may_fit("clean", {"GarbageCan", "Newspaper"})
+    assert may_fit("laundry", {"Cloth", "Bed"})
+    assert may_fit("laundry", {"Towel", "LaundryHamper"})
+    assert not may_fit("laundry", {"Cloth"})
+    assert not may_fit("laundry", {"Bed", "LaundryHamper"})
+
+
+def test_may_fit_is_necessary_for_make_episode():
+    """Whenever make_episode builds an episode, may_fit accepts the object types."""
+    from closed_loop.episodes import may_fit
+    sim, names, objects = build()
+    types = {o["objectType"] for o in objects}
+    for domain in ("dining", "clean", "laundry"):
+        if make_episode(domain, "h", objects, names, sim.rooms(), 0) is not None:
+            assert may_fit(domain, types), domain

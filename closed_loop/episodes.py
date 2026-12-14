@@ -25,6 +25,33 @@ class EpisodeSpec:
     gt_goal: List[str]
 
 
+def house_types(house: dict) -> Set[str]:
+    """Object types named in a ProcTHOR house JSON (ids are ``<Type>|...``,
+    children nested). Matches the simulator's objectType except for structure
+    (Floor, Wall, Doorway), which no domain needs."""
+    out = set()  # type: Set[str]
+    stack = list(house.get("objects") or [])
+    while stack:
+        o = stack.pop()
+        out.add(str(o.get("id", "")).split("|")[0])
+        stack.extend(o.get("children") or [])
+    return out
+
+
+def may_fit(domain: str, types: Set[str]) -> bool:
+    """Necessary type conditions for ``make_episode(domain, ...)`` to return an
+    episode; used to skip houses without loading them in the simulator."""
+    types = set(types)
+    if domain == "dining":
+        return "DiningTable" in types and all(t in types for t in _DINING_TYPES if t != "Candle")
+    if domain == "clean":
+        return ("GarbageCan" in types and bool(types & set(_TRASH_TYPES))
+                and bool(types & set(_DISH_TYPES)))
+    if domain == "laundry":
+        return bool(types & set(_LINEN_TYPES)) and bool(types & {"LaundryHamper", "Bed"})
+    raise ValueError("unknown domain %r" % domain)
+
+
 def _of_type(objects: List[dict], types) -> List[dict]:
     return sorted((o for o in objects if o["objectType"] in types),
                   key=lambda o: o["objectId"])
