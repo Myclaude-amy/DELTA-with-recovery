@@ -111,3 +111,32 @@ def test_believed_is_single_application_of_predicted_state(monkeypatch):
             name, args = parse_action_str(step)
             state = apply(dom.actions[name], args, state)
     assert seen == [state]
+
+
+def test_cape_retry_prompt_carries_rejection_reason():
+    ctx = make_context("thor_dining", subgoals=[HAS_PLATE], llm_responses=[
+        "```\n(teleport robot kitchen_1)\n```",
+        "```\n(drop robot plate_1 kitchen_1)\n```"])
+    hold_plate(ctx)
+    res = run_cape(ctx, RecoveryConfig())
+    assert res.success and res.llm_calls == 2
+    first, second = [e["prompt"] for e in events(ctx, "llm_prompt")]
+    assert "previous correction" not in first
+    assert "Your previous correction ((teleport robot kitchen_1))" in second
+    assert "unknown action teleport" in second
+    assert "Output a different corrective action sequence." in second
+
+
+def test_cape_rejection_reasons():
+    from closed_loop.baselines import _Baseline
+    from closed_loop.pddl_io import parse_domain
+    from closed_loop.recovery import Controller, RecoveryConfig as Cfg
+    ctx = make_context("thor_dining")
+    base = _Baseline(Controller(ctx, Cfg(), parse_domain(ctx.llm_domain_text)), cape=True)
+    assert base.reject([]) == "it contained no parseable action"
+    assert base.reject(["(teleport robot kitchen_1)"]) == \
+        "(teleport robot kitchen_1) uses the unknown action teleport"
+    assert "wrong number of arguments" in base.reject(["(drop robot plate_1)"])
+    assert base.reject(["(drop robot ghost_9 kitchen_1)"]) == \
+        "(drop robot ghost_9 kitchen_1) uses the unknown object ghost_9"
+    assert base.reject(["(drop robot plate_1 kitchen_1)"]) is None

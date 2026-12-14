@@ -143,8 +143,16 @@ def parse_replan(response: str) -> Tuple[List[str], Optional[str]]:
     return goals, objects
 
 
+def cape_retry_text(previous: str, reason: str) -> str:
+    """Feedback for a re-prompt after a rejected correction (CAPE re-prompts
+    with the new error instead of repeating the identical query)."""
+    return ("Your previous correction ({}) was invalid because {}. "
+            "Output a different corrective action sequence.".format(previous, reason))
+
+
 def cape_prompt(goal_nl: str, executed: List[str], failed_action: str, failure: str,
-                actions_desc: str, few_shot: bool) -> Tuple[str, str]:
+                actions_desc: str, few_shot: bool,
+                retry_feedback: Optional[str] = None) -> Tuple[str, str]:
     content = (
         "You are a household robot controller. An action failed. Output a corrected "
         "sequence of actions that achieves the goal from the current state. "
@@ -159,6 +167,8 @@ def cape_prompt(goal_nl: str, executed: List[str], failed_action: str, failure: 
     parts.append("Executed actions: " + (" ".join(executed) if executed else "none"))
     parts.append("Failed action: " + failed_action)
     parts.append("Failure: " + failure)
+    if retry_feedback:
+        parts.append(retry_feedback)
     parts.append("Output:")
     return content, "\n".join(parts)
 

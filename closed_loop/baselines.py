@@ -15,6 +15,10 @@ from __future__ import annotations
 # fresh observation (believed state only for unobservable predicates).
 # Neither function raises, except InfraError when the simulator itself fails.
 #
+# A rejected correction (unparseable, unknown action, wrong arity, unknown
+# object) is fed back in the next attempt's prompt, as CAPE re-prompts with
+# the new error rather than repeating the identical (temperature 0) query.
+#
 # CAPE counters: ``tier_triggered[3]`` counts correction attempts (LLM calls
 # whose result was usable or not); ``tier_succeeded[3]`` counts failed actions
 # that, after at least one accepted correction, later executed successfully
@@ -23,7 +27,7 @@ from __future__ import annotations
 from typing import Dict, List, Optional, Set
 
 from closed_loop.pddl_io import Domain, parse_action_str
-from closed_loop.prompts import cape_prompt, failure_text, parse_cape
+from closed_loop.prompts import cape_prompt, cape_retry_text, failure_text, parse_cape
 from closed_loop.recovery import (
     EpisodeContext, EpisodeResult, RecoveryConfig, Controller, PROBLEM_ERRORS, inc, run_episode,
 )
@@ -49,6 +53,7 @@ class _Baseline:
         self.total_attempts = 0
         self.corrected = set()  # type: Set[str]
         self.sg_left = []  # type: List[int]   # unexecuted original steps per subgoal
+        self.rejection = None  # type: Optional[str]   # feedback for the next attempt
 
     # ---------------------------------------------------------- planning
     def plan_all(self) -> Optional[List]:
@@ -69,14 +74,25 @@ class _Baseline:
         return queue
 
     # ---------------------------------------------------------- CAPE
-    def valid(self, action: str) -> bool:
-        try:
-            name, args = parse_action_str(action)
-        except Exception:  # noqa: BLE001
-            return False
-        act = self.ctl.dom.actions.get(name)
-        return (act is not None and len(args) == len(act.params)
-                and all(a in self.ctx.problem.objects for a in args))
+    def reject(self, actions: List[str]) -> Optional[str]:
+        """Why a correction is unusable (None when every action is valid)."""
+        if not actions:
+            return "it contained no parseable action"
+        for action in actions:
+            try:
+                name, args = parse_action_str(action)
+            except Exception:  # noqa: BLE001
+                return "%s is not a parseable action" % action
+            act = self.ctl.dom.actions.get(name)
+            if act is None:
+                return "%s uses the unknown action %s" % (action, name)
+            if len(args) != len(act.params):
+                return "%s has the wrong number of arguments (%d instead of %d)" % (
+                    action, len(args), len(act.params))
+            for a in args:
+                if a not in self.ctx.problem.objects:
+                    return "%s uses the unknown object %s" % (action, a)
+        return None
 
     def correct(self, step: str, out) -> Optional[List[str]]:
         """One correction attempt; the corrective actions, or None if unusable."""
@@ -93,7 +109,7 @@ class _Baseline:
         content, prompt = cape_prompt(
             self.ctx.goal_nl, list(self.executed), step,
             failure_text(self.cfg.feedback, name, list(args), cause),
-            _actions_desc(self.ctl.dom), self.cfg.few_shot)
+            _actions_desc(self.ctl.dom), self.cfg.few_shot, retry_feedback=self.rejection)
         self.ctl.log("llm_prompt", content=content, prompt=prompt)
         try:
             response = self.ctx.llm.ask(content, prompt)
@@ -102,7 +118,11 @@ class _Baseline:
             return None
         self.ctl.log("llm_response", text=response)
         actions = parse_cape(response)
-        if not actions or not all(self.valid(a) for a in actions):
+        reason = self.reject(actions)
+        if reason is not None:
+            shown = " ".join(actions) if actions else " ".join(response.split())[:200]
+            self.rejection = cape_retry_text(shown, reason)
+            self.ctl.log("correction_rejected", reason=reason)
             return None
         return actions
 
@@ -133,6 +153,7 @@ class _Baseline:
             if not can_fix:
                 return False
             fix = None
+            self.rejection = None  # a new failure: no feedback from older attempts
             while fix is None and self.attempts.get(step, 0) < limit \
                     and self.total_attempts < cap:
                 fix = self.correct(step, out)
