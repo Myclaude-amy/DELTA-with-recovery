@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential cmake git wget curl ca-certificates \
         flex bison python3 \
         libvulkan1 vulkan-tools mesa-vulkan-drivers \
-        libgl1 libglib2.0-0 pciutils \
+        libgl1 libegl1 libglib2.0-0 pciutils \
     && rm -rf /var/lib/apt/lists/*
 
 # Python 3.8 (same as DELTA README)
@@ -37,5 +37,7 @@ RUN git clone https://github.com/ronuchit/pddlgym_planners.git /opt/pddlgym_plan
     && pip install --no-cache-dir -e /opt/pddlgym_planners \
     && python -c "from pddlgym_planners.fd import FD; FD()"
 
+# The repo is bind-mounted with the host user as owner; let root use git on it
+RUN git config --global --add safe.directory /workspace
 WORKDIR /workspace
 CMD ["bash"]

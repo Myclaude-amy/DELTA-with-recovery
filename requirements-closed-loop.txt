@@ -1,3 +1,5 @@
 ai2thor>=5.0
 prior
 pytest
+# openai==1.43.0 passes proxies= to httpx, removed in httpx 0.28
+httpx<0.28
