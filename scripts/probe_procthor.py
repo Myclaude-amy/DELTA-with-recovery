@@ -70,13 +70,57 @@ def go_near(controller, object_id, what="teleport"):
     raise RuntimeError("%s failed: %s" % (what, last.metadata.get("errorMessage", "") if last else "no pose"))
 
 
-def run_check(results, key, fn):
+OPEN_PREFERRED = ["Cabinet", "Drawer", "Fridge", "Microwave"]
+
+
+def run_check(results, key, fn, extra=None):
     try:
         fn()
         results[key] = {"ok": True, "error": ""}
     except Exception as e:  # noqa: BLE001
         results[key] = {"ok": False, "error": "%s: %s" % (type(e).__name__, e)}
+    if extra is not None and extra.get(key):
+        results[key].update(extra[key])
         traceback.print_exc()
+
+
+def reachable_candidates(controller, types, exclude_in=None):
+    """Pickupable objects of the given types, those not inside a closed openable first."""
+    by_id = {o["objectId"]: o for o in objs(controller)}
+
+    def in_closed(o):
+        for pid in (o.get("parentReceptacles") or []):
+            p = by_id.get(pid)
+            if p is not None and p.get("openable") and not p.get("isOpen"):
+                return True
+        return False
+
+    def in_excluded(o):
+        return bool(exclude_in) and any(
+            by_id.get(pid) is not None and by_id[pid]["objectType"] in exclude_in
+            for pid in (o.get("parentReceptacles") or []))
+
+    cands = [o for o in sorted(by_id.values(), key=lambda x: x["objectId"])
+             if o["objectType"] in types and o.get("pickupable")]
+    good = [o for o in cands if not in_closed(o) and not in_excluded(o)]
+    rest = [o for o in cands if o not in good]
+    return good + rest
+
+
+def pick_up_any(controller, extra_key_store=None):
+    """Try several candidates until PickupObject succeeds; return the held object."""
+    errors = []
+    for o in reachable_candidates(controller, PICKUP_TYPES)[:8]:
+        try:
+            pick_up(controller, o)
+            cur = get(controller, o["objectId"])
+            if cur is None or not cur.get("isPickedUp"):
+                raise RuntimeError("isPickedUp not set after PickupObject")
+            return cur
+        except Exception as e:  # noqa: BLE001
+            errors.append("%s: %s" % (o["objectId"], e))
+    raise RuntimeError("no candidate could be picked up; tried: %s" % " | ".join(errors) if errors
+                       else "no pickupable object of needed types in house")
 
 
 def pick_up(controller, obj):
@@ -98,15 +142,12 @@ def put_on(controller, held_id, receptacle_id):
 def run_checks(controller):
     results = {}
     state = {}
+    extra = {}
 
     def t_pickup():
-        o = find(controller, pred=lambda x: x["objectType"] in PICKUP_TYPES and x.get("pickupable"))
-        if o is None:
-            raise RuntimeError("no pickupable object of needed types in house")
-        state["pick_id"] = o["objectId"]
-        pick_up(controller, o)
-        if get(controller, o["objectId"]) is None or not get(controller, o["objectId"]).get("isPickedUp"):
-            raise RuntimeError("isPickedUp not set after PickupObject")
+        cur = pick_up_any(controller)
+        state["pick_id"] = cur["objectId"]
+        extra["PickupObject"] = {"object": cur["objectId"], "objectType": cur["objectType"]}
 
     def t_put(receptacle_type, key):
         def inner():
@@ -119,19 +160,25 @@ def run_checks(controller):
                     held = o
                     break
             if held is None:
-                o = find(controller, pred=lambda x: x["objectType"] in PICKUP_TYPES and x.get("pickupable"))
-                if o is None:
-                    raise RuntimeError("no pickupable object")
-                pick_up(controller, o)
-                held = get(controller, o["objectId"])
+                held = pick_up_any(controller)
+            extra[key] = {"object": held["objectId"], "objectType": held["objectType"]}
             put_on(controller, held["objectId"], r["objectId"])
         return inner
 
     def t_open():
-        o = find(controller, pred=lambda x: x.get("openable") and not x.get("isOpen"))
+        def closed_rec(x):
+            return x.get("openable") and x.get("receptacle") and not x.get("isOpen")
+        o = None
+        for t in OPEN_PREFERRED:
+            o = find(controller, t, pred=closed_rec)
+            if o is not None:
+                break
         if o is None:
-            raise RuntimeError("no closed openable object")
+            o = find(controller, pred=closed_rec)
+        if o is None:
+            raise RuntimeError("no closed openable receptacle")
         state["open_id"] = o["objectId"]
+        extra["OpenObject"] = {"object": o["objectId"], "objectType": o["objectType"]}
         go_near(controller, o["objectId"])
         step_ok(controller.step(action="OpenObject", objectId=o["objectId"]), "OpenObject")
         if not get(controller, o["objectId"]).get("isOpen"):
@@ -146,12 +193,25 @@ def run_checks(controller):
         if get(controller, oid).get("isOpen"):
             raise RuntimeError("isOpen True after CloseObject")
 
+    def pick_dirtyable(avoid_id):
+        by_id = {x["objectId"]: x for x in objs(controller)}
+
+        def in_garbage(x):
+            return any(by_id.get(p) is not None and by_id[p]["objectType"] == "GarbageCan"
+                       for p in (x.get("parentReceptacles") or []))
+        cands = [x for x in sorted(by_id.values(), key=lambda x: x["objectId"])
+                 if x.get("dirtyable") and x["objectId"] != avoid_id and not in_garbage(x)]
+        pref = [x for x in cands if x["objectType"] in DIRTYABLE_TYPES]
+        rest = [x for x in cands if x["objectType"] not in DIRTYABLE_TYPES]
+        lst = pref + rest
+        return lst[0] if lst else None
+
     def t_dirty():
-        o = find(controller, pred=lambda x: x.get("dirtyable") and x["objectType"] in DIRTYABLE_TYPES) \
-            or find(controller, pred=lambda x: x.get("dirtyable"))
+        o = pick_dirtyable(None)
         if o is None:
             raise RuntimeError("no dirtyable object")
         state["dirty_id"] = o["objectId"]
+        extra["DirtyObject"] = {"object": o["objectId"], "objectType": o["objectType"]}
         go_near(controller, o["objectId"])
         step_ok(controller.step(action="DirtyObject", objectId=o["objectId"]), "DirtyObject")
         if not get(controller, o["objectId"]).get("isDirty"):
@@ -160,7 +220,14 @@ def run_checks(controller):
     def t_faucet():
         oid = state.get("dirty_id")
         if oid is None:
-            raise RuntimeError("DirtyObject check did not select an object")
+            o = pick_dirtyable(None)
+            if o is None:
+                raise RuntimeError("no dirtyable object")
+            oid = o["objectId"]
+            go_near(controller, oid)
+            step_ok(controller.step(action="DirtyObject", objectId=oid), "DirtyObject")
+            state["dirty_id"] = oid
+        extra["Faucet_cleans"] = {"object": oid, "objectType": get(controller, oid)["objectType"]}
         sink = find(controller, "SinkBasin")
         if sink is None:
             raise RuntimeError("no SinkBasin")
@@ -189,12 +256,11 @@ def run_checks(controller):
         controller.step(action="ToggleObjectOff", objectId=faucet["objectId"])
 
     def t_clean():
-        o = find(controller, pred=lambda x: x.get("dirtyable") and x["objectType"] in DIRTYABLE_TYPES
-                 and x["objectId"] != state.get("dirty_id")) \
-            or find(controller, pred=lambda x: x.get("dirtyable"))
+        o = pick_dirtyable(state.get("dirty_id")) or pick_dirtyable(None)
         if o is None:
             raise RuntimeError("no dirtyable object")
         oid = o["objectId"]
+        extra["CleanObject"] = {"object": oid, "objectType": o["objectType"]}
         go_near(controller, oid)
         step_ok(controller.step(action="DirtyObject", objectId=oid), "DirtyObject")
         if not get(controller, oid).get("isDirty"):
@@ -204,14 +270,14 @@ def run_checks(controller):
         if get(controller, oid).get("isDirty"):
             raise RuntimeError("isDirty True after CleanObject")
 
-    run_check(results, "PickupObject", t_pickup)
-    run_check(results, "PutObject_DiningTable", t_put("DiningTable", "PutObject_DiningTable"))
-    run_check(results, "PutObject_GarbageCan", t_put("GarbageCan", "PutObject_GarbageCan"))
-    run_check(results, "OpenObject", t_open)
-    run_check(results, "CloseObject", t_close)
-    run_check(results, "DirtyObject", t_dirty)
-    run_check(results, "Faucet_cleans", t_faucet)
-    run_check(results, "CleanObject", t_clean)
+    run_check(results, "PickupObject", t_pickup, extra)
+    run_check(results, "PutObject_DiningTable", t_put("DiningTable", "PutObject_DiningTable"), extra)
+    run_check(results, "PutObject_GarbageCan", t_put("GarbageCan", "PutObject_GarbageCan"), extra)
+    run_check(results, "OpenObject", t_open, extra)
+    run_check(results, "CloseObject", t_close, extra)
+    run_check(results, "DirtyObject", t_dirty, extra)
+    run_check(results, "Faucet_cleans", t_faucet, extra)
+    run_check(results, "CleanObject", t_clean, extra)
     for k in CHECK_KEYS:
         results.setdefault(k, {"ok": False, "error": "not run"})
     return results
