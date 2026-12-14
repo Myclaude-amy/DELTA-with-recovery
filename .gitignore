@@ -7,4 +7,4 @@ result/*
 !result/.gitkeep
 VAL/
 .env
-*.bsub
+*.bsubdocs/superpowers/conversation-log.md
