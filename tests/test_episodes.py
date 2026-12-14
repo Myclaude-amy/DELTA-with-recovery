@@ -160,3 +160,19 @@ def test_static_facts():
     n3 = NameMap(no_hamper, [r.name for r in sim.rooms()])
     f3 = static_facts(laundry, no_hamper, n3, sim.rooms(), sim.neighbors())
     assert ("item_is_laundry_target", "bed_1") in f3
+
+
+def test_setup_dirty_uses_force_action():
+    # AI2-THOR rejects DirtyObject on objects the agent cannot see unless forced
+    sim, names, objs = build()
+    seen = 0
+    for dom in ("clean", "laundry"):
+        for s in range(5):
+            e = make_episode(dom, "h1", objs, names, sim.rooms(), s)
+            for a in e.setup:
+                if a["action"] == "DirtyObject":
+                    seen += 1
+                    assert a.get("forceAction") is True, a
+            sim.reset(e.setup)  # FakeSim accepts and ignores forceAction
+            assert any(o.get("isDirty") for o in sim.objects())
+    assert seen

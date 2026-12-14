@@ -90,7 +90,8 @@ def make_episode(domain: str, house_id: str, objects: List[dict], names: NameMap
                           "position": pt})
             goal.append("(item_in %s %s)" % (names.to_pddl(o["objectId"]), can))
         for o in rng.sample(dishes, min(2, len(dishes))):
-            setup.append({"action": "DirtyObject", "objectId": o["objectId"]})
+            setup.append({"action": "DirtyObject", "objectId": o["objectId"],
+                          "forceAction": True})
             goal.append("(not (item_dirty %s))" % names.to_pddl(o["objectId"]))
     elif domain == "laundry":
         linen = [o for o in _of_type(objects, _LINEN_TYPES) if o.get("dirtyable")]
@@ -100,7 +101,8 @@ def make_episode(domain: str, house_id: str, objects: List[dict], names: NameMap
         tgt = names.to_pddl(targets[0]["objectId"])
         for o in rng.sample(linen, rng.randint(1, min(2, len(linen)))):
             n = names.to_pddl(o["objectId"])
-            setup.append({"action": "DirtyObject", "objectId": o["objectId"]})
+            setup.append({"action": "DirtyObject", "objectId": o["objectId"],
+                          "forceAction": True})
             goal.append("(not (item_dirty %s))" % n)
             goal.append("(item_on %s %s)" % (n, tgt))
     else:
