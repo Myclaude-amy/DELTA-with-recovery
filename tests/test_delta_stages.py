@@ -1,0 +1,57 @@
+from __future__ import annotations
+
+import os
+import subprocess
+
+from closed_loop import delta_stages
+from closed_loop.delta_stages import (EXAMPLE_FOR, StageOutputs, cache_path,
+                                      load_or_run, run_stages)
+from tests.helpers import ROOT, FakeChainModel, domain_text
+
+SG = {"name": "s", "rooms": {"kitchen_1": {"items": {"plate": {"accessible": True, "affordance": [], "state": "free"},
+                                                        "junk": {"accessible": True, "affordance": [], "state": "free"}}}},
+      "agents": {"robot": {"room": "kitchen_1"}}}
+
+DOMAIN = "Sure:\n```\n(define (domain thor_dining)\n (:requirements :strips)\n)\n```"
+PRUNE = "Keep these: ['plate', 'diningtable']"
+PROBLEM = "```\n(define (problem p)\n (:domain thor_dining)\n (:goal (and)))\n```"
+DECOMP = "```\n(:goal (and (a)))\n```\n```\n(:goal (and (b)))\n```\n"
+
+
+def test_run_stages_with_fake_model():
+    model = FakeChainModel([DOMAIN, PRUNE, PROBLEM, DECOMP])
+    out = run_stages(model, "thor_laundry", "thor_dining", SG, SG,
+                     domain_text("thor_laundry"), "(define (problem x))", "set the table")
+    assert out.domain_text.lstrip().startswith("(define (domain thor_dining)")
+    assert out.item_keep == ["plate", "diningtable"]
+    assert out.problem_text.lstrip().startswith("(define (problem p)")
+    assert len(out.subgoals) == 2
+    assert set(out.seconds) == {"domain", "prune", "problem", "decompose"}
+    assert out.tokens > 0
+    assert len(model.prompts) == 4 and len(model.chain) == 2 + 3 + 4
+
+
+def test_example_pairing():
+    assert EXAMPLE_FOR == {"thor_dining": "thor_laundry", "thor_clean": "thor_dining",
+                           "thor_laundry": "thor_clean"}
+
+
+def test_cache_hit_skips_llm(tmp_path):
+    calls = []
+    out = StageOutputs("d", ["a"], "p", ["s"], {"domain": 1.0}, 5)
+
+    def fn():
+        calls.append(1)
+        return out
+
+    a = load_or_run(str(tmp_path), "gpt-4o/x", "thor_dining", "h1", 0, fn)
+    b = load_or_run(str(tmp_path), "gpt-4o/x", "thor_dining", "h1", 0, fn)
+    assert a == b == out and len(calls) == 1
+    p = cache_path(str(tmp_path), "gpt-4o/x", "thor_dining", "h1", 0)
+    assert os.path.isfile(p)
+
+
+def test_original_delta_untouched():
+    rc = subprocess.call(["git", "diff", "--quiet", "--", "delta.py", "planner.py", "prompt.py", "llm",
+                          "data/pddl/domain", "data/pddl/problem"], cwd=ROOT)
+    assert rc == 0

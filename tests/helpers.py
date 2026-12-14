@@ -95,3 +95,35 @@ def make_context(domain: str = "thor_dining", subgoals: Sequence[str] = (),
         llm_domain_text=llm_domain_text if llm_domain_text is not None else ref_text,
         ref_domain=ref, problem=problem, subgoals=subgoals, goal_nl=goal_nl,
         gt_goal=gt, log=[])
+
+
+class FakeChainModel:
+    """Model-interface fake (llm/llm.py): canned responses in order, records prompts."""
+
+    def __init__(self, responses) -> None:
+        self.responses = list(responses)
+        self.prompts = []  # type: list
+        self.chain = []  # type: list
+        self.resets = 0
+
+    def reset(self) -> None:
+        self.chain = []
+        self.resets += 1
+
+    def init_prompt_chain(self, content, prompt) -> None:
+        assert not self.chain, "chain must be empty"
+        self.chain = [("system", content), ("user", prompt)]
+        self.prompts.append(prompt)
+
+    def update_prompt_chain(self, content, prompt) -> None:
+        self.chain.append(("user", prompt))
+        self.prompts.append(prompt)
+
+    def update_prompt_chain_w_response(self, response) -> None:
+        self.chain.append(("assistant", response))
+
+    def query_msg_chain(self) -> str:
+        return self.responses.pop(0)
+
+    def count_tokens(self, s) -> int:
+        return len(s.split())

@@ -1,0 +1,126 @@
+from __future__ import annotations
+
+"""DELTA Stage 1-4 (domain, prune, problem, decompose) on one prompt chain, with caching.
+
+Mirrors the ``--experiment all`` path of delta.py; delta.py itself is untouched.
+"""
+
+import json
+import os
+import re
+import time
+from dataclasses import asdict, dataclass
+from typing import Callable, Dict, List
+
+# in-context example domain used for each query domain
+EXAMPLE_FOR = {
+    "thor_dining": "thor_laundry",
+    "thor_clean": "thor_dining",
+    "thor_laundry": "thor_clean",
+}
+
+
+@dataclass
+class StageOutputs:
+    domain_text: str
+    item_keep: List[str]
+    problem_text: str
+    subgoals: List[str]
+    seconds: Dict[str, float]
+    tokens: int
+
+
+def _extract_pddl(response: str) -> str:
+    """Same logic as llm_utils.export_result, but returns the string."""
+    if "```" in response:
+        response = response.split("```")[1]
+    start_idx = response.find("(define")
+    if start_idx != 0 and response[0:start_idx] != "\n":
+        response = response.replace(response[0:start_idx], "")
+    return response
+
+
+def run_stages(llm, domain_exp_name: str, domain_qry_name: str, sg_exp: dict, sg_qry: dict,
+               ref_domain_exp_text: str, problem_exp_text: str, goal_qry: str) -> StageOutputs:
+    import prompt as p  # lazy: prompt.py imports heavy utils at module level
+    from data import example
+    from data.scene_graph import extract_accessible_items_from_sg, prune_sg_with_item
+    from llm import llm_utils
+
+    exp = example.get_example(domain_exp_name)
+    qry = example.get_example(domain_qry_name)
+    goal_exp = exp["goal"]
+    item_keep_exp = exp["item_keep"]
+
+    llm.reset()
+    seconds = {}  # type: Dict[str, float]
+    tokens = 0
+
+    def query(label, content, prompt, first):
+        nonlocal tokens
+        if first:
+            llm.init_prompt_chain(content, prompt)
+        else:
+            llm.update_prompt_chain(content, prompt)
+        t0 = time.time()
+        response = llm.query_msg_chain()
+        seconds[label] = time.time() - t0
+        tokens += llm.count_tokens(prompt) + llm.count_tokens(response)
+        return response
+
+    # Stage 1: domain
+    content, prompt = p.nl_2_pddl_domain(ref_domain_exp_text, domain_qry_name, exp["add_obj"], qry["add_obj"],
+                                         exp["add_act"], qry["add_act"])
+    resp = query("domain", content, prompt, True)
+    domain_text = _extract_pddl(resp)
+    llm.update_prompt_chain_w_response(resp)
+
+    # Stage 2: prune items
+    items_exp = extract_accessible_items_from_sg(sg_exp)
+    items_qry = extract_accessible_items_from_sg(sg_qry)
+    content, prompt = p.nl_prune_item(items_exp, items_qry, goal_exp, goal_qry, item_keep_exp,
+                                      ref_domain_exp_text, domain_text)
+    resp = query("prune", content, prompt, False)
+    item_keep = llm_utils.export_obj_list(resp)
+    llm.update_prompt_chain_w_response(resp)
+    scene_exp = prune_sg_with_item(sg_exp, item_keep_exp)
+    scene_qry = prune_sg_with_item(sg_qry, item_keep)
+
+    # Stage 3: problem
+    content, prompt = p.sg_2_pddl_problem(domain_exp_name, ref_domain_exp_text, problem_exp_text,
+                                          scene_exp, scene_qry, goal_exp, goal_qry, domain_text,
+                                          domain_qry_name)
+    resp = query("problem", content, prompt, False)
+    problem_text = _extract_pddl(resp)
+    llm.update_prompt_chain_w_response(resp)
+
+    # Stage 4: decompose
+    content, prompt = p.decompose_problem_chain(goal_exp, exp["subgoal"], exp["subgoal_pddl"], item_keep_exp,
+                                                goal_qry, problem_exp_text, item_keep, problem_text,
+                                                domain_text, False)
+    resp = query("decompose", content, prompt, False)
+    subgoals = llm_utils.export_subgoal_list(resp)
+    llm.update_prompt_chain_w_response(resp)
+
+    return StageOutputs(domain_text, list(item_keep), problem_text, subgoals, seconds, tokens)
+
+
+def cache_path(cache_dir: str, model: str, domain: str, house_id: str, episode_seed: int) -> str:
+    def safe(s):
+        return re.sub(r"[^A-Za-z0-9._-]+", "_", str(s))
+
+    name = "%s__%s__%s__seed%d.json" % (safe(model), safe(domain), safe(house_id), int(episode_seed))
+    return os.path.join(cache_dir, name)
+
+
+def load_or_run(cache_dir: str, model: str, domain: str, house_id: str, episode_seed: int,
+                fn: Callable[[], StageOutputs]) -> StageOutputs:
+    path = cache_path(cache_dir, model, domain, house_id, episode_seed)
+    if os.path.isfile(path):
+        with open(path) as f:
+            return StageOutputs(**json.load(f))
+    out = fn()
+    os.makedirs(cache_dir, exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(asdict(out), f, indent=2)
+    return out
