@@ -141,6 +141,49 @@ def gt_problem(spec: EpisodeSpec, ref_domain: Domain, init: Set[Atom],
         domain=ref_domain.name, objects=objs, init=set(init), goal=goal))
 
 
+# unobserved static predicates of the reference domains -> THOR objectTypes
+_TYPE_PREDICATES = {
+    "item_is_dining_table": ("DiningTable",),
+    "item_is_sink": ("SinkBasin",),
+    "item_is_rubbish_bin": ("GarbageCan",),
+    "item_is_laundry_target": ("LaundryHamper",),
+}
+
+
+def static_facts(ref_domain: Domain, objects: List[dict], names: NameMap,
+                 rooms: List[Room], neighbors) -> Set[Atom]:
+    """Static (never observed) facts of the reference domain for this house.
+
+    neighbor (both directions), item_pickable (pickupable), item_accessible
+    (every named object), item_openable (openable) and the item_is_* type
+    predicates; item_is_laundry_target falls back to Bed when the house has no
+    LaundryHamper. Only predicates declared in ``ref_domain`` are returned.
+    ``rooms`` is accepted for symmetry with the other builders (neighbors
+    already name the rooms)."""
+    facts = set()  # type: Set[Atom]
+    for a, b in neighbors:
+        facts.add(("neighbor", a, b))
+        facts.add(("neighbor", b, a))
+    types = {o["objectType"] for o in objects}
+    type_preds = dict(_TYPE_PREDICATES)
+    if "LaundryHamper" not in types:
+        type_preds["item_is_laundry_target"] = ("Bed",)
+    for o in objects:
+        try:
+            n = names.to_pddl(o["objectId"])
+        except KeyError:
+            continue
+        facts.add(("item_accessible", n))
+        if o.get("pickupable"):
+            facts.add(("item_pickable", n))
+        if o.get("openable"):
+            facts.add(("item_openable", n))
+        for pred, otypes in type_preds.items():
+            if o["objectType"] in otypes:
+                facts.add((pred, n))
+    return {f for f in facts if f[0] in ref_domain.predicates}
+
+
 def save_episodes(specs: List[EpisodeSpec], path: str) -> None:
     with open(path, "w") as f:
         json.dump([asdict(s) for s in specs], f, indent=2)

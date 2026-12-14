@@ -1,0 +1,122 @@
+[
+ {
+  "objectId": "ButterKnife|1",
+  "objectType": "ButterKnife",
+  "position": {
+   "x": 2.0,
+   "y": 0.9,
+   "z": 2.0
+  },
+  "parentReceptacles": [],
+  "receptacleObjectIds": [],
+  "pickupable": true,
+  "receptacle": false,
+  "openable": false,
+  "isOpen": false,
+  "dirtyable": false,
+  "isDirty": false,
+  "toggleable": false,
+  "isToggled": false,
+  "isPickedUp": false
+ },
+ {
+  "objectId": "Spoon|1",
+  "objectType": "Spoon",
+  "position": {
+   "x": 2.2,
+   "y": 0.9,
+   "z": 2.0
+  },
+  "parentReceptacles": [],
+  "receptacleObjectIds": [],
+  "pickupable": true,
+  "receptacle": false,
+  "openable": false,
+  "isOpen": false,
+  "dirtyable": false,
+  "isDirty": false,
+  "toggleable": false,
+  "isToggled": false,
+  "isPickedUp": false
+ },
+ {
+  "objectId": "Candle|1",
+  "objectType": "Candle",
+  "position": {
+   "x": 2.4,
+   "y": 0.9,
+   "z": 2.0
+  },
+  "parentReceptacles": [],
+  "receptacleObjectIds": [],
+  "pickupable": true,
+  "receptacle": false,
+  "openable": false,
+  "isOpen": false,
+  "dirtyable": false,
+  "isDirty": false,
+  "toggleable": false,
+  "isToggled": false,
+  "isPickedUp": false
+ },
+ {
+  "objectId": "Bowl|1",
+  "objectType": "Bowl",
+  "position": {
+   "x": 2.0,
+   "y": 0.9,
+   "z": 3.0
+  },
+  "parentReceptacles": [],
+  "receptacleObjectIds": [],
+  "pickupable": true,
+  "receptacle": false,
+  "openable": false,
+  "isOpen": false,
+  "dirtyable": true,
+  "isDirty": false,
+  "toggleable": false,
+  "isToggled": false,
+  "isPickedUp": false
+ },
+ {
+  "objectId": "Newspaper|1",
+  "objectType": "Newspaper",
+  "position": {
+   "x": 6.0,
+   "y": 0.9,
+   "z": 3.0
+  },
+  "parentReceptacles": [],
+  "receptacleObjectIds": [],
+  "pickupable": true,
+  "receptacle": false,
+  "openable": false,
+  "isOpen": false,
+  "dirtyable": false,
+  "isDirty": false,
+  "toggleable": false,
+  "isToggled": false,
+  "isPickedUp": false
+ },
+ {
+  "objectId": "Towel|1",
+  "objectType": "Towel",
+  "position": {
+   "x": 6.0,
+   "y": 0.9,
+   "z": 2.0
+  },
+  "parentReceptacles": [],
+  "receptacleObjectIds": [],
+  "pickupable": true,
+  "receptacle": false,
+  "openable": false,
+  "isOpen": false,
+  "dirtyable": true,
+  "isDirty": false,
+  "toggleable": false,
+  "isToggled": false,
+  "isPickedUp": false
+ }
+]

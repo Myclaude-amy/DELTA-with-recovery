@@ -128,3 +128,35 @@ def test_non_dirtyable_never_chosen_and_none_if_only_those():
         o["dirtyable"] = False
     assert make_episode("laundry", "h1", nd, names, sim.rooms(), 0) is None
     assert make_episode("clean", "h1", nd, names, sim.rooms(), 0) is None
+
+
+def test_static_facts():
+    from closed_loop.episodes import static_facts
+    sim, names, objs = build()
+    with open(os.path.join(DOM, "thor_laundry_domain.pddl")) as f:
+        laundry = parse_domain(f.read())
+    with open(os.path.join(DOM, "thor_clean_domain.pddl")) as f:
+        clean = parse_domain(f.read())
+    facts = static_facts(laundry, sim.objects(), names, sim.rooms(), sim.neighbors())
+    assert ("neighbor", "kitchen_1", "livingroom_1") in facts
+    assert ("neighbor", "livingroom_1", "kitchen_1") in facts
+    assert ("item_pickable", "plate_1") in facts
+    assert ("item_pickable", "diningtable_1") not in facts
+    assert ("item_accessible", "diningtable_1") in facts
+    assert ("item_is_laundry_target", "laundryhamper_1") in facts
+    assert ("item_is_sink", "sinkbasin_1") in facts
+    assert all(f[0] in laundry.predicates for f in facts)
+    assert not any(f[0] == "item_is_rubbish_bin" for f in facts)
+    cf = static_facts(clean, sim.objects(), names, sim.rooms(), sim.neighbors())
+    assert ("item_is_rubbish_bin", "garbagecan_1") in cf
+    assert ("item_openable", "cabinet_1") in cf or "item_openable" not in clean.predicates
+    # Bed is the laundry target only when the house has no hamper
+    bed = extra("Bed|1", "Bed", 10.0, 1.0, pickupable=False, receptacle=True)
+    with_bed = sim.objects() + [bed]
+    n2 = NameMap(with_bed, [r.name for r in sim.rooms()])
+    f2 = static_facts(laundry, with_bed, n2, sim.rooms(), sim.neighbors())
+    assert ("item_is_laundry_target", "bed_1") not in f2
+    no_hamper = [o for o in with_bed if o["objectType"] != "LaundryHamper"]
+    n3 = NameMap(no_hamper, [r.name for r in sim.rooms()])
+    f3 = static_facts(laundry, no_hamper, n3, sim.rooms(), sim.neighbors())
+    assert ("item_is_laundry_target", "bed_1") in f3

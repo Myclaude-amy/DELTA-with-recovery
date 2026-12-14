@@ -112,3 +112,67 @@ This package depends on an open-source dataset and several open-source software.
   year={2024}
 }
 ```
+
+## Closed-loop re-planning (AI2-THOR)
+
+`delta_closed_loop.py` runs DELTA's subgoals in AI2-THOR / ProcTHOR-10k houses, verifies each subgoal against the observed simulator state and, on failure, recovers in tiers: **L1** retry the failed action from another approach pose, **L2** sync `:init` with the observation and re-plan the subgoal, **L3** ask the LLM (CAPE-style prompt) to re-decompose the remaining subgoals. Two baselines are included: open-loop DELTA (`--method open`) and CAPE corrective re-prompting (`--method cape`). The original `delta.py` is unchanged.
+
+#### Installation
+
+On a GPU machine, in the same Python 3.8 environment as DELTA (`requirements.txt`, pddlgym_planners and VAL as above):
+
+```
+pip install -r requirements-closed-loop.txt   # ai2thor, prior, pytest
+```
+
+`Validate` (VAL) must be on `PATH` for the `VALValid` column. The tests need no GPU, simulator or LLM key: `pytest -q`.
+
+#### Probing ProcTHOR
+
+Check that the needed object types and simulator actions behave as expected (writes `result/probe/probe.json` and sample fixtures):
+
+```
+python scripts/probe_procthor.py --n-houses 50
+```
+
+#### Running
+
+```
+python delta_closed_loop.py --method closed --domain dining --houses 20 -m gpt-4o
+bash scripts/run_closed_loop.sh        # open, cape, closed + 5 ablations for all three domains
+```
+
+Main options (`python delta_closed_loop.py -h` for all):
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--method {closed,open,cape}` | `closed` | closed-loop recovery, open-loop DELTA, or CAPE |
+| `--domain {dining,clean,laundry}` | `dining` | task domain (reference domain `data/pddl/domain/thor_<domain>_domain.pddl`) |
+| `--houses N` / `--episodes-per-house K` / `--seed S` | `20` / `1` / `0` | the first N houses of `--split` (default `test`) that contain the domain's objects; K generated episodes each |
+| `--example-house I` | `0` | ProcTHOR **train** house used for the in-context example (example domain: dining←laundry, clean←dining, laundry←clean); if the example domain does not fit it, the next train houses are tried |
+| `--tiers` | `1,2,3` | enabled recovery tiers (ablations: `3`, `2,3`) |
+| `--feedback {success,implicit,explicit}` | `explicit` | failure feedback detail in the L3 / CAPE prompt |
+| `--no-few-shot` | off | drop the few-shot example from the L3 / CAPE prompt |
+| `--max-retries` / `--max-replans` / `--max-redecomp` | `2` / `2` / `3` | L1 / L2 / L3 caps |
+| `-m/--model`, `-t/--temperature`, `--top-p` | `gpt-4o`, `0`, `1` | LLM (same choices as `delta.py`) |
+| `--cache-dir` | `result/cache` | Stage 1–4 outputs are cached in `<cache-dir>/<model>_t<temperature>_ex<example-house>/` and shared by all methods and ablations |
+| `--sim {thor,fake}` | `thor` | `fake` runs the whole pipeline on the mini test fixtures with canned LLM responses (smoke test, no GPU) |
+
+Smoke test without GPU or LLM key:
+
+```
+python delta_closed_loop.py --sim fake --method closed --domain dining --houses 1 \
+    --fake-llm-responses tests/fixtures/fake_llm_dining.json --out /tmp/cl_smoke
+```
+
+The `--fake-llm-responses` JSON is `{"stages": [domain, prune, problem, decompose], "recovery": [...]}`: `stages` are the four raw Stage 1–4 responses in order (a plain list of four strings is also accepted), `recovery` (optional, default empty) the responses returned in order to L3 / CAPE prompts. In fake mode the mini house is `tests/fixtures/mini_house.json` with `mini_metadata.json` plus `mini_extra_objects.json`, it serves as both example and query house, and the cache lives inside the run directory.
+
+#### Output
+
+Each run writes `<out>/<timestamp>/`:
+
+- `log.csv`: one row per episode with columns `Episode, House, Domain, Method, Tiers, Feedback, FewShot, LLM, Success, DomainError, VALValid, SubgoalsTotal, SubgoalsCompleted, FailExecution, FailInfeasible, FailPDDL, L1Triggered, L1Succeeded, L2Triggered, L2Succeeded, L3Triggered, L3Succeeded, LLMCalls, LLMTokens, LLMSeconds, PlanSeconds, ActionsExecuted, AllActionsSucceeded`. `Success` means the final observed state satisfies the episode's ground-truth goal. `LLMCalls/LLMTokens/LLMSeconds` count recovery calls only (Stage 1–4 tokens and seconds are in `stages.json`). `VALValid` (thor only) validates the plan with VAL against the reference domain and the ground-truth problem: the concatenated subgoal plans for `open`, the successfully executed actions for `closed`/`cape`.
+- `e_<idx>/`: `scene_graph.json`, `stages.json` (Stage 1–4 outputs), `episode.json` (episode spec incl. `gt_goal`), `events.jsonl` (plans, AI2-THOR actions and errors, syncs, prompts and responses, final observation), `result.json`, plus `gt_problem.pddl` (and `val.plan` in thor mode).
+- `skipped.jsonl`: episodes whose setup failed in the simulator or that raised an error (`{episode, house, reason}`); they have no `log.csv` row.
+
+At the end the script prints `Success rate: xx.xx%`, `Domain error rate: xx.xx%` and `Skipped: N`.

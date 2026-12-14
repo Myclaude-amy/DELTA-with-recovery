@@ -70,3 +70,18 @@ def test_example_item_keep_resolved_against_scene_graph():
     prob = model.prompts[2]
     assert "plate_1" in prob and "plate_2" in prob and "diningtable_1" in prob
     assert "sofa_1" not in prob
+
+
+def test_cache_write_is_atomic(tmp_path):
+    out = StageOutputs("d", ["a"], "p", ["s"], {"domain": 1.0}, 5)
+    load_or_run(str(tmp_path), "m", "thor_dining", "h1", 0, lambda: out)
+    assert sorted(os.listdir(str(tmp_path))) == [os.path.basename(
+        cache_path(str(tmp_path), "m", "thor_dining", "h1", 0))]
+
+    def boom():
+        raise RuntimeError("llm down")
+
+    import pytest
+    with pytest.raises(RuntimeError):
+        load_or_run(str(tmp_path), "m", "thor_dining", "h2", 0, boom)
+    assert not os.path.exists(cache_path(str(tmp_path), "m", "thor_dining", "h2", 0))

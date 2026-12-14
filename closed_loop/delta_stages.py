@@ -148,6 +148,8 @@ def load_or_run(cache_dir: str, model: str, domain: str, house_id: str, episode_
             return StageOutputs(**json.load(f))
     out = fn()
     os.makedirs(cache_dir, exist_ok=True)
-    with open(path, "w") as f:
+    tmp = "%s.tmp%d" % (path, os.getpid())
+    with open(tmp, "w") as f:
         json.dump(asdict(out), f, indent=2)
+    os.replace(tmp, path)  # atomic: a crash never leaves a truncated cache file
     return out
