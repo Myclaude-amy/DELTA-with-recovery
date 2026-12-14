@@ -111,3 +111,57 @@ def test_domain_mismatch_short_circuits():
     assert res.domain_error and not res.success
     assert res.actions_executed == 0
     assert not events(ctx, "action")
+
+
+def _prune(*drop):
+    """edit_init + objects edit simulating Stage-2 pruning of ``drop``: no atom
+    mentions them and the LLM wrongly believes mug_1 lies openly in the room."""
+    def edit(init):
+        return {a for a in init
+                if not set(a[1:]) & set(drop) and a != ("item_inside", "mug_1")}
+    return edit
+
+
+def _pruned_ctx(*drop):
+    from tests.helpers import StrictPlanner
+    ctx = make_context("thor_clean", subgoals=[HAS_MUG], edit_init=_prune(*drop))
+    for n in drop:
+        del ctx.problem.objects[n]
+    ctx.planner = StrictPlanner()
+    return ctx
+
+
+def test_strict_planner_rejects_undeclared_objects():
+    from closed_loop.pddl_io import render_problem
+    from tests.helpers import StrictPlanner
+    ctx = make_context("thor_clean")
+    p = ctx.problem
+    p.init = set(p.init) | {("item_at", "unicorn_1", "kitchen_1")}
+    res = StrictPlanner().solve(ctx.llm_domain_text, render_problem(p), 10)
+    assert res.exit_code == 4 and "unicorn_1" in res.err_msg
+
+
+def test_l2_sync_declares_parent_of_pruned_receptacle():
+    ctx = _pruned_ctx("cabinet_1")
+    res = run_closed_loop(ctx, RecoveryConfig())
+    assert res.success, [e for e in ctx.log if e["event"] in ("plan", "failure")]
+    assert res.tier_succeeded.get(2) == 1 and res.llm_calls == 0
+    sync = events(ctx, "sync")[0]
+    assert sync["declared"] == ["cabinet_1"]
+    assert ctx.problem.objects["cabinet_1"] == "item"
+    replan = events(ctx, "plan")[-1]
+    assert replan["exit_code"] == 1
+    assert any(a.startswith("(open") for a in replan["plan"])
+    assert any(a.startswith("(pick_from") for a in replan["plan"])
+
+
+def test_sync_drops_atoms_over_undeclared_objects():
+    ctx = _pruned_ctx("cabinet_1", "cloth_1")
+    res = run_closed_loop(ctx, RecoveryConfig())
+    assert res.success
+    sync = events(ctx, "sync")[0]
+    assert sync["declared"] == ["cabinet_1"]  # cloth_1 is no parent of a declared item
+    assert not any("cloth_1" in a for a in sync["added"])
+    assert "cloth_1" not in ctx.problem.objects
+    for ev in events(ctx, "plan"):
+        assert ev["exit_code"] == 1, ev

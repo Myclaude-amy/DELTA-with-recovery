@@ -25,6 +25,7 @@ import traceback
 from dataclasses import dataclass, field
 from typing import Callable, Dict, FrozenSet, List, Optional, Set
 
+from closed_loop.episodes import static_facts
 from closed_loop.executor import ActionOutcome, Executor, check_alignment
 from closed_loop.naming import NameMap
 from closed_loop.observer import observe, sync_init
@@ -42,6 +43,9 @@ PROBLEM_ERRORS = ("unknown object", "unparseable action")
 _UNTRANSLATABLE = "untranslatable action"
 # synthetic exit code logged when the planner itself raised
 _PLANNER_EXCEPTION = -1
+# fixed agent name (Global Constraints) and the reference domains' item type
+AGENT = "robot"
+ITEM_TYPE = "item"
 
 
 @dataclass
@@ -187,10 +191,48 @@ class Controller:
         observed = self.observe()
         if observed is None:
             return None
-        self.believed, rep = sync_init(self.believed, observed, self.dom, self.ctx.ref_domain)
+        declared = self.declare_parents(observed)
+        objects = self.ctx.problem.objects
+        # the planner rejects atoms over objects the (pruned) problem does not declare
+        usable = {a for a in observed if all(x in objects or x == AGENT for x in a[1:])}
+        self.believed, rep = sync_init(self.believed, usable, self.dom, self.ctx.ref_domain)
+        if declared:
+            self.believed |= self.static_facts_for(declared)
         self.log("sync", removed=sorted(fmt_atom(a) for a in rep.removed),
-                 added=sorted(fmt_atom(a) for a in rep.added), kept=sorted(rep.kept))
+                 added=sorted(fmt_atom(a) for a in rep.added), kept=sorted(rep.kept),
+                 declared=sorted(declared))
         return observed
+
+    def declare_parents(self, observed: Set[Atom]) -> Set[str]:
+        """Declare (as ``item``) the observed direct parent receptacle of every
+        declared item when the LLM problem pruned it away; returns the new names.
+        Skipped when the LLM domain has no ``item`` type."""
+        if ITEM_TYPE not in self.dom.types:
+            return set()
+        objects = self.ctx.problem.objects
+        new = set()  # type: Set[str]
+        for a in observed:
+            if a[0] in ("item_in", "item_on") and len(a) == 3 \
+                    and a[1] in objects and a[2] not in objects:
+                new.add(a[2])
+        for n in new:
+            objects[n] = ITEM_TYPE
+        return new
+
+    def static_facts_for(self, new: Set[str]) -> Set[Atom]:
+        """Reference static facts mentioning ``new`` objects, restricted to the
+        LLM domain's predicates (matching arity) and to declared objects."""
+        sim = self.ctx.sim
+        try:
+            facts = static_facts(self.ctx.ref_domain, sim.objects(), self.ctx.names,
+                                 sim.rooms(), sim.neighbors())
+        except Exception as e:  # noqa: BLE001
+            self.log("observe_error", error="static facts: %s" % e)
+            return set()
+        objects = self.ctx.problem.objects
+        return {f for f in facts
+                if self.dom.predicates.get(f[0]) == len(f) - 1
+                and set(f[1:]) & new and all(x in objects for x in f[1:])}
 
     def apply_step(self, step: str) -> None:
         try:

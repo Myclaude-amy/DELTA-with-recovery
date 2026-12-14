@@ -10,8 +10,8 @@ from closed_loop.executor import Executor
 from closed_loop.llm_client import FakeLLM
 from closed_loop.naming import NameMap
 from closed_loop.observer import observe
-from closed_loop.pddl_io import Atom, Problem, parse_domain, parse_goal
-from closed_loop.planning import BFSPlanner
+from closed_loop.pddl_io import Atom, Problem, parse_domain, parse_goal, parse_problem
+from closed_loop.planning import BFSPlanner, PlanResult
 from closed_loop.recovery import EpisodeContext
 from sim.fake_sim import FakeSim
 
@@ -95,6 +95,22 @@ def make_context(domain: str = "thor_dining", subgoals: Sequence[str] = (),
         llm_domain_text=llm_domain_text if llm_domain_text is not None else ref_text,
         ref_domain=ref, problem=problem, subgoals=subgoals, goal_nl=goal_nl,
         gt_goal=gt, log=[])
+
+
+class StrictPlanner:
+    """BFSPlanner that, like Fast Downward via pddlgym, rejects a problem whose
+    :init/:goal mentions an object missing from :objects (exit code 4)."""
+
+    def __init__(self) -> None:
+        self.inner = BFSPlanner()
+
+    def solve(self, domain_text: str, problem_text: str, max_time: float = 60.0) -> PlanResult:
+        problem = parse_problem(problem_text)
+        for atom in list(problem.init) + [l.atom for l in problem.goal]:
+            for arg in atom[1:]:
+                if arg not in problem.objects:
+                    return PlanResult(None, 4, "Argument %s not in params" % arg)
+        return self.inner.solve(domain_text, problem_text, max_time)
 
 
 class FakeChainModel:
