@@ -85,3 +85,45 @@ def test_cache_write_is_atomic(tmp_path):
     with pytest.raises(RuntimeError):
         load_or_run(str(tmp_path), "m", "thor_dining", "h2", 0, boom)
     assert not os.path.exists(cache_path(str(tmp_path), "m", "thor_dining", "h2", 0))
+
+
+def test_bad_prune_response_returns_error_marker():
+    model = FakeChainModel([DOMAIN, "keep the plate", PROBLEM, DECOMP])
+    out = run_stages(model, "thor_laundry", "thor_dining", SG, SG,
+                     domain_text("thor_laundry"), "(define (problem x))", "set the table")
+    assert out.error.startswith("prune:")
+    assert out.domain_text.lstrip().startswith("(define (domain thor_dining)")
+    assert out.item_keep == [] and out.problem_text == "" and out.subgoals == []
+    assert len(model.prompts) == 2  # pipeline stopped after the bad response
+
+
+def test_api_error_retried_then_propagates():
+    import pytest
+
+    class Flaky(FakeChainModel):
+        def __init__(self, responses, fails):
+            super().__init__(responses)
+            self.fails = fails
+
+        def query_msg_chain(self):
+            if self.fails:
+                self.fails -= 1
+                raise ConnectionError("rate limited")
+            return super().query_msg_chain()
+
+    out = run_stages(Flaky([DOMAIN, PRUNE, PROBLEM, DECOMP], 3), "thor_laundry", "thor_dining",
+                     SG, SG, domain_text("thor_laundry"), "(define (problem x))", "g")
+    assert out.error == "" and len(out.subgoals) == 2
+    with pytest.raises(ConnectionError):
+        run_stages(Flaky([DOMAIN, PRUNE, PROBLEM, DECOMP], 4), "thor_laundry", "thor_dining",
+                   SG, SG, domain_text("thor_laundry"), "(define (problem x))", "g")
+
+
+def test_old_cache_without_error_field_loads(tmp_path):
+    import json
+    p = cache_path(str(tmp_path), "m", "thor_dining", "h", 0)
+    with open(p, "w") as f:
+        json.dump({"domain_text": "d", "item_keep": [], "problem_text": "p", "subgoals": [],
+                   "seconds": {}, "tokens": 0}, f)
+    out = load_or_run(str(tmp_path), "m", "thor_dining", "h", 0, lambda: 1 / 0)
+    assert out.error == "" and out.domain_text == "d"

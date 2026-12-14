@@ -19,20 +19,22 @@ import sys
 import traceback
 from dataclasses import asdict, dataclass
 from datetime import datetime
-from typing import Dict, Iterator, List, Set, Tuple
+from types import SimpleNamespace
+from typing import Dict, Iterator, List, Optional, Set, Tuple
 
 from closed_loop.baselines import run_cape, run_open_loop
 from closed_loop.delta_stages import EXAMPLE_FOR, _resolve_item_keep, load_or_run, run_stages
 from closed_loop.episodes import (EpisodeSpec, gt_problem, make_episode, make_episodes,
                                   static_facts)
-from closed_loop.executor import Executor
+from closed_loop.executor import Executor, check_alignment
 from closed_loop.llm_client import FakeLLM, LLMClient
 from closed_loop.naming import NameMap
 from closed_loop.observer import observe
 from closed_loop.pddl_io import Atom, Domain, parse_domain, parse_goal, parse_problem
 from closed_loop.planning import BFSPlanner
 from closed_loop.prompts import FeedbackLevel
-from closed_loop.recovery import EpisodeContext, EpisodeResult, RecoveryConfig, run_closed_loop
+from closed_loop.recovery import (EpisodeContext, EpisodeResult, RecoveryConfig, mark_domain_error,
+                                  run_closed_loop)
 from sim.interface import room_of
 from sim.procthor_sg import build_scene_graph
 
@@ -81,7 +83,8 @@ def parse_args(argv=None):
     ap.add_argument("--platform", default="CloudRendering")
     ap.add_argument("--fake-llm-responses", default=None,
                     help="JSON with canned LLM responses for --sim fake (see README)")
-    ap.add_argument("--cache-dir", default="result/cache")
+    ap.add_argument("--cache-dir", default=None,
+                    help="Stage 1-4 cache root (default result/cache; --sim fake: inside the run dir)")
     ap.add_argument("--out", default="result/closed_loop")
     args = ap.parse_args(argv)
     if args.sim == "fake" and not args.fake_llm_responses:
@@ -128,6 +131,9 @@ class FakeBackend:
     def close(self) -> None:
         pass
 
+    def restart(self) -> None:
+        pass  # a fresh FakeSim is built for every episode anyway
+
 
 class ThorBackend:
     """ProcTHOR-10k houses in one shared AI2-THOR controller."""
@@ -157,6 +163,12 @@ class ThorBackend:
                 self.controller.stop()
             except Exception:  # noqa: BLE001
                 pass
+
+    def restart(self) -> None:
+        """Drop the shared controller after a skip; the next ``sim()`` starts a new one
+        (if that fails, the episode using it is skipped with the reason)."""
+        self.close()
+        self.controller = None
 
 
 def load_house(backend, house_id: str, house: dict) -> Tuple[HouseInfo, object]:
@@ -381,14 +393,31 @@ def run_one(idx: int, spec: EpisodeSpec, info: HouseInfo, args, backend, example
 
     log = []  # type: List[dict]
     gt_goal = parse_goal("(and %s)" % " ".join(spec.gt_goal))
+    res: Optional[EpisodeResult] = None
+    # 1) LLM domain unparseable or not executable -> domain error (whatever the problem)
     try:
-        problem = parse_problem(stages.problem_text)
-    except Exception as e:  # noqa: BLE001  - unusable LLM problem: failed episode
-        log.append({"event": "failure", "type": "pddl_error", "tier": 0,
-                    "error": "unparseable LLM problem: %s" % e})
-        res = EpisodeResult(subgoals_total=len(stages.subgoals),
-                            failures={"pddl_error": 1}, all_actions_succeeded=True)
-    else:
+        domain_problems = check_alignment(parse_domain(stages.domain_text), ref)
+    except Exception as e:  # noqa: BLE001
+        domain_problems = ["unparseable LLM domain: %s" % e]
+    if domain_problems:
+        res = EpisodeResult(subgoals_total=len(stages.subgoals))
+        mark_domain_error(SimpleNamespace(log=log), res, "; ".join(domain_problems))
+    # 2) domain fine but item list / problem / subgoals unusable -> PDDL error
+    problem = None
+    if res is None:
+        bad = stages.error
+        if not bad:
+            try:
+                problem = parse_problem(stages.problem_text)
+            except Exception as e:  # noqa: BLE001
+                bad = "unparseable LLM problem: %s" % e
+        if not bad and not stages.subgoals:
+            bad = "LLM decomposition produced no subgoals"
+        if bad:
+            log.append({"event": "failure", "type": "pddl_error", "tier": 0, "error": bad})
+            res = EpisodeResult(subgoals_total=len(stages.subgoals), failures={"pddl_error": 1})
+    # 3) run the method
+    if res is None:
         if args.sim == "thor":
             from closed_loop.planning import FDPlanner
             planner = FDPlanner()
@@ -454,10 +483,12 @@ def main(argv=None) -> int:
         model_tag = args.model
 
     run_dir = make_run_dir(args.out)
-    if args.sim == "fake":
-        cache_root = os.path.join(run_dir, "cache")  # never reuse canned outputs
-    else:
+    if args.cache_dir is not None:
         cache_root = args.cache_dir
+    elif args.sim == "fake":
+        cache_root = os.path.join(run_dir, "cache")  # never reuse canned outputs by accident
+    else:
+        cache_root = "result/cache"
     cache_dir = os.path.join(cache_root, "%s_t%s_ex%d" % (model_tag, args.temperature,
                                                          args.example_house))
     print("Output: %s" % run_dir)
@@ -483,10 +514,11 @@ def main(argv=None) -> int:
                     skipped += 1
                     reason = "%s: %s" % (type(e).__name__, e)
                     print("warning: episode %d skipped: %s" % (idx, reason))
-                    traceback.print_exc()
                     with open(os.path.join(run_dir, "skipped.jsonl"), "a") as fs:
                         fs.write(json.dumps({"episode": idx, "house": spec.house_id,
-                                             "reason": reason}) + "\n")
+                                             "reason": reason,
+                                             "traceback": traceback.format_exc()}) + "\n")
+                    backend.restart()  # a crashed/hung simulator must not doom later episodes
                     continue
                 rows.append(row)
                 writer.writerow(row)

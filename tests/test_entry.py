@@ -95,5 +95,103 @@ def test_failing_episode_is_skipped_not_fatal(tmp_path, monkeypatch, capsys):
     assert header == COLUMNS and rows == []
     with open(os.path.join(run_dir, "skipped.jsonl")) as f:
         recs = [json.loads(l) for l in f]
+    assert len(recs) == 1
+    tb = recs[0].pop("traceback")
     assert recs == [{"episode": 0, "house": "mini_test_0",
                      "reason": "RuntimeError: setup PlaceObjectAtPoint(x) failed: blocked"}]
+    assert "Traceback (most recent call last)" in tb
+    assert "Traceback" not in out  # verification C1: no traceback on the console
+
+
+def test_thor_backend_restart_drops_controller():
+    import delta_closed_loop as dcl
+
+    class Ctl:
+        stopped = 0
+
+        def stop(self):
+            Ctl.stopped += 1
+
+    b = dcl.ThorBackend("CloudRendering")
+    b.controller = Ctl()
+    b.restart()
+    assert b.controller is None and Ctl.stopped == 1
+    b.restart()  # no controller: no-op
+    assert Ctl.stopped == 1
+
+
+def _fixture(tmp_path, name, mutate):
+    with open(FAKE) as f:
+        data = json.load(f)
+    mutate(data["stages"])
+    p = tmp_path / name
+    with open(str(p), "w") as f:
+        json.dump(data, f)
+    return str(p)
+
+
+def _run_main(responses, out, cache=None, method="closed"):
+    argv = [sys.executable, "delta_closed_loop.py", "--sim", "fake", "--method", method,
+            "--domain", "dining", "--houses", "1", "--fake-llm-responses", responses,
+            "--out", str(out)]
+    if cache is not None:
+        argv += ["--cache-dir", str(cache)]
+    return subprocess.run(argv, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          universal_newlines=True, timeout=600)
+
+
+def _only_row(out):
+    run_dir, header, rows = read_log(out)
+    assert header == COLUMNS and len(rows) == 1
+    assert not os.path.exists(os.path.join(run_dir, "skipped.jsonl"))
+    return run_dir, dict(zip(header, rows[0]))
+
+
+def test_bad_prune_response_is_failed_and_cached(tmp_path):
+    def bad_prune(st):
+        st[1] = "I would keep the plate and the fork."  # no [...] list
+
+    resp = _fixture(tmp_path, "bad_prune.json", bad_prune)
+    cache = tmp_path / "cache"
+    p = _run_main(resp, tmp_path / "out1", cache)
+    assert p.returncode == 0, p.stdout
+    run_dir, row = _only_row(tmp_path / "out1")
+    assert row["Success"] == "False" and row["DomainError"] == "False"
+    assert row["FailPDDL"] == "1"
+    with open(os.path.join(run_dir, "e_000", "stages.json")) as f:
+        stages = json.load(f)
+    assert stages["error"].startswith("prune:")
+    with open(os.path.join(run_dir, "e_000", "events.jsonl")) as f:
+        events = [json.loads(l) for l in f if l.strip()]
+    assert any(ev["event"] == "failure" and ev["type"] == "pddl_error" for ev in events)
+    # second run with the same cache and no canned responses at all: served from cache
+    empty = _fixture(tmp_path, "empty.json", lambda st: st.clear())
+    p = _run_main(empty, tmp_path / "out2", cache, method="cape")
+    assert p.returncode == 0, p.stdout
+    run_dir2, row2 = _only_row(tmp_path / "out2")
+    assert row2["FailPDDL"] == "1"
+    with open(os.path.join(run_dir2, "e_000", "stages.json")) as f:
+        assert json.load(f) == stages
+
+
+def test_garbage_domain_and_problem_is_domain_error(tmp_path):
+    def garbage(st):
+        st[0] = "```\n(define (domain broken (:action\n```"
+        st[2] = "```\n(define (problem p) (:init (oops\n```"
+
+    p = _run_main(_fixture(tmp_path, "garbage.json", garbage), tmp_path / "out")
+    assert p.returncode == 0, p.stdout
+    _, row = _only_row(tmp_path / "out")
+    assert row["DomainError"] == "True" and row["Success"] == "False"
+    assert row["FailPDDL"] == "0"
+
+
+def test_no_subgoals_is_pddl_failure(tmp_path):
+    def no_subgoals(st):
+        st[3] = "I cannot decompose this task."
+
+    p = _run_main(_fixture(tmp_path, "nosg.json", no_subgoals), tmp_path / "out")
+    assert p.returncode == 0, p.stdout
+    _, row = _only_row(tmp_path / "out")
+    assert row["Success"] == "False" and row["DomainError"] == "False"
+    assert row["FailPDDL"] == "1" and row["SubgoalsTotal"] == "0"

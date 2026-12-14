@@ -12,6 +12,13 @@ import time
 from dataclasses import asdict, dataclass
 from typing import Callable, Dict, List
 
+# LLM API errors (not parse errors) are retried this many times, then propagate
+QUERY_RETRIES = 3
+
+
+class _ParseFailure(Exception):
+    pass
+
 # in-context example domain used for each query domain
 EXAMPLE_FOR = {
     "thor_dining": "thor_laundry",
@@ -28,6 +35,9 @@ class StageOutputs:
     subgoals: List[str]
     seconds: Dict[str, float]
     tokens: int
+    # "" when every LLM response could be parsed; else "<stage>: <reason>" and the
+    # later fields stay empty (cached like any output, so all methods see it)
+    error: str = ""
 
 
 def _extract_pddl(response: str) -> str:
@@ -67,6 +77,17 @@ def _resolve_item_keep(sg: dict, item_keep: List[str]) -> List[str]:
     return out
 
 
+def _item_list(response: str) -> List[str]:
+    from llm import llm_utils
+    items = llm_utils.export_obj_list(response)  # asserts "[...]" and evals it
+    if isinstance(items, str):
+        items = [items]
+    items = list(items)
+    if not all(isinstance(i, str) for i in items):
+        raise ValueError("item list must contain strings: %r" % (items,))
+    return items
+
+
 def run_stages(llm, domain_exp_name: str, domain_qry_name: str, sg_exp: dict, sg_qry: dict,
                ref_domain_exp_text: str, problem_exp_text: str, goal_qry: str) -> StageOutputs:
     import prompt as p  # lazy: prompt.py imports heavy utils at module level
@@ -90,46 +111,66 @@ def run_stages(llm, domain_exp_name: str, domain_qry_name: str, sg_exp: dict, sg
         else:
             llm.update_prompt_chain(content, prompt)
         t0 = time.time()
-        response = llm.query_msg_chain()
+        for attempt in range(QUERY_RETRIES + 1):
+            try:
+                response = llm.query_msg_chain()
+                break
+            except Exception:  # noqa: BLE001  - API error: retry, then propagate
+                if attempt == QUERY_RETRIES:
+                    raise
         seconds[label] = time.time() - t0
         tokens += llm.count_tokens(prompt) + llm.count_tokens(response)
         return response
 
-    # Stage 1: domain
-    content, prompt = p.nl_2_pddl_domain(ref_domain_exp_text, domain_qry_name, exp["add_obj"], qry["add_obj"],
-                                         exp["add_act"], qry["add_act"])
-    resp = query("domain", content, prompt, True)
-    domain_text = _extract_pddl(resp)
-    llm.update_prompt_chain_w_response(resp)
+    domain_text, item_keep, problem_text, subgoals = "", [], "", []  # type: ignore
 
-    # Stage 2: prune items
-    items_exp = extract_accessible_items_from_sg(sg_exp)
-    items_qry = extract_accessible_items_from_sg(sg_qry)
-    content, prompt = p.nl_prune_item(items_exp, items_qry, goal_exp, goal_qry, item_keep_exp,
-                                      ref_domain_exp_text, domain_text)
-    resp = query("prune", content, prompt, False)
-    item_keep = llm_utils.export_obj_list(resp)
-    llm.update_prompt_chain_w_response(resp)
-    scene_exp = prune_sg_with_item(sg_exp, item_keep_exp)
-    scene_qry = prune_sg_with_item(sg_qry, item_keep)
+    def parse(stage, fn, *a):
+        """LLM-output parsing; a failure ends the pipeline with an error marker."""
+        try:
+            return fn(*a)
+        except Exception as e:  # noqa: BLE001
+            raise _ParseFailure("%s: %s: %s" % (stage, type(e).__name__, e))
 
-    # Stage 3: problem
-    content, prompt = p.sg_2_pddl_problem(domain_exp_name, ref_domain_exp_text, problem_exp_text,
-                                          scene_exp, scene_qry, goal_exp, goal_qry, domain_text,
-                                          domain_qry_name)
-    resp = query("problem", content, prompt, False)
-    problem_text = _extract_pddl(resp)
-    llm.update_prompt_chain_w_response(resp)
+    try:
+        # Stage 1: domain
+        content, prompt = p.nl_2_pddl_domain(ref_domain_exp_text, domain_qry_name, exp["add_obj"],
+                                             qry["add_obj"], exp["add_act"], qry["add_act"])
+        resp = query("domain", content, prompt, True)
+        domain_text = parse("domain", _extract_pddl, resp)
+        llm.update_prompt_chain_w_response(resp)
 
-    # Stage 4: decompose
-    content, prompt = p.decompose_problem_chain(goal_exp, exp["subgoal"], exp["subgoal_pddl"], item_keep_exp,
-                                                goal_qry, problem_exp_text, item_keep, problem_text,
-                                                domain_text, False)
-    resp = query("decompose", content, prompt, False)
-    subgoals = llm_utils.export_subgoal_list(resp)
-    llm.update_prompt_chain_w_response(resp)
+        # Stage 2: prune items
+        items_exp = extract_accessible_items_from_sg(sg_exp)
+        items_qry = extract_accessible_items_from_sg(sg_qry)
+        content, prompt = p.nl_prune_item(items_exp, items_qry, goal_exp, goal_qry, item_keep_exp,
+                                          ref_domain_exp_text, domain_text)
+        resp = query("prune", content, prompt, False)
+        item_keep = parse("prune", _item_list, resp)
+        llm.update_prompt_chain_w_response(resp)
+        scene_exp = prune_sg_with_item(sg_exp, item_keep_exp)
+        scene_qry = parse("prune", prune_sg_with_item, sg_qry, item_keep)
 
-    return StageOutputs(domain_text, list(item_keep), problem_text, subgoals, seconds, tokens)
+        # Stage 3: problem
+        content, prompt = p.sg_2_pddl_problem(domain_exp_name, ref_domain_exp_text, problem_exp_text,
+                                              scene_exp, scene_qry, goal_exp, goal_qry, domain_text,
+                                              domain_qry_name)
+        resp = query("problem", content, prompt, False)
+        problem_text = parse("problem", _extract_pddl, resp)
+        llm.update_prompt_chain_w_response(resp)
+
+        # Stage 4: decompose
+        content, prompt = p.decompose_problem_chain(goal_exp, exp["subgoal"], exp["subgoal_pddl"],
+                                                    item_keep_exp, goal_qry, problem_exp_text,
+                                                    item_keep, problem_text, domain_text, False)
+        resp = query("decompose", content, prompt, False)
+        subgoals = parse("decompose", llm_utils.export_subgoal_list, resp)
+        llm.update_prompt_chain_w_response(resp)
+    except _ParseFailure as e:
+        return StageOutputs(domain_text, list(item_keep), problem_text, list(subgoals), seconds,
+                            tokens, error=str(e))
+
+    return StageOutputs(domain_text, list(item_keep), problem_text, list(subgoals), seconds,
+                        tokens)
 
 
 def cache_path(cache_dir: str, model: str, domain: str, house_id: str, episode_seed: int) -> str:
