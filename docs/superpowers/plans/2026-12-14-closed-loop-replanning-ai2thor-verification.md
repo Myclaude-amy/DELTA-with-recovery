@@ -72,7 +72,7 @@ echo 'MODEL=openrouter:z-ai/glm-5.3:free' >> .env
 
 `.env` 裡只能有一行 `MODEL=`；要換模型時，請修改那一行，不要再追加。
 
-進容器後先執行下面這行，讓 `$MODEL` 生效：
+進容器後先執行下面這行，讓 `$MODEL` 生效。**每開一個新的容器 shell（`docker start -ai`、`docker exec`）都要重新執行**，否則 `$MODEL` 是空的：
 
 ```bash
 export $(grep '^MODEL=' .env)
@@ -161,7 +161,7 @@ python -c "from ai2thor.controller import Controller; from ai2thor.platform impo
 LLM API 連線測試（會實際送出一次請求，消耗 1 次額度）：
 
 ```bash
-python -c "import os; from closed_loop.api_llm import ApiLLM; m=ApiLLM(os.environ['MODEL']); print(m.query('You are terse.', 'Reply with the single word: ok'))"
+python -c "import os; from dotenv import load_dotenv; load_dotenv(); from closed_loop.api_llm import ApiLLM; print(os.environ['MODEL']); m=ApiLLM(os.environ['MODEL']); print(m.query('You are terse.', 'Reply with the single word: ok'))"
 ```
 
 | # | 檢查 | 通過條件 | 類型 |
