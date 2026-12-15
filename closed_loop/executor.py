@@ -86,6 +86,41 @@ class Executor:
         return self._issue(acts, "Teleport", position=dict(p),
                            rotation={"x": 0, "y": float(yaw), "z": 0})
 
+    def _approach_interactable(self, acts: List[str], object_id: str, attempt: int) -> str:
+        """Teleport to an AI2-THOR interactable pose for the object in the agent's
+        room (nearest distinct position first; ``attempt`` picks the next one).
+
+        The nearest reachable position does not see items on the floor at the
+        agent's feet (0 of 20 floor-placed items picked up in a diagnostic, 19 of
+        20 from interactable poses). Falls back to ``_approach`` when the sim
+        offers no poses for the object in this room."""
+        get = getattr(self.sim, "interactable_poses", None)
+        o = self._obj(object_id)
+        room = self._agent_room()
+        poses = []  # type: List[dict]
+        if get is not None and o is not None and room in self._room_by_name:
+            try:
+                poses = [p for p in get(object_id)
+                         if room_of(p["x"], p["z"], [self._room_by_name[room]]) == room]
+            except Exception:  # noqa: BLE001 - pose query failure: use the plain approach
+                poses = []
+        if not poses:
+            return self._approach(acts, object_id, attempt)
+        ox, oz = o["position"]["x"], o["position"]["z"]
+        poses.sort(key=lambda p: (math.hypot(p["x"] - ox, p["z"] - oz),
+                                  bool(p.get("standing", True))))
+        distinct = []  # type: List[dict]
+        seen = set()
+        for p in poses:
+            key = (round(p["x"], 3), round(p["z"], 3))
+            if key not in seen:
+                seen.add(key)
+                distinct.append(p)
+        p = distinct[min(attempt, len(distinct) - 1)]
+        return self._issue(acts, "Teleport", position={"x": p["x"], "y": p["y"], "z": p["z"]},
+                           rotation={"x": 0, "y": float(p["rotation"]), "z": 0},
+                           horizon=float(p["horizon"]), standing=bool(p.get("standing", True)))
+
     def _find_in_room(self, otype: str) -> Optional[str]:
         room = self._agent_room()
         for o in self.sim.objects():
@@ -143,9 +178,11 @@ class Executor:
             return done(self._issue(acts, "Teleport", position=dict(p),
                                     rotation={"x": 0, "y": 0.0, "z": 0}))
         if name == "drop":
-            return done(self._issue(acts, "DropHandObject"))
+            # without force AI2-THOR refuses when the held item touches the agent or
+            # furniture (2 of 14 drops in a diagnostic; 5 of 5 with force)
+            return done(self._issue(acts, "DropHandObject", forceAction=True))
         if name in ("pick", "pick_from"):
-            err = self._approach(acts, ids[0], attempt)
+            err = self._approach_interactable(acts, ids[0], attempt)
             if not err:
                 err = self._issue(acts, "PickupObject", objectId=ids[0])
             return done(err)
@@ -155,7 +192,7 @@ class Executor:
                 err = self._issue(acts, "PutObject", objectId=ids[1])
             return done(err)
         if name in ("open", "close"):
-            err = self._approach(acts, ids[0], attempt)
+            err = self._approach_interactable(acts, ids[0], attempt)
             if not err:
                 err = self._issue(acts, "OpenObject" if name == "open" else "CloseObject",
                                   objectId=ids[0])

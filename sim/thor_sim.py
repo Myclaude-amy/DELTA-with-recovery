@@ -87,6 +87,14 @@ class ThorSim:
             self._reach = list(event.metadata.get("actionReturn") or [])
         return [dict(p) for p in self._reach]
 
+    def interactable_poses(self, object_id: str) -> List[dict]:
+        """AI2-THOR poses (x, y, z, rotation, horizon, standing) from which the
+        object can be interacted with; [] when the query fails."""
+        event = self.controller.step(action="GetInteractablePoses", objectId=object_id)
+        if not event.metadata.get("lastActionSuccess"):
+            return []
+        return [dict(p) for p in (event.metadata.get("actionReturn") or [])]
+
     def rooms(self) -> List[Room]:
         return list(self._rooms)
 

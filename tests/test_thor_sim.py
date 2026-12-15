@@ -122,3 +122,21 @@ def test_setup_failure_raises():
     assert len(places) == 1 + 5
     with pytest.raises(RuntimeError):
         sim.reset([{"action": "DirtyObject", "objectId": "Bad|1"}])
+
+
+def test_interactable_poses_passes_through_and_handles_failure():
+    poses = [{"x": 1.0, "y": 0.9, "z": 2.0, "rotation": 90.0, "horizon": 0.0, "standing": False}]
+
+    class C(FakeController):
+        def step(self, action=None, **kw):
+            if action == "GetInteractablePoses":
+                self.calls.append((action, kw))
+                ok = kw["objectId"] == "Plate|1"
+                self.last_event = self._event(ok, "" if ok else "not found", poses if ok else None)
+                return self.last_event
+            return super().step(action, **kw)
+
+    c = C(objects(), REACH)
+    sim = ThorSim(house(), controller=c)
+    assert sim.interactable_poses("Plate|1") == poses
+    assert sim.interactable_poses("Nope|1") == []
