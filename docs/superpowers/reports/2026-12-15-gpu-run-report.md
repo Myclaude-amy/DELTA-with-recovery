@@ -14,7 +14,8 @@
 | §B B5 原版 DELTA | ✅ 正常結束並印出成功率。第一次執行時規劃器因 pddlgym 剛註冊而沒跑，這是原版的行為；重跑後 7 個子目標都規劃成功，但 VAL 判定計畫無效 | `result/verify/b5_run2.log` |
 | §C smoke（9 組） | ✅ C1–C6 全部通過 | `result/verify/check_c.json` |
 | §D 試跑（HOUSES=2） | ✅ 跑完；試跑中發現執行器的問題，已修正（§3-8） | `result/stale_try_before_dc8f71b/` |
-| §D 完整版 | ⏳ **執行中**，額度用完會自動續跑（§4） | `result/verify/d_full.log` |
+| §D 完整版（Gemini） | ⏳ 已完成 11/24 組。中途暫停讓 Sonnet 先跑，現已恢復，額度用完會自動續跑 | `result/verify/d_full.log` |
+| §D 完整版（Sonnet 5.5） | ✅ 24/24 組完成（§6a） | `.worktrees/sonnet-bridge/result/verify/d_sonnet.log` |
 | §E 人工抽查 | ⬜ 等 §D 跑完 | — |
 | Sonnet 5.5 當實驗 LLM | 🔧 橋接後端已完成並通過端到端測試，等 §D 跑完才開始（一次只能跑一個實驗） | 分支 `claude/sonnet-bridge` |
 
@@ -84,6 +85,33 @@
 - 回答者規則：`docs/superpowers/plans/bridge-responder.md`。回答者不讀 repo 和 ground truth，每個請求都當作獨立的呼叫。
 - **限制**：同一個子代理連續回答多個請求時，上下文會累積，獨立性不如真正的 API。我會分批啟動新的子代理來降低影響，並在結果中註明。
 - 何時開始：§D 跑完之後。`FDPlanner` 共用 pddlgym 目錄，所以實驗一次只能跑一個。開始前會先把這個分支 rebase 到最新的 commit。
+
+## 6a. Claude Sonnet 5.5 完整 §D 結果（2026-12-16 05:31 完成）
+
+- 程式：分支 `claude/sonnet-bridge`（905d540 橋接後端、3eb39e8 回答者），rebase 在 796b89c 上，包含所有執行器修正。
+- 回答方式：`scripts/bridge_responder.sh` 在主機上執行，每個請求開一個全新的 `claude -p` 對話，不給工具、MCP、設定，工作目錄是空的，所以每次呼叫彼此獨立。實驗本身在容器內執行。
+- 規模：24 組設定 × 20 棟，**24 組都有 `DONE`，沒有略過任何房屋，也沒有 DomainError**。共回答 1,782 次（含 Stage 1–4），約 60 萬輸出 tokens。
+- 中途碰到 Claude 訂閱的 5 小時用量上限 3 次，都在上限重置後自動續跑，沒有遺失資料。
+- 輸出：`.worktrees/sonnet-bridge/result/closed_loop/`；每次請求和回答在 `result/llm_bridge/done/`，token 用量在 `meta/`。
+- **注意**：續跑後，log 裡的 `Success rate` 只算該輪跑的那幾個 episode。**以 `log.csv` 為準**，下表就是從 `log.csv` 算出來的。
+
+| 設定 | dining | clean | laundry |
+|---|---|---|---|
+| open（原版開環） | 35% | 15% | 65% |
+| cape | 35% | 15% | 65% |
+| **closed（本方法）** | **85%** | **45%** | **80%** |
+| tiers_3（只開 L3） | 45% | 25% | 65% |
+| tiers_2_3（L2+L3） | 45% | 25% | 65% |
+| fb_success | 80% | 25% | 80% |
+| fb_implicit | 80% | 40% | 80% |
+| no_few_shot | 85% | 50% | 80% |
+
+初步觀察（待 §E 人工抽查確認）：
+- 三個 domain 中，closed 都比 open 和 CAPE 高 15–50 個百分點。
+- 沒有 L1 的兩組（tiers_3、tiers_2_3）都明顯下降，表示 L1（換位置重試）的貢獻最大。
+- 回饋詳細程度只在 clean 有差別：success 25%、implicit 40%、explicit 45%。
+- dining 已完成的 8 組，Sonnet 和 Gemini 的成功率除了 no_few_shot（85% 對 80%）以外都相同。我推測 dining 的成敗主要取決於執行和回復，而不是 LLM 本身，這點還要抽查確認。
+- 限制：`claude -p` 無法設定 temperature。
 
 ## 7. 自己檢驗的指令（主機上）
 
