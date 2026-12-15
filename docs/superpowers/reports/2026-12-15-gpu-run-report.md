@@ -14,7 +14,7 @@
 | §B B5 原版 DELTA | ✅ 正常結束並印出成功率。第一次執行時規劃器因 pddlgym 剛註冊而沒跑，這是原版的行為；重跑後 7 個子目標都規劃成功，但 VAL 判定計畫無效 | `result/verify/b5_run2.log` |
 | §C smoke（9 組） | ✅ C1–C6 全部通過 | `result/verify/check_c.json` |
 | §D 試跑（HOUSES=2） | ✅ 跑完；試跑中發現執行器的問題，已修正（§3-8） | `result/stale_try_before_dc8f71b/` |
-| §D 完整版（Gemini） | ⏳ 已完成 11/24 組。中途暫停讓 Sonnet 先跑，現已恢復，額度用完會自動續跑 | `result/verify/d_full.log` |
+| §D 完整版（Gemini） | ✅ 24/24 組完成（§6b） | `result/verify/d_full.log` |
 | §D 完整版（Sonnet 5.5） | ✅ 24/24 組完成（§6a） | `.worktrees/sonnet-bridge/result/verify/d_sonnet.log` |
 | §E 人工抽查 | ⬜ 等 §D 跑完 | — |
 | Sonnet 5.5 當實驗 LLM | 🔧 橋接後端已完成並通過端到端測試，等 §D 跑完才開始（一次只能跑一個實驗） | 分支 `claude/sonnet-bridge` |
@@ -112,6 +112,28 @@
 - 回饋詳細程度只在 clean 有差別：success 25%、implicit 40%、explicit 45%。
 - dining 已完成的 8 組，Sonnet 和 Gemini 的成功率除了 no_few_shot（85% 對 80%）以外都相同。我推測 dining 的成敗主要取決於執行和回復，而不是 LLM 本身，這點還要抽查確認。
 - 限制：`claude -p` 無法設定 temperature。
+
+## 6b. Gemini 3.5 Flash Lite 完整 §D 結果（2026-12-16 07:50 台灣時間完成）
+
+- 24 組都有 `DONE`，沒有略過任何房屋。輸出在 `result/closed_loop/`，log 在 `result/verify/d_full.log`。
+- 中途做過兩件事：(1) 依使用者要求暫停，讓 Sonnet 先跑；(2) 改用另一個帳號的 API key 續跑。這兩件事都沒有改變模型、程式碼或 Stage 1–4 快取。
+- 成功率由 `log.csv` 計算，括號內是 Sonnet 5.5（§6a）的結果：
+
+| 設定 | dining | clean | laundry |
+|---|---|---|---|
+| open | 35%（35%） | 10%（15%） | 60%（65%） |
+| cape | 35%（35%） | 10%（15%） | 60%（65%） |
+| **closed** | **85%（85%）** | **20%（45%）** | **65%（80%）** |
+| tiers_3 | 45%（45%） | 10%（25%） | 60%（65%） |
+| tiers_2_3 | 45%（45%） | 10%（25%） | 60%（65%） |
+| fb_success | 80%（80%） | 40%（25%） | 65%（80%） |
+| fb_implicit | 80%（80%） | 25%（40%） | 65%（80%） |
+| no_few_shot | 80%（85%） | 65%（50%） | 65%（80%） |
+
+初步觀察（待 §E 確認）：
+- 兩個模型的 closed 都不低於 open 和 CAPE。
+- Sonnet 在 clean 和 laundry 的閉環設定上明顯較好。
+- Gemini 的 clean 和 Sonnet 相反：closed（explicit 回饋）只有 20%，比 fb_success 的 40% 和 no_few_shot 的 65% 都低。這要抽查 L3 的回應，確認原因是 few-shot 範例或回饋格式誤導了較小的模型，還是另有原因。
 
 ## 7. 自己檢驗的指令（主機上）
 
