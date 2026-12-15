@@ -85,6 +85,13 @@
 - 已加入 Docker 映像和驗收 §0 的前置步驟。**Dockerfile 還沒實際建置過**，因為開發容器沒有 Docker daemon。
 - GPU 機器：RTX 4090，驅動 535，**和別人共用**。容器名稱 `delta-cl`，啟動時一定要加 `--gpus all`，並加上 `--cpus=4 --memory=16g --cpu-shares=512`。
 
+## GPU 主機執行狀況（2026-12-15）
+
+- 完整報告：`docs/superpowers/reports/2026-12-15-gpu-run-report.md`。§0、§A、§B（171 passed、0 skipped）、§C 都已在容器 `delta-cl` 內完成。
+- §D 完整版在容器內以 `docker exec -d` 執行，額度用完（exit 3）時會自動等 1 小時再續跑；進度看 `result/verify/d_full.log`，完成時會寫入 `ALL_DONE`。**§D 執行期間不要改主工作目錄的程式碼**，因為後面才啟動的設定會載入新的程式。
+- Sonnet 橋接後端在分支 `claude/sonnet-bridge`（worktree 在 `.worktrees/sonnet-bridge`），等 §D 跑完才執行。
+- 主機上沒有 GitHub 憑證，`git push` 由使用者執行；commit 時用 `git -c user.name=Claude -c user.email=noreply@anthropic.com`。
+
 ## 接下來的步驟（GPU 主機，依驗收文件）
 
 1. **§0 Docker**：
@@ -111,6 +118,6 @@
 - `select_houses` 可能回傳比要求更少的房屋（會影響 D1）。
 - 起始位置的 Teleport 沒有檢查是否成功。
 - `_retry_place` 用到的 y 座標和位置要靠 GPU 探測驗證。
-- 觀測器的容器分類目前是 GarbageCan 算「裡面」，DiningTable、LaundryHamper、Bed 算「上面」。探測若發現其他容器類型，要擴充這兩個集合。
+- 觀測器的容器分類目前是 GarbageCan 算「裡面」，DiningTable、LaundryHamper、Dresser 算「上面」（laundry 沒有 LaundryHamper 時改用 Dresser，因為 AI2-THOR 禁止 Cloth 放 Bed）。
 - 型別階層被攤平（THOR domain 是扁平的，目前沒問題）；grounding 沒有逾時。
 - `LLMTokens` 用 o200k_base 估算，只能當參考。
