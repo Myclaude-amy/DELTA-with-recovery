@@ -22,3 +22,11 @@
 
 - 程式等待單一回覆最多 1 小時（`LLM_BRIDGE_TIMEOUT`）。逾時就以 exit 3 停止，之後用 `--resume` 續跑。
 - 回答者不得修改 `requests/` 和 `done/` 裡的檔案。
+
+## 自動回答者（建議用法）
+
+`scripts/bridge_responder.sh` 在主機上執行，每個請求開一個全新的 `claude -p` 對話：不給工具、不連 MCP、不載入設定，工作目錄是空的，也不保存 session，所以每次呼叫彼此獨立，和 API 呼叫一樣。請求裡的 system 訊息會取代 Claude Code 原本的系統提示；多輪對話則把前面的輪次引用在同一個 prompt 中。每次的原始輸出（含 token 用量）存在 `meta/<id>.json`。限制：無法設定 temperature。
+
+```bash
+BRIDGE_MODEL=<模型 ID> bash scripts/bridge_responder.sh result/llm_bridge
+```
