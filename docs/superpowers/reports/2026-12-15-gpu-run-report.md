@@ -16,7 +16,8 @@
 | §D 試跑（HOUSES=2） | ✅ 跑完；試跑中發現執行器的問題，已修正（§3-8） | `result/stale_try_before_dc8f71b/` |
 | §D 完整版（Gemini） | ✅ 24/24 組完成（§6b） | `result/verify/d_full.log` |
 | §D 完整版（Sonnet 5.5） | ✅ 24/24 組完成（§6a） | `.worktrees/sonnet-bridge/result/verify/d_sonnet.log` |
-| §E 人工抽查 | ⬜ 等 §D 跑完 | — |
+| §D 驗收檢查 D1–D13 | ✅ 兩個 LLM 都通過（§8） | `result/diag/check_d.py` 等 |
+| §E 人工抽查 | ✅ E1–E4 通過（§8-3） | `result/diag/timeline.py` |
 | Sonnet 5.5 當實驗 LLM | 🔧 橋接後端已完成並通過端到端測試，等 §D 跑完才開始（一次只能跑一個實驗） | 分支 `claude/sonnet-bridge` |
 
 **最重要的三件事：**
@@ -134,6 +135,58 @@
 - 兩個模型的 closed 都不低於 open 和 CAPE。
 - Sonnet 在 clean 和 laundry 的閉環設定上明顯較好。
 - Gemini 的 clean 和 Sonnet 相反：closed（explicit 回饋）只有 20%，比 fb_success 的 40% 和 no_few_shot 的 65% 都低。這要抽查 L3 的回應，確認原因是 few-shot 範例或回饋格式誤導了較小的模型，還是另有原因。
+
+## 8. §D 驗收檢查、§E 人工抽查與研究發現（2026-12-18）
+
+檢查腳本都在 `result/diag/`，在容器內執行：`check_d.py`（D1–D7、D9–D12）、`check_fb.py`（D6）、`d8.py`、`d13.py`、`timeline.py`（逐筆閱讀 episode）、`sum_tiers.py`、`l2_trace.py`、`cmp_settings.py`、`fewshot_copy.py`。
+
+### 8-1 §D-1（兩個 LLM 都通過）
+
+| # | Gemini | Sonnet | 證據 |
+|---|---|---|---|
+| D1 | ✅ | ✅ | 24 份 `log.csv` 各 20 列 |
+| D2 | ✅ | ✅ | 每個 domain 的 8 份 log，DomainError 集合都相同（都是空集合） |
+| D3 | ✅ | ✅ | open 的 L1、L2、L3 觸發次數和 LLMCalls 全部為 0 |
+| D4 | ✅ | ✅ | tiers_3 的 L1、L2 為 0；tiers_2_3 的 L1 為 0 |
+| D5 | ✅ | ✅ | 每個 episode 的 L3 次數最多 3 |
+| D6 | ✅ | ✅ | **逐筆檢查所有 L3 prompt** 的最後一行 `Failure:`：fb_success 全部是 `Task failed.`，fb_implicit 全部是 `I cannot…` 而且沒有 `because`，closed 全部有 `because` |
+| D7 | ✅ | ✅ | 各抽 3 筆成功的 episode，gt_goal 的每條 literal 都在最後一次觀測中成立 |
+| D8 | ✅ | 未做 | 用 Gemini 重跑 dining/closed（`result/verify/d8_gemini/`）：20 個 `episode.json` 逐字相同，Stage 1–4 輸出相同，`Success` 欄相同。有 4 筆 L3 回應的措辭不同（溫度 0 仍不完全確定），其中 1 筆因此走了不同的動作，但結果一樣是失敗 |
+
+### 8-2 §D-2
+
+| # | Gemini | Sonnet | 判定 |
+|---|---|---|---|
+| D9 開環的自然失敗率（≥10%） | dining 65%、clean 70%、laundry 35% | 65%、65%、35% | ✅ |
+| D10 closed ≥ open | 85/35、20/10、65/60 | 85/35、45/15、80/65 | ✅ |
+| D11 closed 對 CAPE（成功率 / 平均呼叫） | dining 85%/0.5 對 35%/2.2；clean 20%/2.4 對 10%/5.4；laundry 65%/0.9 對 60%/1.65 | dining 85%/0.5 對 35%/2.7；clean 45%/2.1 對 15%/4.0；laundry 80%/0.7 對 65%/1.65 | ✅ closed 的成功率較高，呼叫也較少 |
+| D12 closed 的呼叫 < tiers_3 | 0.5<1.8、2.4<2.7、0.9<1.05 | 0.5<1.75、2.1<2.55、0.7<1.05 | ✅ |
+| D13 失敗可以解釋 | 5/5 | 5/5 | ✅ 見 8-4 |
+
+### 8-3 §E 人工抽查（E1–E4 通過）
+
+- **L3 例子 1**：Gemini dining/closed e_018（test_620）。拿 fork 時，THOR 回報「會碰撞」和「被透明物體擋住」，都被歸類為執行失敗（E1）。同步補上 fork、cup、butterknife 其實都在流理台上（E2）。L3 prompt 的狀態就是同步後的觀測（E3）。L3 沒有重做已完成的 plate_1，並先把擋路的 cup 移走，之後全部成功（E4）。
+- **L3 例子 2**：Sonnet clean/closed e_003（test_6）。L3 prompt 包含同步新增的 literal（E3）。只重新拆解尚未完成的 bowl_2，也正確看出「盤子已洗好，丟垃圾桶是多餘的步驟」（E4）。
+- **L2 例子**：closed 設定沒有 `L2Succeeded ≥ 1` 的 episode，改用全部實驗中唯一的一筆 dining/tiers_2_3 e_016（test_571）。拿刀子時發生碰撞，被歸類為執行失敗（E1）。同步發現刀子本來就在餐桌上，重新規劃得到空計畫，子目標直接達成（E2）。
+- E5（重播影像）是選做項目，沒有做。
+
+### 8-4 D13：失敗原因（每個 LLM 各抽 5 筆，共 10 筆）
+
+| 類型 | 筆數 | 例子 |
+|---|---|---|
+| LLM 的 domain 和模擬器規則衝突 | 5 | 計畫要把已洗好的碗盤丟進垃圾桶，但 THOR 不允許。L1 和 L2 都重複同一個動作，L3 看懂了問題，但 3 次內修不好 |
+| LLM 的 domain 少了必要的東西 | 3 | laundry 沒有「打開洗衣籃」的謂詞，L3 要求 `item_open` 時直接得到 PDDL 錯誤；Stage 2 篩選物品時漏掉水槽，導致子目標無法規劃（2 筆） |
+| 物理限制 | 1 | 餐桌上沒有可以放置的位置 |
+| 導航碰撞 | 1 | 掉在地上的紙巾盒擋住路徑，換了 3 個位置都撞到 |
+
+### 8-5 研究發現（寫論文前需要處理或討論）
+
+1. **L2 幾乎無效**：兩個 LLM 合計觸發 1,323 次，只成功 2 次。`l2_trace.py` 檢查 closed 設定的 L2，94% 的重新規劃得到和原本一模一樣的計畫（Gemini 98/102、Sonnet 100/108），幾乎都在同一個動作上再失敗一次。原因是多數失敗來自 PDDL 狀態表達不了的模擬器限制：物件類型不相容、碰撞、找不到放置位置、LLM 的 domain 沒有開關狀態。同步前後狀態沒有變化，規劃器自然給出同樣的計畫。L1（換位置重試）和 L3 才是實際起作用的層級：沒有 L1 的兩組，成功率掉回接近開環。**建議**：L2 重新規劃時排除剛失敗的 grounded 動作，或在論文中如實說明 L2 的適用範圍。
+2. **few-shot 範例是 dining 專用的詞彙**：`closed_loop/prompts.py` 的 `FEW_SHOT_REPLAN` 用 mug 和 diningtable 示範「先把手上的東西放到桌上」，但 clean domain 只有 `goto/pick/drop/dispose/wash`，沒有 `place_on`。有 few-shot 時，clean 的 L3 回應有 22–39% 要求「放到桌上」這種無法規劃的子目標；沒有 few-shot 時只有 3–7%。Gemini 因此在 clean 的表現反轉：closed 4/20 對 no_few_shot 13/20，Fisher p = 0.010。no_few_shot 成功的 9 棟房屋，closed 全部失敗。**建議**：few-shot 改用各 domain 自己的範例，或改成不帶 domain 詞彙的寫法，再重跑 clean 和 laundry。
+3. **explicit 回饋夾帶整段 Unity stack trace** 和 THOR 內部 ID（例如 `Bowl|surface|8|41`），可能干擾 LLM。建議只保留錯誤訊息的第一句。
+4. **少數 dining 目標一開始就已經達成**：該類物品全部都在餐桌上時，episode 產生器會改挑已在桌上的那個（`off or c`），例如 test_571 的刀子、test_620 的湯匙。這會讓成功率略微偏高，而且對所有方法的影響相同。
+5. **樣本數小**：每組 20 棟時，兩組相差 4 棟（20 個百分點）的 Fisher p 約 0.3。多數消融設定之間的差距沒有統計顯著性，只有 closed 對 open/CAPE（dining）和上面第 2 點是顯著的。
+6. **兩個 LLM 在 dining 的結果幾乎相同**：dining 的成敗主要取決於執行和回復；clean 和 laundry 才看得出 LLM 能力的差別，Sonnet 的 closed 分別是 45% 和 80%，Gemini 是 20% 和 65%。
 
 ## 7. 自己檢驗的指令（主機上）
 

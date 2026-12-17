@@ -92,6 +92,8 @@
 - Sonnet 橋接後端在分支 `claude/sonnet-bridge`（worktree 在 `.worktrees/sonnet-bridge`），等 §D 跑完才執行。
 - 主機上沒有 GitHub 憑證，`git push` 由使用者執行；commit 時用 `git -c user.name=Claude -c user.email=noreply@anthropic.com`。
 
+- **2026-12-18：§D、§E 全部完成，結論欄已填。** Gemini 和 Sonnet 5.5 各跑一次完整 §D，D1–D13、E1–E4 都通過；研究發現見報告 §8-5，包括 L2 幾乎無效，以及 few-shot 範例只用了 dining 的詞彙。
+
 ## 接下來的步驟（GPU 主機，依驗收文件）
 
 1. **§0 Docker**：

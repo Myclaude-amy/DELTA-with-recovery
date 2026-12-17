@@ -308,22 +308,25 @@ MODEL="$MODEL" HOUSES=2 OUT=result/closed_loop_try bash scripts/run_closed_loop.
 
 挑 `closed` 基準設定中，`L2Succeeded ≥ 1` 與 `L3Succeeded ≥ 1` 的 episode 各一筆，閱讀其 `events.jsonl`：
 
-- [ ] E1 失敗動作的 AI2-THOR 錯誤訊息與歸類一致（例如「not visible」歸為執行失敗）。
-- [ ] E2 同步事件（`"event": "sync"`）的 `removed`／`added` 合理反映真實狀態變化（例如物件其實在櫃子裡）。
-- [ ] E3 L3 提示中的「目前狀態」是同步後的觀測狀態，不是 LLM 原本的 init。
-- [ ] E4 L3 回傳的新子目標只涵蓋「尚未完成」的部分，沒有重做已完成的子目標。
-- [ ] E5 （選做）用 `--sim thor` 加上 AI2-THOR 的影像輸出，重播其中一筆，目視確認機器人的動作序列與 `events.jsonl` 一致。
+- [x] E1 失敗動作的 AI2-THOR 錯誤訊息與歸類一致（例如「not visible」歸為執行失敗）。
+- [x] E2 同步事件（`"event": "sync"`）的 `removed`／`added` 合理反映真實狀態變化（例如物件其實在櫃子裡）。
+- [x] E3 L3 提示中的「目前狀態」是同步後的觀測狀態，不是 LLM 原本的 init。
+- [x] E4 L3 回傳的新子目標只涵蓋「尚未完成」的部分，沒有重做已完成的子目標。
+- [ ] E5 （選做，未做）用 `--sim thor` 加上 AI2-THOR 的影像輸出，重播其中一筆，目視確認機器人的動作序列與 `events.jsonl` 一致。
 
 ---
 
 ## 結論欄（由你填寫）
 
+> 2026-12-18 由 Claude 依實際執行結果填寫，請使用者確認。證據與完整數字見 `docs/superpowers/reports/2026-12-15-gpu-run-report.md` §8。
+> §D 和 §E 用兩個 LLM 各跑了一次完整實驗：Gemini 3.5 Flash Lite（`result/closed_loop/`）和 Claude Sonnet 5.5（`.worktrees/sonnet-bridge/result/closed_loop/`）。
+
 | 區段 | 必過項目 | 結果 |
 |---|---|---|
-| §0 | 0.1–0.9 | ☐ 通過 ☐ 未通過 |
-| §A | A1–A4 | ☐ 通過 ☐ 未通過（替換規則已套用：＿＿） |
-| §B | B1–B6 | ☐ 通過 ☐ 未通過 |
-| §C | C1–C6 | ☐ 通過 ☐ 未通過 |
-| §D-1 | D1–D8 | ☐ 通過 ☐ 未通過 |
-| §D-2 | D9–D13 | 說明：＿＿ |
-| §E | E1–E4 | ☐ 通過 ☐ 未通過 |
+| §0 | 0.1–0.9 | ☑ 通過（修了映像缺少的 `libegl1`，並釘住 `httpx<0.28`） |
+| §A | A1–A4 | ☑ 通過（替換規則已套用：wash 改為在水槽旁執行 `CleanObject`；laundry 在沒有 LaundryHamper 時以 Dresser 為目標，因為 AI2-THOR 禁止把 Cloth 放到 Bed 上。A3 探測腳本有 3 項失敗，原因是腳本挑錯物件，用正確物件重測後通過） |
+| §B | B1–B6 | ☑ 通過（容器內 171 passed、0 skipped；B4 無輸出） |
+| §C | C1–C6 | ☑ 通過（9 組設定） |
+| §D-1 | D1–D8 | ☑ 通過（兩個 LLM 的 D1–D7 都通過；D8 用 Gemini 重跑 dining/closed，`episode.json` 和 `Success` 欄完全相同，差異只在 4 筆 L3 回應的措辭） |
+| §D-2 | D9–D13 | 說明：D9–D13 在兩個 LLM 上都符合期望。D9：開環的自然失敗率 35–70%。D10、D11：closed 在 3 個 domain 都不低於 open 和 CAPE，平均 LLM 呼叫也比 CAPE 少。D12：closed 的平均 LLM 呼叫比 tiers_3 少。D13：抽查的 10 筆失敗都能指出原因。研究上要注意三點：(1) L2 幾乎從不成功（兩個 LLM 合計觸發 1,323 次，只成功 2 次），因為多數失敗的原因不在 PDDL 狀態裡，重新規劃只會得到同一個計畫；(2) L3 的 few-shot 範例用的是 dining 詞彙，在 clean 會誘導 LLM 產生無法規劃的「放到桌上」子目標，這也是 Gemini clean/closed 只有 20%、no_few_shot 卻有 65% 的原因（p = 0.01）；(3) 每組只有 20 棟，多數設定之間的差距沒有統計顯著性 |
+| §E | E1–E4 | ☑ 通過（Gemini 和 Sonnet 各抽一筆 L3 成功的 episode。closed 設定沒有 `L2Succeeded ≥ 1` 的 episode，所以 L2 改用唯一的一筆 dining/tiers_2_3 test_571。E5 選做，未做） |
