@@ -110,7 +110,7 @@
 5. **§D** 完整實驗：
    - 先試跑一輪：`MODEL="$MODEL" HOUSES=2 OUT=result/closed_loop_try bash scripts/run_closed_loop.sh`
    - 再跑完整版：`MODEL="$MODEL" bash scripts/run_closed_loop.sh`
-   - 跑前先刪掉 304bf4c 之前產生的 `result/cache`。每份輸出都要檢查 `skipped.jsonl`。
+   - 跑前先刪掉 06bfe2e 之前產生的 `result/cache`。每份輸出都要檢查 `skipped.jsonl`。
    - 免費額度每天 500 次，§D 約要 2–3 天。腳本停在 exit 3 時，隔天用同一指令重跑即可；跑完的設定有 `DONE`，會被略過。
 6. **§E** 人工抽查，最後填寫驗收文件的結論欄。
 

@@ -52,14 +52,14 @@
 
 | # | commit | 問題 → 根本原因 → 修正 | 證據 |
 |---|---|---|---|
-| 1 | d01d882 | Vulkan 只抓到 llvmpipe → NVIDIA Vulkan ICD 初始化時會 `dlopen("libEGL.so.1")`，但映像裡沒有這個檔案（用 strace 確認）→ Dockerfile 加裝 `libegl1` | 0.6 顯示 RTX 4090 |
-| 2 | d01d882 | OpenAI 用戶端報 `proxies` 錯誤 → openai 1.43 搭配 httpx 0.28 不相容 → 釘住 `httpx<0.28`；另把 `/workspace` 設成 git safe.directory，修好 B4 那項測試 | — |
-| 3 | c25acbe | clean 報「找不到範例房屋」→ 只有約 3% 的房屋同時有 dining 需要的 5 種物件，前 50 棟一棟都沒有 → 先用房屋 JSON 做預先篩選（`may_fit`），不合條件的房屋不載入模擬器 | 全資料集統計：dining 符合 280/10000 |
-| 4 | 6aabd64 | laundry 規劃無解 → `rooms_from_house` 只看門，ProcTHOR 開放式格局的開口（兩側牆都標 `empty`）被忽略，**test split 有 253/1000 棟出現孤立的房間** → 同一段牆兩側都是 empty 時，視為相鄰 | 修正後孤立房間為 0 |
-| 5 | 21f8b4c | **Stage 1–4 的 prompt 和原始回應沒有保存** → `StageOutputs` 加上 `transcript`，存入快取和每個 episode 的 `stages.json` | §C 每個 episode 都有 4 筆 |
-| 6 | 5fb5b54 | 洗碗幾乎都失敗 → ProcTHOR 的水槽放不進盤子和碗，`PutObject` 成功率只有 3/16 → 依驗收文件 A4 的替換規則，`wash` 改成在水槽旁執行 `CleanObject`（32/32 成功） | `result/diag/diag_sink.log`、`diag_clean_held.json` |
-| 7 | 57a6c52 | laundry 目標無法達成 → AI2-THOR 禁止把 Cloth 放到 Bed 上（不加 force 時 11/11 被拒），而 99% 的房屋沒有 LaundryHamper → **依你的選擇改用 Dresser** | `diag_cloth_recep_noforce.json` |
-| 8 | dc8f71b | §D 試跑時 clean 全部失敗 → (a) setup 放置的垃圾會掉到地上，從最近位置看不到，拿取成功 0/20；(b) `DropHandObject` 因碰撞失敗（2/14）→ pick、open、close 改用 `GetInteractablePoses`（19/20），drop 加 `forceAction`（5/5）。放置動作維持原本的方式，因為放餐桌時原方式較好（13/13 對 11/13） | `diag_approach.json`、`diag_clean_cases.json` |
+| 1 | d829d70 | Vulkan 只抓到 llvmpipe → NVIDIA Vulkan ICD 初始化時會 `dlopen("libEGL.so.1")`，但映像裡沒有這個檔案（用 strace 確認）→ Dockerfile 加裝 `libegl1` | 0.6 顯示 RTX 4090 |
+| 2 | d829d70 | OpenAI 用戶端報 `proxies` 錯誤 → openai 1.43 搭配 httpx 0.28 不相容 → 釘住 `httpx<0.28`；另把 `/workspace` 設成 git safe.directory，修好 B4 那項測試 | — |
+| 3 | 03f28bd | clean 報「找不到範例房屋」→ 只有約 3% 的房屋同時有 dining 需要的 5 種物件，前 50 棟一棟都沒有 → 先用房屋 JSON 做預先篩選（`may_fit`），不合條件的房屋不載入模擬器 | 全資料集統計：dining 符合 280/10000 |
+| 4 | c9a8a72 | laundry 規劃無解 → `rooms_from_house` 只看門，ProcTHOR 開放式格局的開口（兩側牆都標 `empty`）被忽略，**test split 有 253/1000 棟出現孤立的房間** → 同一段牆兩側都是 empty 時，視為相鄰 | 修正後孤立房間為 0 |
+| 5 | fc13936 | **Stage 1–4 的 prompt 和原始回應沒有保存** → `StageOutputs` 加上 `transcript`，存入快取和每個 episode 的 `stages.json` | §C 每個 episode 都有 4 筆 |
+| 6 | a981035 | 洗碗幾乎都失敗 → ProcTHOR 的水槽放不進盤子和碗，`PutObject` 成功率只有 3/16 → 依驗收文件 A4 的替換規則，`wash` 改成在水槽旁執行 `CleanObject`（32/32 成功） | `result/diag/diag_sink.log`、`diag_clean_held.json` |
+| 7 | f03f852 | laundry 目標無法達成 → AI2-THOR 禁止把 Cloth 放到 Bed 上（不加 force 時 11/11 被拒），而 99% 的房屋沒有 LaundryHamper → **依你的選擇改用 Dresser** | `diag_cloth_recep_noforce.json` |
+| 8 | b1e5152 | §D 試跑時 clean 全部失敗 → (a) setup 放置的垃圾會掉到地上，從最近位置看不到，拿取成功 0/20；(b) `DropHandObject` 因碰撞失敗（2/14）→ pick、open、close 改用 `GetInteractablePoses`（19/20），drop 加 `forceAction`（5/5）。放置動作維持原本的方式，因為放餐桌時原方式較好（13/13 對 11/13） | `diag_approach.json`、`diag_clean_cases.json` |
 
 另外檢查過、**決定不改**的項目（附證據）：
 - **攝影機對準物件**：對拿取成功率沒有改善（57/68 對 57/68）。剩下的失敗是物件真的太遠或在櫃子裡，屬於真實的執行失敗。
@@ -100,7 +100,7 @@
 
 ## 6a. Claude Sonnet 5.5 完整 §D 結果（2026-12-16 05:31 完成）
 
-- 程式：分支 `claude/sonnet-bridge`（905d540 橋接後端、3eb39e8 回答者），rebase 在 796b89c 上，包含所有執行器修正。
+- 程式：分支 `claude/sonnet-bridge`（2e0f603 橋接後端、090eba3 回答者），rebase 在 f51f35e 上，包含所有執行器修正。
 - 回答方式：`scripts/bridge_responder.sh` 在主機上執行，每個請求開一個全新的 `claude -p` 對話，不給工具、MCP、設定，工作目錄是空的，所以每次呼叫彼此獨立。實驗本身在容器內執行。
 - 規模：24 組設定 × 20 棟，**24 組都有 `DONE`，沒有略過任何房屋，也沒有 DomainError**。共回答 1,782 次（含 Stage 1–4），約 60 萬輸出 tokens。
 - 中途碰到 Claude 訂閱的 5 小時用量上限 3 次，都在上限重置後自動續跑，沒有遺失資料。
