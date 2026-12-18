@@ -1,11 +1,11 @@
-# DELTA-with-recovery：在 AI2-THOR / ProcTHOR 上為 DELTA 加入閉環重規劃
+# DELTA+R：在 AI2-THOR / ProcTHOR 上為 DELTA 加入閉環重規劃
 
 本 repo 從 [DELTA](https://github.com/boschresearch/DELTA)（ICRA 2025）fork 而來，原版說明保留在本文件後半。
 DELTA 用 LLM 產生 PDDL domain 和 problem，再把長期任務拆成子目標，交給 Fast Downward 規劃。它是**開環**的：計畫一旦執行失敗，任務就失敗。
 
-本 repo 新增的方法在 **AI2-THOR + ProcTHOR-10K** 中實際執行計畫，並做**執行後狀態驗證與分層回復**：
+本 repo 新增的方法在 **AI2-THOR + ProcTHOR-10K** 中實際執行計畫，並做**執行後狀態驗證與分層重規劃**：
 
-1. 每個動作執行後觀測模擬器，把可觀測的謂詞同步回 PDDL `:init`。
+1. 每個動作執行後觀測模擬器，把可觀測的 predicate 同步回 PDDL `:init`。
 2. 子目標失敗時依序嘗試三層回復：
    - **L1**：換接近位置重試，不呼叫 LLM。
    - **L2**：在同步後的狀態上重新規劃，不呼叫 LLM。
