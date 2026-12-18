@@ -17,7 +17,7 @@
 | §D 完整版（Gemini） | ✅ 24/24 組完成（§6b） | `result/verify/d_full.log` |
 | §D 完整版（Sonnet 5.5） | ✅ 24/24 組完成（§6a） | `.worktrees/sonnet-bridge/result/verify/d_sonnet.log` |
 | §D 驗收檢查 D1–D13 | ✅ 兩個 LLM 都通過（§8） | `result/diag/check_d.py` 等 |
-| §E 人工抽查 | ✅ E1–E4 通過（§8-3） | `result/diag/timeline.py` |
+| §E 人工抽查 | ✅ E1–E5 通過（§8-3） | `result/diag/timeline.py` |
 | Sonnet 5.5 當實驗 LLM | 🔧 橋接後端已完成並通過端到端測試，等 §D 跑完才開始（一次只能跑一個實驗） | 分支 `claude/sonnet-bridge` |
 
 **最重要的三件事：**
@@ -163,12 +163,20 @@
 | D12 closed 的呼叫 < tiers_3 | 0.5<1.8、2.4<2.7、0.9<1.05 | 0.5<1.75、2.1<2.55、0.7<1.05 | ✅ |
 | D13 失敗可以解釋 | 5/5 | 5/5 | ✅ 見 8-4 |
 
-### 8-3 §E 人工抽查（E1–E4 通過）
+### 8-3 §E 人工抽查（E1–E5 通過）
 
 - **L3 例子 1**：Gemini dining/closed e_018（test_620）。拿 fork 時，THOR 回報「會碰撞」和「被透明物體擋住」，都被歸類為執行失敗（E1）。同步補上 fork、cup、butterknife 其實都在流理台上（E2）。L3 prompt 的狀態就是同步後的觀測（E3）。L3 沒有重做已完成的 plate_1，並先把擋路的 cup 移走，之後全部成功（E4）。
 - **L3 例子 2**：Sonnet clean/closed e_003（test_6）。L3 prompt 包含同步新增的 literal（E3）。只重新拆解尚未完成的 bowl_2，也正確看出「盤子已洗好，丟垃圾桶是多餘的步驟」（E4）。
 - **L2 例子**：closed 設定沒有 `L2Succeeded ≥ 1` 的 episode，改用全部實驗中唯一的一筆 dining/tiers_2_3 e_016（test_571）。拿刀子時發生碰撞，被歸類為執行失敗（E1）。同步發現刀子本來就在餐桌上，重新規劃得到空計畫，子目標直接達成（E2）。
-- E5（重播影像）是選做項目，沒有做。
+- **E5（重播影像）**：`scripts/replay_episode.py` 重新載入同一棟房屋和 setup，再用同一個 `Executor`、同樣的重試序號，重跑 `events.jsonl` 裡的每個動作。每一步都存一張圖：左邊是機器人視角，右邊是俯視圖，紅點標出機器人。規劃、同步和 LLM 都不重跑。
+
+  | episode | 動作數 | 和 log 一致 | 最終觀測 |
+  |---|---|---|---|
+  | Gemini dining/closed e_018 | 17 | 17 | 相同 |
+  | Sonnet clean/closed e_003 | 38 | 38 | 相同 |
+  | Gemini dining/tiers_2_3 e_016 | 21 | 21 | 相同 |
+
+  「一致」是指 THOR 動作序列、成功或失敗、錯誤訊息都相同。輸出在各 episode 資料夾的 `replay/`；`result/` 不進 git，要重現就在容器內重跑這個腳本。
 
 ### 8-4 D13：失敗原因（每個 LLM 各抽 5 筆，共 10 筆）
 

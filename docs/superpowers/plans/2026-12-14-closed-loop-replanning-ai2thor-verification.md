@@ -312,7 +312,8 @@ MODEL="$MODEL" HOUSES=2 OUT=result/closed_loop_try bash scripts/run_closed_loop.
 - [x] E2 同步事件（`"event": "sync"`）的 `removed`／`added` 合理反映真實狀態變化（例如物件其實在櫃子裡）。
 - [x] E3 L3 提示中的「目前狀態」是同步後的觀測狀態，不是 LLM 原本的 init。
 - [x] E4 L3 回傳的新子目標只涵蓋「尚未完成」的部分，沒有重做已完成的子目標。
-- [ ] E5 （選做，未做）用 `--sim thor` 加上 AI2-THOR 的影像輸出，重播其中一筆，目視確認機器人的動作序列與 `events.jsonl` 一致。
+- [x] E5 （選做）用 `--sim thor` 加上 AI2-THOR 的影像輸出，重播其中一筆，目視確認機器人的動作序列與 `events.jsonl` 一致。
+  做法：`python scripts/replay_episode.py <episode 資料夾>`，輸出在 `<episode 資料夾>/replay/`（`replay.md`、逐步 PNG、`replay.gif`）。三筆抽查 episode 的 76 個動作全部與 log 一致，最終觀測也完全相同。
 
 ---
 
@@ -329,4 +330,4 @@ MODEL="$MODEL" HOUSES=2 OUT=result/closed_loop_try bash scripts/run_closed_loop.
 | §C | C1–C6 | ☑ 通過（9 組設定） |
 | §D-1 | D1–D8 | ☑ 通過（兩個 LLM 的 D1–D7 都通過；D8 用 Gemini 重跑 dining/closed，`episode.json` 和 `Success` 欄完全相同，差異只在 4 筆 L3 回應的措辭） |
 | §D-2 | D9–D13 | 說明：D9–D13 在兩個 LLM 上都符合期望。D9：開環的自然失敗率 35–70%。D10、D11：closed 在 3 個 domain 都不低於 open 和 CAPE，平均 LLM 呼叫也比 CAPE 少。D12：closed 的平均 LLM 呼叫比 tiers_3 少。D13：抽查的 10 筆失敗都能指出原因。研究上要注意三點：(1) L2 幾乎從不成功（兩個 LLM 合計觸發 1,323 次，只成功 2 次），因為多數失敗的原因不在 PDDL 狀態裡，重新規劃只會得到同一個計畫；(2) L3 的 few-shot 範例用的是 dining 詞彙，在 clean 會誘導 LLM 產生無法規劃的「放到桌上」子目標，這也是 Gemini clean/closed 只有 20%、no_few_shot 卻有 65% 的原因（p = 0.01）；(3) 每組只有 20 棟，多數設定之間的差距沒有統計顯著性 |
-| §E | E1–E4 | ☑ 通過（Gemini 和 Sonnet 各抽一筆 L3 成功的 episode。closed 設定沒有 `L2Succeeded ≥ 1` 的 episode，所以 L2 改用唯一的一筆 dining/tiers_2_3 test_571。E5 選做，未做） |
+| §E | E1–E4 | ☑ 通過（Gemini 和 Sonnet 各抽一筆 L3 成功的 episode。closed 設定沒有 `L2Succeeded ≥ 1` 的 episode，所以 L2 改用唯一的一筆 dining/tiers_2_3 test_571。E5 也已重播：三筆共 76 個動作都和 log 一致） |
