@@ -31,6 +31,7 @@ from closed_loop.llm_client import FakeLLM, LLMClient
 from closed_loop.naming import NameMap
 from closed_loop.observer import observe
 from closed_loop.api_llm import ApiLLM, QuotaExhausted, is_api_model
+from closed_loop.bridge_llm import BridgeLLM, is_bridge_model
 from closed_loop.pddl_io import Atom, Domain, parse_domain, parse_goal, parse_problem
 from closed_loop.planning import BFSPlanner
 from closed_loop.prompts import FeedbackLevel
@@ -92,9 +93,10 @@ def parse_args(argv=None):
                     help="continue the newest unfinished run under --out (skip its episodes "
                          "already in log.csv or skipped.jsonl); do nothing if it finished")
     args = ap.parse_args(argv)
-    if args.model not in MODELS and not is_api_model(args.model):
+    if args.model not in MODELS and not is_api_model(args.model) \
+            and not is_bridge_model(args.model):
         ap.error("--model must be one of %s, or openrouter:<model-id> / google:<model-id>"
-                 % ", ".join(MODELS))
+                 " / bridge:<name>" % ", ".join(MODELS))
     if args.sim == "fake" and not args.fake_llm_responses:
         ap.error("--sim fake needs --fake-llm-responses")
     try:
@@ -358,6 +360,8 @@ class LazyModel:
         if self._model is None:
             if is_api_model(self._args[0]):
                 self._model = ApiLLM(*self._args)
+            elif is_bridge_model(self._args[0]):
+                self._model = BridgeLLM(*self._args)
             else:
                 import llm.llm as llm  # lazy: heavy imports / API keys
                 self._model = llm.load_llm(*self._args)
