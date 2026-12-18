@@ -1,3 +1,91 @@
+# DELTA-with-recovery：在 AI2-THOR / ProcTHOR 上為 DELTA 加入閉環重規劃
+
+本 repo 從 [DELTA](https://github.com/boschresearch/DELTA)（ICRA 2025）fork 而來，原版說明保留在本文件後半。
+DELTA 用 LLM 產生 PDDL domain 和 problem，再把長期任務拆成子目標，交給 Fast Downward 規劃。它是**開環**的：計畫一旦執行失敗，任務就失敗。
+
+本 repo 新增的方法在 **AI2-THOR + ProcTHOR-10K** 中實際執行計畫，並做**執行後狀態驗證與分層回復**：
+
+1. 每個動作執行後觀測模擬器，把可觀測的謂詞同步回 PDDL `:init`。
+2. 子目標失敗時依序嘗試三層回復：
+   - **L1**：換接近位置重試，不呼叫 LLM。
+   - **L2**：在同步後的狀態上重新規劃，不呼叫 LLM。
+   - **L3**：把觀測狀態和失敗回饋交給 LLM，重新拆解剩下的子目標。
+3. 和原版開環 DELTA、CAPE（arXiv 2211.09935）比較，另做 5 種消融：拿掉 L1、只用 L3、三種回饋寫法、有無 few-shot。
+
+## 主要結果
+
+3 個 domain（dining、clean、laundry），每格 20 個 ProcTHOR test 房屋，成功率（%）：
+
+| 方法 | Gemini 3.5 Flash Lite | Claude Sonnet 5.5 |
+|---|---|---|
+| 原版 DELTA（開環） | 35 / 10 / 60 | 35 / 15 / 65 |
+| CAPE | 35 / 10 / 60 | 35 / 15 / 65 |
+| **閉環（本方法）** | **85 / 20 / 65** | **85 / 45 / 80** |
+
+- 閉環方法的成功率在所有 domain 都不低於開環和 CAPE，LLM 呼叫次數也比 CAPE 少。dining 的差距在統計上顯著（Fisher p = 0.003）。
+- 實際起作用的是 L1 和 L3。L2 在兩次實驗中合計觸發 1,323 次，只成功 2 次：失敗多半來自 PDDL 表達不了的模擬器限制，所以重新規劃 94% 會得到相同的計畫。
+- L3 的 few-shot 範例使用 dining 的詞彙。在 clean domain，這會讓 LLM 要求無法規劃的子目標：Gemini 拿掉範例後，成功率由 4/20 升到 13/20（p = 0.010）。
+
+完整表格見 [`results/summary.md`](results/summary.md)，討論與限制見 [`docs/superpowers/reports/2026-12-15-gpu-run-report.md`](docs/superpowers/reports/2026-12-15-gpu-run-report.md) §6–§8。
+
+## 文件
+
+| 文件 | 內容 |
+|---|---|
+| [操作環境](docs/closed_loop/ENVIRONMENT.md) | 硬體、軟體版本、Docker 建置與啟動、LLM 金鑰設定 |
+| [操作手冊](docs/closed_loop/MANUAL.md) | 方法細節、參數、執行完整實驗、輸出格式、重新產生論文數字、重播影片、可重現性 |
+| [實驗結果](results/README.md) | 兩次完整實驗的原始紀錄（`log.csv`、`events.jsonl`）與資料夾結構 |
+| [設計規格](docs/superpowers/specs/2026-12-14-closed-loop-replanning-ai2thor-design.md)、[實作計畫](docs/superpowers/plans/2026-12-14-closed-loop-replanning-ai2thor.md)、[驗收文件](docs/superpowers/plans/2026-12-14-closed-loop-replanning-ai2thor-verification.md) | 開發過程的設計、計畫與驗收紀錄 |
+
+## 快速開始
+
+**只重新產生論文表格**：任何有 Python 3.8 以上的機器都可以，不需要 GPU 或 LLM：
+
+```bash
+python scripts/analysis/summarize.py results/gemini results/sonnet
+```
+
+**重新跑實驗**：需要 NVIDIA GPU 與 Docker，詳見操作環境和操作手冊。
+
+```bash
+docker build -f docker/Dockerfile -t delta-cl .
+docker run -it --name delta-cl --gpus all --shm-size=8g -v "$PWD":/workspace \
+  -v ~/.ai2thor:/root/.ai2thor -v ~/.prior:/root/.prior delta-cl bash
+# 以下在容器內
+pytest -q                                   # 單元測試
+cp .env.example .env                        # 填入 GEMINI_API_KEY
+export $(grep '^MODEL=' .env)
+MODEL="$MODEL" bash scripts/run_closed_loop.sh   # 8 種設定 × 3 個 domain
+python scripts/analysis/summarize.py result/closed_loop
+```
+
+固定的設定：房屋取 ProcTHOR-10K `test` split 中，依序最先符合 domain 需求的 20 棟；`--seed 0`；temperature 0。LLM 的回應仍可能不同，詳見操作手冊 §9。
+
+## 新增的程式
+
+| 路徑 | 職責 |
+|---|---|
+| `delta_closed_loop.py` | 主程式（`--method closed/open/cape`、`--domain`、`--tiers`、`--feedback`、`--no-few-shot`、`--resume` 等） |
+| `closed_loop/` | PDDL 解析與 grounding、Fast Downward 介面、觀測與同步、執行器、失敗分類、L1/L2/L3 回復、CAPE 基準、episode 產生、Stage 1–4 快取、API 與檔案橋接 LLM 用戶端 |
+| `sim/` | AI2-THOR 模擬器介面（`thor_sim.py`）與測試用的假模擬器 |
+| `data/pddl/domain/thor_*_domain.pddl` | 三個 domain 的參考 PDDL（ground truth 與 VAL 用） |
+| `scripts/run_closed_loop.sh` | 完整實驗 |
+| `scripts/analysis/` | 由 `results/` 重新產生所有數字的分析腳本 |
+| `scripts/replay_episode.py` | 在 AI2-THOR 中重播 episode，輸出影像與影片 |
+| `scripts/bridge_responder.sh` | 讓 Claude Code 回答檔案橋接請求 |
+| `docker/Dockerfile` | GPU 執行環境 |
+| `tests/` | 單元測試（用 `pytest` 執行） |
+
+原版 DELTA 的程式（`delta.py`、`planner.py`、`prompt.py`、`llm/`、原有的 domain 與 problem 檔）沒有修改。
+
+## AI 使用說明
+
+本 repo 的程式、測試、實驗執行與文件，是在 Claude Code（Anthropic）的協助下完成。開發過程的設計規格、實作計畫、驗收文件和執行報告都放在 `docs/superpowers/`，`CLAUDE.md` 是給 AI 助理的交接文件。
+
+---
+
+以下是原版 DELTA 的 README。
+
 # DELTA: Decomposed Efficient Long-Term Robot Task Planning using Large Language Models
 
 This repository is the python implementation for the paper [DELTA: Decomposed Efficient Long-Term Robot Task Planning using Large Language Models](https://arxiv.org/abs/2404.03275), which is accepted at IEEE International Conference on Robotics & Automation (ICRA) 2025.

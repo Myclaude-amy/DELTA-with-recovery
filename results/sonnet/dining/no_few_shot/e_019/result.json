@@ -1,0 +1,23 @@
+{
+  "success": false,
+  "domain_error": false,
+  "subgoals_total": 17,
+  "subgoals_completed": 9,
+  "failures": {
+    "execution": 12
+  },
+  "tier_triggered": {
+    "1": 12,
+    "2": 8,
+    "3": 3
+  },
+  "tier_succeeded": {
+    "3": 3
+  },
+  "llm_calls": 3,
+  "llm_tokens": 4050,
+  "llm_seconds": 24.028120756149292,
+  "plan_seconds": 3.057648181915283,
+  "actions_executed": 59,
+  "all_actions_succeeded": false
+}

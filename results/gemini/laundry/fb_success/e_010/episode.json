@@ -1,0 +1,17 @@
+{
+  "house_id": "test_135",
+  "domain": "laundry",
+  "seed": 598176026,
+  "setup": [
+    {
+      "action": "DirtyObject",
+      "objectId": "Cloth|surface|5|3",
+      "forceAction": true
+    }
+  ],
+  "goal_nl": "Wash cloth_1 in a sink and put it on dresser_1.",
+  "gt_goal": [
+    "(not (item_dirty cloth_1))",
+    "(item_on cloth_1 dresser_1)"
+  ]
+}

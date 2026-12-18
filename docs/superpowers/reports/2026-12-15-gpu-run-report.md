@@ -1,7 +1,18 @@
 # GPU 主機執行報告（2026-12-15）
 
 對應驗收文件：`docs/superpowers/plans/2026-12-14-closed-loop-replanning-ai2thor-verification.md`
-所有程式都在容器 `delta-cl` 內執行，主機上只做 git 和 docker 操作。
+所有程式都在容器 `delta-cl` 內執行（建立方式見 `docs/closed_loop/ENVIRONMENT.md`），主機上只做 git 和 docker 操作。
+
+> **路徑對照**：本報告記錄的是執行當時的路徑，其中 `result/` 不進 git。公開版 repo 已把資料和腳本整理到下列位置，數字可以用 `scripts/analysis/` 重新產生（見 `docs/closed_loop/MANUAL.md` §6）。
+>
+> | 報告中的路徑 | repo 中的位置 |
+> |---|---|
+> | `result/closed_loop/`（Gemini） | `results/gemini/`（拿掉時間戳記那一層） |
+> | `.worktrees/sonnet-bridge/result/closed_loop/`（Sonnet） | `results/sonnet/` |
+> | `result/verify/d8_gemini/` | `results/gemini_d8_rerun/` |
+> | `result/cache/` | `results/stage_cache/*.tar.gz` |
+> | `result/diag/check_d.py`、`check_fb.py`、`d8.py`、`d13.py`、`l2_trace.py`、`cmp_settings.py`、`fewshot_copy.py`、`sum_tiers.py`、`timeline.py` | `scripts/analysis/check_verification.py`、`feedback_tally.py`、`compare_runs.py`、`failure_sample.py`、`l2_replans.py`、`compare_settings.py`、`fewshot_vocab.py`、`summarize.py`、`timeline.py` |
+> | 分支 `claude/sonnet-bridge` | 已合併進主分支（`closed_loop/bridge_llm.py`、`scripts/bridge_responder.sh`） |
 
 ## 1. 一眼看完
 
@@ -23,7 +34,7 @@
 **最重要的三件事：**
 1. 我修了 8 個問題，其中 5 個會讓實驗結果失真：laundry 和 clean 幾乎必定失敗、25% 的房屋有孤立的房間，以及 Stage 1–4 的 prompt 沒有存下來。每一項都有根本原因和證據，見 §3。
 2. **laundry 的替代目標已照你的選擇改成 Dresser。**
-3. **本機有 6 個 commit 還沒推送**，主機上沒有 GitHub 憑證。請執行 `git push origin claude/nice-turing-lyrgg7`。
+3. 實驗結果與分析腳本都已整理進 repo（`results/`、`scripts/analysis/`），見上方路徑對照。
 
 ## 2. §C 最終結果（每組 1 棟房屋）
 
@@ -117,7 +128,7 @@
 ## 6b. Gemini 3.5 Flash Lite 完整 §D 結果（2026-12-16 07:50 台灣時間完成）
 
 - 24 組都有 `DONE`，沒有略過任何房屋。輸出在 `result/closed_loop/`，log 在 `result/verify/d_full.log`。
-- 中途做過兩件事：(1) 依使用者要求暫停，讓 Sonnet 先跑；(2) 改用另一個帳號的 API key 續跑。這兩件事都沒有改變模型、程式碼或 Stage 1–4 快取。
+- 中途做過兩件事：(1) 依使用者要求暫停，讓 Sonnet 先跑；(2) 中途更換過 API 金鑰。這兩件事都沒有改變模型、程式碼或 Stage 1–4 快取。
 - 成功率由 `log.csv` 計算，括號內是 Sonnet 5.5（§6a）的結果：
 
 | 設定 | dining | clean | laundry |
@@ -189,8 +200,8 @@
 
 ### 8-5 研究發現（寫論文前需要處理或討論）
 
-1. **L2 幾乎無效**：兩個 LLM 合計觸發 1,323 次，只成功 2 次。`l2_trace.py` 檢查 closed 設定的 L2，94% 的重新規劃得到和原本一模一樣的計畫（Gemini 98/102、Sonnet 100/108），幾乎都在同一個動作上再失敗一次。原因是多數失敗來自 PDDL 狀態表達不了的模擬器限制：物件類型不相容、碰撞、找不到放置位置、LLM 的 domain 沒有開關狀態。同步前後狀態沒有變化，規劃器自然給出同樣的計畫。L1（換位置重試）和 L3 才是實際起作用的層級：沒有 L1 的兩組，成功率掉回接近開環。**建議**：L2 重新規劃時排除剛失敗的 grounded 動作，或在論文中如實說明 L2 的適用範圍。
-2. **few-shot 範例是 dining 專用的詞彙**：`closed_loop/prompts.py` 的 `FEW_SHOT_REPLAN` 用 mug 和 diningtable 示範「先把手上的東西放到桌上」，但 clean domain 只有 `goto/pick/drop/dispose/wash`，沒有 `place_on`。有 few-shot 時，clean 的 L3 回應有 22–39% 要求「放到桌上」這種無法規劃的子目標；沒有 few-shot 時只有 3–7%。Gemini 因此在 clean 的表現反轉：closed 4/20 對 no_few_shot 13/20，Fisher p = 0.010。no_few_shot 成功的 9 棟房屋，closed 全部失敗。**建議**：few-shot 改用各 domain 自己的範例，或改成不帶 domain 詞彙的寫法，再重跑 clean 和 laundry。
+1. **L2 幾乎無效**：兩個 LLM 合計觸發 1,323 次，只成功 2 次。`scripts/analysis/l2_replans.py` 檢查 closed 設定的 L2，94% 的重新規劃得到和原本一模一樣的計畫（Gemini 98/102、Sonnet 100/108），幾乎都在同一個動作上再失敗一次。原因是多數失敗來自 PDDL 狀態表達不了的模擬器限制：物件類型不相容、碰撞、找不到放置位置、LLM 的 domain 沒有開關狀態。同步前後狀態沒有變化，規劃器自然給出同樣的計畫。L1（換位置重試）和 L3 才是實際起作用的層級：沒有 L1 的兩組，成功率掉回接近開環。**建議**：L2 重新規劃時排除剛失敗的 grounded 動作，或在論文中如實說明 L2 的適用範圍。
+2. **few-shot 範例是 dining 專用的詞彙**：`closed_loop/prompts.py` 的 `FEW_SHOT_REPLAN` 用 mug 和 diningtable 示範「先把手上的東西放到桌上」，但 clean domain 只有 `goto/pick/drop/dispose/wash`，沒有 `place_on`。有 few-shot 時，clean 的 L3 回應中，要求「放到桌上」這種無法規劃之子目標的比例，Gemini 是 22–39%，Sonnet 是 14–26%；沒有 few-shot 時，分別只有 3% 和 7%（`scripts/analysis/fewshot_vocab.py`）。Gemini 因此在 clean 的表現反轉：closed 4/20 對 no_few_shot 13/20，Fisher p = 0.010。no_few_shot 成功的 9 棟房屋，closed 全部失敗。**建議**：few-shot 改用各 domain 自己的範例，或改成不帶 domain 詞彙的寫法，再重跑 clean 和 laundry。
 3. **explicit 回饋夾帶整段 Unity stack trace** 和 THOR 內部 ID（例如 `Bowl|surface|8|41`），可能干擾 LLM。建議只保留錯誤訊息的第一句。
 4. **少數 dining 目標一開始就已經達成**：該類物品全部都在餐桌上時，episode 產生器會改挑已在桌上的那個（`off or c`），例如 test_571 的刀子、test_620 的湯匙。這會讓成功率略微偏高，而且對所有方法的影響相同。
 5. **樣本數小**：每組 20 棟時，兩組相差 4 棟（20 個百分點）的 Fisher p 約 0.3。多數消融設定之間的差距沒有統計顯著性，只有 closed 對 open/CAPE（dining）和上面第 2 點是顯著的。
@@ -201,6 +212,6 @@
 ```bash
 docker exec delta-cl bash -lc 'cd /workspace && pytest -q'
 git diff --stat fd334fe -- delta.py planner.py prompt.py llm/ data/pddl/domain/dining_domain.pddl data/pddl/domain/clean_domain.pddl data/pddl/domain/laundry_domain.pddl data/pddl/problem/
-docker exec delta-cl bash -lc 'cd /workspace && python result/diag/check_c.py result/smoke'
-grep -E "^=== |Success rate" result/verify/d_full.log | paste - - | tail
+python scripts/analysis/summarize.py results/gemini results/sonnet
+python scripts/analysis/check_verification.py results/gemini
 ```

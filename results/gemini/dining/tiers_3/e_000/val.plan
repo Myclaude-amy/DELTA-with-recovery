@@ -1,0 +1,7 @@
+(pick robot plate_1 livingroom_1)
+(goto robot livingroom_1 kitchen_1)
+(place_on robot plate_1 diningtable_1 kitchen_1)
+(pick robot fork_1 kitchen_1)
+(place_on robot fork_1 diningtable_1 kitchen_1)
+(pick robot cup_2 kitchen_1)
+(place_on robot cup_2 diningtable_1 kitchen_1)

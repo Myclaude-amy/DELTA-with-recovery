@@ -1,0 +1,6 @@
+(pick robot cloth_1 bedroom_1)
+(goto robot bedroom_1 kitchen_1)
+(goto robot kitchen_1 livingroom_1)
+(goto robot livingroom_1 bathroom_1)
+(wash robot cloth_1 sinkbasin_1 bathroom_1)
+(place_on robot cloth_1 laundryhamper_1 bathroom_1)

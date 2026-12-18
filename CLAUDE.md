@@ -83,7 +83,7 @@
 - 已加入 `--resume`：每日額度用完時乾淨停止，同一指令重跑即從中斷處續跑。`run_closed_loop.sh` 一律帶 `--resume`，exit 3 時中止整個腳本。
 - 不做多組 API key 輪替：Google 免費額度以專案計算，用多個專案疊加額度規避限制，可能違反 Google 的使用條款。
 - 已加入 Docker 映像和驗收 §0 的前置步驟。**Dockerfile 還沒實際建置過**，因為開發容器沒有 Docker daemon。
-- GPU 機器：RTX 4090，驅動 535，**和別人共用**。容器名稱 `delta-cl`，啟動時一定要加 `--gpus all`，並加上 `--cpus=4 --memory=16g --cpu-shares=512`。
+- GPU 機器：RTX 4090，驅動 535，**和別人共用**。容器名稱 `delta-cl`（各機器可自訂），啟動時一定要加 `--gpus all`，並加上 `--cpus=4 --memory=16g --cpu-shares=512`。
 
 ## GPU 主機執行狀況（2026-12-15）
 
@@ -92,6 +92,7 @@
 - Sonnet 橋接後端在分支 `claude/sonnet-bridge`（worktree 在 `.worktrees/sonnet-bridge`），等 §D 跑完才執行。
 - 主機上沒有 GitHub 憑證，`git push` 由使用者執行；commit 時用 `git -c user.name=Claude -c user.email=noreply@anthropic.com`。
 
+- **2026-12-19：整理成公開版。** 兩個 LLM 的實驗紀錄收在 `results/`（說明見 `results/README.md`），分析腳本在 `scripts/analysis/`（`summarize.py` 重新產生主要表格），`claude/sonnet-bridge` 已合併。使用說明：`README.md`、`docs/closed_loop/MANUAL.md`（操作手冊）、`docs/closed_loop/ENVIRONMENT.md`（操作環境）。
 - **2026-12-18：§D、§E 全部完成，結論欄已填。** Gemini 和 Sonnet 5.5 各跑一次完整 §D，D1–D13、E1–E4 都通過；研究發現見報告 §8-5，包括 L2 幾乎無效，以及 few-shot 範例只用了 dining 的詞彙。
 
 ## 接下來的步驟（GPU 主機，依驗收文件）

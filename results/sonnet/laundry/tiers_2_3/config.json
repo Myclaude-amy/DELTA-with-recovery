@@ -1,0 +1,18 @@
+{
+  "method": "closed",
+  "domain": "laundry",
+  "houses": 20,
+  "episodes_per_house": 1,
+  "seed": 0,
+  "split": "test",
+  "example_house": 0,
+  "tiers": "2,3",
+  "feedback": "explicit",
+  "no_few_shot": false,
+  "max_retries": 2,
+  "max_replans": 2,
+  "max_redecomp": 3,
+  "model": "bridge:sonnet",
+  "temperature": 0.0,
+  "sim": "thor"
+}

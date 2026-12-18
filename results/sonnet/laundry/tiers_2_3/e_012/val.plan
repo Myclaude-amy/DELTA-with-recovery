@@ -1,0 +1,4 @@
+(goto robot bedroom_1 kitchen_1)
+(goto robot kitchen_1 bedroom_1)
+(goto robot bedroom_1 kitchen_1)
+(goto robot kitchen_1 bedroom_1)

@@ -1,0 +1,15 @@
+{
+  "house_id": "test_291",
+  "domain": "dining",
+  "seed": 2087043557,
+  "setup": [],
+  "goal_nl": "Set up the dining table: place plate_1, fork_1, butterknife_1, spoon_1 and cup_1 on diningtable_1. Also bring candle_3 to diningtable_1.",
+  "gt_goal": [
+    "(item_on plate_1 diningtable_1)",
+    "(item_on fork_1 diningtable_1)",
+    "(item_on butterknife_1 diningtable_1)",
+    "(item_on spoon_1 diningtable_1)",
+    "(item_on cup_1 diningtable_1)",
+    "(item_on candle_3 diningtable_1)"
+  ]
+}

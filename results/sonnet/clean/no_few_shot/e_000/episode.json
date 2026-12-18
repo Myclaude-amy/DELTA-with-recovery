@@ -1,0 +1,32 @@
+{
+  "house_id": "test_0",
+  "domain": "clean",
+  "seed": 1654615998,
+  "setup": [
+    {
+      "action": "PlaceObjectAtPoint",
+      "objectId": "TissueBox|surface|4|1",
+      "position": {
+        "x": 2.694,
+        "y": 0.9,
+        "z": 7.183999999999999
+      }
+    },
+    {
+      "action": "DirtyObject",
+      "objectId": "Plate|surface|6|26",
+      "forceAction": true
+    },
+    {
+      "action": "DirtyObject",
+      "objectId": "Bowl|surface|6|34",
+      "forceAction": true
+    }
+  ],
+  "goal_nl": "Dispose of tissuebox_1 into garbagecan_1, and wash plate_1 and bowl_1 in a sink.",
+  "gt_goal": [
+    "(item_in tissuebox_1 garbagecan_1)",
+    "(not (item_dirty plate_1))",
+    "(not (item_dirty bowl_1))"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "house_id": "test_12",
+  "domain": "clean",
+  "seed": 2046968324,
+  "setup": [
+    {
+      "action": "PlaceObjectAtPoint",
+      "objectId": "Newspaper|surface|3|18",
+      "position": {
+        "x": 4.4116,
+        "y": 0.9,
+        "z": 9.6254
+      }
+    },
+    {
+      "action": "DirtyObject",
+      "objectId": "Bowl|surface|3|16",
+      "forceAction": true
+    },
+    {
+      "action": "DirtyObject",
+      "objectId": "Bowl|surface|4|25",
+      "forceAction": true
+    }
+  ],
+  "goal_nl": "Dispose of newspaper_1 into garbagecan_1, and wash bowl_1 and bowl_2 in a sink.",
+  "gt_goal": [
+    "(item_in newspaper_1 garbagecan_1)",
+    "(not (item_dirty bowl_1))",
+    "(not (item_dirty bowl_2))"
+  ]
+}

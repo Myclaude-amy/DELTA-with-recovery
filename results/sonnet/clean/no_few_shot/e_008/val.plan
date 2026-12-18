@@ -1,0 +1,4 @@
+(pick robot newspaper_1 livingroom_1)
+(dispose robot newspaper_1 garbagecan_1 livingroom_1)
+(pick robot bowl_1 livingroom_1)
+(goto robot livingroom_1 kitchen_1)
