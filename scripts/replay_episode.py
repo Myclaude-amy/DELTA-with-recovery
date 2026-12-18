@@ -140,6 +140,35 @@ def short(err: str) -> str:
     return (err or "").split(" trace:")[0].strip()[:160]
 
 
+VIDEO_FPS = 10
+LAST_FRAME_SECONDS = 3.0
+
+
+def write_video(out_dir: str, frames: List[str], seconds_per_step: float) -> str:
+    """Write the saved PNG frames as ``replay.mp4`` (MPEG-4 Part 2; OpenCV's pip
+    build has no H.264 encoder). Each frame is held ``seconds_per_step`` and the
+    last one LAST_FRAME_SECONDS, at VIDEO_FPS so players seek normally."""
+    import cv2  # only needed here
+    name = "replay.mp4"
+    first = cv2.imread(os.path.join(out_dir, frames[0]))
+    h, w = first.shape[:2]
+    writer = cv2.VideoWriter(os.path.join(out_dir, name), cv2.VideoWriter_fourcc(*"mp4v"),
+                             VIDEO_FPS, (w, h))
+    if not writer.isOpened():
+        raise RuntimeError("OpenCV cannot open an MP4 writer")
+    try:
+        for k, n in enumerate(frames):
+            img = cv2.imread(os.path.join(out_dir, n))
+            if img.shape[:2] != (h, w):
+                img = cv2.resize(img, (w, h))
+            hold = LAST_FRAME_SECONDS if k == len(frames) - 1 else seconds_per_step
+            for _ in range(max(1, int(round(hold * VIDEO_FPS)))):
+                writer.write(img)
+    finally:
+        writer.release()
+    return name
+
+
 def load_house(house_id: str) -> dict:
     import prior  # GPU machine only
     split, idx = house_id.rsplit("_", 1)
@@ -152,6 +181,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None, help="default: <episode_dir>/replay")
     ap.add_argument("--platform", default="CloudRendering")
     ap.add_argument("--no-map", action="store_true", help="agent view only")
+    ap.add_argument("--seconds-per-step", type=float, default=1.2,
+                    help="how long each AI2-THOR step is shown in the video")
     args = ap.parse_args(argv)
 
     e_dir = args.episode_dir.rstrip("/")
@@ -200,22 +231,18 @@ def main(argv=None) -> int:
 
     logged = next((e["state"] for e in reversed(events) if e.get("event") == "final_observation"),
                   None)
-    gif = None
+    video = None
     try:
-        from PIL import Image
-        imgs = [Image.open(os.path.join(out_dir, n)) for n in rec.frames]
-        gif = "replay.gif"
-        imgs[0].save(os.path.join(out_dir, gif), save_all=True, append_images=imgs[1:],
-                     duration=1200, loop=0)
+        video = write_video(out_dir, rec.frames, args.seconds_per_step)
     except Exception as e:  # noqa: BLE001
-        print("warning: GIF not written: %s" % e)
+        print("warning: video not written: %s" % e)
 
     n_match = sum(r["match"] for r in rows)
     lines = ["# Replay of %s" % e_dir, "",
              "- House: %s; goal: %s" % (spec["house_id"], spec["goal_nl"]),
              "- Actions replayed: %d; matching the log: %d" % (len(rows), n_match),
              "- Images: %d PNG in this folder%s" % (
-                 len(rec.frames), ("; animation `%s`" % gif) if gif else ""),
+                 len(rec.frames), ("; video `%s`" % video) if video else ""),
              "- Left panel: the agent's view; right panel: top-down map, red dot = agent "
              "(line = facing)." if rec.map_cam else "- Panel: the agent's view.", ""]
     if logged is not None:

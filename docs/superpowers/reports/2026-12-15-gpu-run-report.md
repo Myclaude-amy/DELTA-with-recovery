@@ -176,7 +176,7 @@
   | Sonnet clean/closed e_003 | 38 | 38 | 相同 |
   | Gemini dining/tiers_2_3 e_016 | 21 | 21 | 相同 |
 
-  「一致」是指 THOR 動作序列、成功或失敗、錯誤訊息都相同。輸出在各 episode 資料夾的 `replay/`；`result/` 不進 git，要重現就在容器內重跑這個腳本。
+  「一致」是指 THOR 動作序列、成功或失敗、錯誤訊息都相同。輸出在各 episode 資料夾的 `replay/`（`replay.md`、逐步 PNG、`replay.mp4`，每步 1.2 秒）；`result/` 不進 git，要重現就在容器內重跑這個腳本。
 
 ### 8-4 D13：失敗原因（每個 LLM 各抽 5 筆，共 10 筆）
 

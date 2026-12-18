@@ -313,7 +313,7 @@ MODEL="$MODEL" HOUSES=2 OUT=result/closed_loop_try bash scripts/run_closed_loop.
 - [x] E3 L3 提示中的「目前狀態」是同步後的觀測狀態，不是 LLM 原本的 init。
 - [x] E4 L3 回傳的新子目標只涵蓋「尚未完成」的部分，沒有重做已完成的子目標。
 - [x] E5 （選做）用 `--sim thor` 加上 AI2-THOR 的影像輸出，重播其中一筆，目視確認機器人的動作序列與 `events.jsonl` 一致。
-  做法：`python scripts/replay_episode.py <episode 資料夾>`，輸出在 `<episode 資料夾>/replay/`（`replay.md`、逐步 PNG、`replay.gif`）。三筆抽查 episode 的 76 個動作全部與 log 一致，最終觀測也完全相同。
+  做法：`python scripts/replay_episode.py <episode 資料夾>`，輸出在 `<episode 資料夾>/replay/`（`replay.md`、逐步 PNG、`replay.mp4` 影片）。三筆抽查 episode 的 76 個動作全部與 log 一致，最終觀測也完全相同。
 
 ---
 
